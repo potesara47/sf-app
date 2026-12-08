@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STAR ASTRO TRADE</title>
+  <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #05070f;
+      color: #f4f7ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .stars-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 20%, #131c3a 0%, #05070f 75%);
+    }
+    .star {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite;
+      opacity: var(--op, 0.7);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--op, 0.7); transform: scale(1); }
+      50% { opacity: 0.15; transform: scale(0.7); }
+    }
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 24px 18px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .step-screen { display: none; animation: fadeIn 0.45s ease; }
+    .step-screen.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      background: rgba(14, 21, 43, 0.85);
+      border: 1px solid rgba(120, 165, 255, 0.25);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    h1.title {
+      font-size: 1.75rem;
+      letter-spacing: 0.08em;
+      text-align: center;
+      color: #ffe81f;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #b8c6e8;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: #cfe0ff;
+      margin-bottom: 8px;
+    }
+    input[type="date"] {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 1.05rem;
+      border-radius: 12px;
+      border: 1px solid rgba(140, 180, 255, 0.4);
+      background: #090e1d;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+    .btn {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffe81f 0%, #ffb703 100%);
+      color: #090d16;
+      box-shadow: 0 6px 20px rgba(255, 232, 31, 0.28);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sub {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d5e2ff;
+      box-shadow: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.92rem;
+      padding: 11px 14px;
+    }
+    .saved-birth-box {
+      background: rgba(255, 232, 31, 0.08);
+      border: 1px solid rgba(255, 232, 31, 0.3);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .saved-birth-date {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffe81f;
+      margin: 4px 0 8px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #9ec0ff;
+      text-decoration: underline;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .crawl-stage {
+      position: relative;
+      height: 430px;
+      overflow: hidden;
+      perspective: 340px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(5,7,15,0.96) 0%, rgba(12,18,38,0.72) 50%, rgba(5,7,15,0.96) 100%);
+      border: 1px solid rgba(255, 232, 31, 0.25);
+      margin-bottom: 16px;
+    }
+    .crawl-plane {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 88%;
+      transform: translateX(-50%) rotateX(26deg);
+      transform-origin: 50% 100%;
+      color: #ffe81f;
+      text-align: center;
+      line-height: 1.85;
+      font-weight: 700;
+      text-shadow: 0 0 12px rgba(255, 232, 31, 0.25);
+      animation: crawlUp 28s linear forwards;
+    }
+    .crawl-plane.paused { animation-play-state: paused; }
+    @keyframes crawlUp {
+      0% { top: 95%; transform: translateX(-50%) rotateX(26deg) scale(1); opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: -190%; transform: translateX(-50%) rotateX(26deg) scale(0.72); opacity: 0; }
+    }
+    .crawl-heading { font-size: 1.25rem; margin-bottom: 16px; letter-spacing: 0.12em; }
+    .crawl-item { font-size: 1.02rem; margin-bottom: 18px; }
+    .top-bar-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .mini-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(158, 192, 255, 0.3);
+      background: rgba(18, 28, 56, 0.85);
+      color: #e6efff;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin: 12px 0 18px;
+    }
+    canvas {
+      max-width: 100%;
+      border-radius: 14px;
+      background: rgba(7, 11, 24, 0.9);
+    }
+    .status-list {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .status-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(140, 180, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .status-item.full { grid-column: span 2; justify-content: center; gap: 14px; }
+    .status-val { color: #ffe81f; font-size: 1.15rem; }
+    .mood-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 232, 31, 0.15);
+      border: 1px solid rgba(255, 232, 31, 0.45);
+      color: #ffe81f;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .quote-box {
+      font-size: 1.25rem;
+      line-height: 1.75;
+      font-weight: 700;
+      color: #ffffff;
+      padding: 20px 16px;
+      border-left: 4px solid #ffe81f;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 20px;
+    }
+    .disclaimer-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(160, 185, 235, 0.25);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #cbd7f2;
+      margin-bottom: 16px;
+    }
+    .affiliate-slot {
+      border: 1px dashed rgba(158, 192, 255, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #8ea6d8;
+      margin-bottom: 22px;
+    }
+    .force-finale {
+      text-align: center;
+      padding: 26px 10px 10px;
+    }
+    .force-text {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #ffe81f;
+      animation: forceGlow 3.2s ease-in-out infinite;
+    }
+    @keyframes forceGlow {
+      0%, 100% { opacity: 0.25; text-shadow: 0 0 4px rgba(255, 232, 31, 0.2); }
+      50% { opacity: 1; text-shadow: 0 0 22px rgba(255, 232, 31, 0.95); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars-bg" id="starsBg"></div>
+
+  <main class="app">
+    <section id="step1" class="step-screen active">
+      <div class="card">
+        <h1 class="title">STAR ASTRO TRADE</h1>
+        <p class="subtitle">銀河の星々と市場の鼓動が交差する場所。<br>まずは生年月日を入力して、今日の航路を開きましょう。</p>
+
+        <div id="savedBirthArea" class="saved-birth-box" style="display:none;">
+          <div>保存済みの生年月日</div>
+          <div id="savedBirthText" class="saved-birth-date"></div>
+          <button type="button" class="link-btn" id="changeBirthBtn">生年月日を変更する</button>
+        </div>
+
+        <div id="birthInputArea">
+          <label for="birthInput">生年月日</label>
+          <input type="date" id="birthInput" />
+        </div>
+
+        <button type="button" class="btn" id="startBtn">スタート（音声ON＆航路開始）</button>
+      </div>
+    </section>
+
+    <section id="step2" class="step-screen">
+      <div class="top-bar-controls">
+        <button type="button" class="mini-btn" id="toggleBgmBtn">🎵 BGM：ON</button>
+        <button type="button" class="mini-btn" id="pauseCrawlBtn">⏸ 一時停止</button>
+      </div>
+      <div class="crawl-stage">
+        <div class="crawl-plane" id="crawlPlane">
+          <div class="crawl-heading">GALACTIC MARKET DISPATCH</div>
+          <div id="crawlNewsList">ニュースを読み込み中...</div>
+        </div>
+      </div>
+      <button type="button" class="btn" id="toStep3Btn">アストロロジーへ進む</button>
+    </section>
+
+    <section id="step3" class="step-screen">
+      <div class="card">
+        <h2 style="text-align:center; color:#ffe81f; margin-bottom:6px;">ASTROLOGY &amp; FORCE</h2>
+        <p class="subtitle" style="margin-bottom:10px;">生年月日と今日の天体配置から導く5大ステイタス</p>
+
+        <div class="canvas-wrap">
+          <canvas id="horoscopeCanvas" width="320" height="320"></canvas>
+          <canvas id="radarCanvas" width="320" height="300"></canvas>
+          <div class="status-list" id="statusList"></div>
+        </div>
+
+        <button type="button" class="btn" id="toStep4Btn">今日のSF格言へ進む</button>
+      </div>
+    </section>
+
+    <section id="step4" class="step-screen">
+      <div class="card">
+        <div style="text-align:center;">
+          <span class="mood-badge" id="moodBadge">⚖️ 中立</span>
+        </div>
+        <div class="quote-box" id="sfQuoteText"></div>
+        <button type="button" class="btn" id="toStep5Btn">クロージングへ進む</button>
+      </div>
+    </section>
+
+    <section id="step5" class="step-screen">
+      <div class="card">
+        <div class="disclaimer-box">
+          <strong>【免責事項】</strong><br>
+          本アプリはSF・占星術・市場ニュースを組み合わせたエンターテインメントコンテンツであり、特定の金融商品の売買を推奨するものではありません。投資助言には該当せず、最終的な投資判断はご自身の責任で行ってください。
+        </div>
+
+        <div class="affiliate-slot">
+          将来アフィリエイト枠（準備中）
+        </div>
+
+        <button type="button" class="btn btn-sub" id="restartBtn">最初からやり直す</button>
+
+        <div class="force-finale">
+          <div class="force-text">May the Force be with you.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function createStars() {
+      const bg = document.getElementById('starsBg');
+      for (let i = 0; i < 80; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const size = (Math.random() * 2.4 + 0.8).toFixed(1);
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = (Math.random() * 100).toFixed(2) + '%';
+        s.style.top = (Math.random() * 100).toFixed(2) + '%';
+        s.style.setProperty('--dur', (Math.random() * 3.5 + 2).toFixed(1) + 's');
+        s.style.setProperty('--op', (Math.random() * 0.7 + 0.25).toFixed(2));
+        bg.appendChild(s);
+      }
+    })();
+
+    const SF_QUOTES = {
+      '🔥超強気': [
+        '恐れるな。銀河の追い風が吹くとき、計算ではなく直感が航路を切り開く。',
+        'ハイパードライブの点火だ。迷いを捨てた者だけが、未知の星系に到達する。'
+      ],
+      '🚀強気': [
+        'フォースは上昇気流と共にある。焦らず舵を握り続けよ。',
+        '小さな光の粒が集まるとき、艦隊は大きな軌道を描く。'
+      ],
+      '⚖️中立': [
+        '静寂の宙域こそ、次の跳躍に備える時。慌てず星の配置を見極めよ。',
+        '光と影の均衡が保たれている。急がず、しかし目を離すな。'
+      ],
+      '⚠️弱気': [
+        '小惑星帯に入ったら、速度を落としてシールドを整えるのが賢明だ。',
+        '嵐の宇宙では、守りを固めた船だけが次の朝を迎えられる。'
+      ],
+      '💀超弱気': [
+        '重力井戸に引き込まれるな。今は撤退と温存こそが勝利への布石だ。',
+        '暗黒の星雲を抜けるには、余計な荷物を下ろす勇気がいる。'
+      ]
+    };
+
+    const SAMPLE_NEWS = [
+      '【テスト航行】世界の主要市場でハイテク関連株への注目度が上昇。',
+      '【テスト航行】為替市場は重要指標を控え、様子見ムードが広がる。',
+      '【テスト航行】デジタル資産セクターに新たな資金流入の兆し。',
+      '【テスト航行】エネルギー価格の変動が輸送・製造コストに影響。'
+    ];
+
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmEnabled = true;
+    let currentMood = '⚖️中立';
+    let currentStatuses = { 思考: 70, 判断力: 70, 直感: 70, 運気: 70, フォース: 70 };
+
+    function playWeddingMarch() {
+      stopWeddingMarch();
+      if (!bgmEnabled) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const notes = [
+        [261.63, 0.45], [349.23, 0.30], [349.23, 0.15], [349.23, 0.45],
+        [440.00, 0.45], [349.23, 0.45], [261.63, 0.45],
+        [349.23, 0.30], [349.23, 0.15], [349.23, 0.45],
+        [523.25, 0.75],
+        [587.33, 0.30], [523.25, 0.15], [466.16, 0.30], [440.00, 0.15],
+        [392.00, 0.30], [440.00, 0.15], [466.16, 0.45],
+        [440.00, 0.45], [392.00, 0.45], [349.23, 0.75]
+      ];
+
+      let idx = 0;
+      function playNext() {
+        if (!bgmEnabled || !audioCtx) return;
+        const [freq, dur] = notes[idx % notes.length];
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.92);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+        idx++;
+        bgmTimer = setTimeout(playNext, dur * 1000);
+      }
+      playNext();
+    }
+
+    function stopWeddingMarch() {
+      if (bgmTimer) {
+        clearTimeout(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    function showStep(num) {
+      document.querySelectorAll('.step-screen').forEach(el => el.classList.remove('active'));
+      document.getElementById('step' + num).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const STORAGE_KEY = 'star_astro_birth_date';
+    const savedBirth = localStorage.getItem(STORAGE_KEY);
+    const savedBirthArea = document.getElementById('savedBirthArea');
+    const birthInputArea = document.getElementById('birthInputArea');
+    const birthInput = document.getElementById('birthInput');
+
+    if (savedBirth) {
+      savedBirthArea.style.display = 'block';
+      birthInputArea.style.display = 'none';
+      document.getElementById('savedBirthText').textContent = savedBirth;
+      birthInput.value = savedBirth;
+    } else {
+      birthInput.value = '1990-01-01';
+    }
+
+    document.getElementById('changeBirthBtn').addEventListener('click', () => {
+      savedBirthArea.style.display = 'none';
+      birthInputArea.style.display = 'block';
+    });
+
+    async function loadNewsAndAnalyze() {
+      let headlines = SAMPLE_NEWS;
+      try {
+        const res = await fetch('./news.php', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.news) && data.news.length > 0) {
+            headlines = data.news;
+          }
+        }
+      } catch (e) {
+        headlines = SAMPLE_NEWS;
+      }
+
+      const listEl = document.getElementById('crawlNewsList');
+      listEl.innerHTML = headlines.map(h => `<div class="crawl-item">・${escapeHtml(h)}</div>`).join('');
+
+      const joined = headlines.join(' ');
+      let score = 0;
+      if (/上昇|高|株高|好調|急騰|買い|プラス|最高値/.test(joined)) score += 2;
+      if (/下落|安|株安|急落|売り|マイナス|警戒|懸念|リスク/.test(joined)) score -= 2;
+
+      const now = new Date();
+      const sun = Astronomy.SunPosition(now);
+      const moodIndex = Math.max(0, Math.min(4, 2 + score + (Math.round(sun.elon) % 2 === 0 ? 0 : 0)));
+      const moods = ['💀超弱気', '⚠️弱気', '⚖️中立', '🚀強気', '🔥超強気'];
+      currentMood = moods[moodIndex];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', async () => {
+      const val = birthInput.value;
+      if (!val) {
+        alert('生年月日を選んでください');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, val);
+
+      bgmEnabled = true;
+      document.getElementById('toggleBgmBtn').textContent = '🎵 BGM：ON';
+      playWeddingMarch();
+
+      showStep(2);
+      await loadNewsAndAnalyze();
+
+      const plane = document.getElementById('crawlPlane');
+      plane.classList.remove('paused');
+      document.getElementById('pauseCrawlBtn').textContent = '⏸ 一時停止';
+      plane.style.animation = 'none';
+      void plane.offsetWidth;
+      plane.style.animation = 'crawlUp 28s linear forwards';
+    });
+
+    document.getElementById('toggleBgmBtn').addEventListener('click', () => {
+      bgmEnabled = !bgmEnabled;
+      document.getElementById('toggleBgmBtn').textContent = bgmEnabled ? '🎵 BGM：ON' : '🔇 BGM：OFF';
+      if (bgmEnabled) playWeddingMarch();
+      else stopWeddingMarch();
+    });
+
+    document.getElementById('pauseCrawlBtn').addEventListener('click', () => {
+      const plane = document.getElementById('crawlPlane');
+      const paused = plane.classList.toggle('paused');
+      document.getElementById('pauseCrawlBtn').textContent = paused ? '▶ 再開' : '⏸ 一時停止';
+    });
+
+    document.getElementById('toStep3Btn').addEventListener('click', () => {
+      renderAstrology();
+      showStep(3);
+    });
+
+    function renderAstrology() {
+      const birthStr = localStorage.getItem(STORAGE_KEY) || '1990-01-01';
+      const [by, bm, bd] = birthStr.split('-').map(Number);
+      const birthDate = new Date(by, bm - 1, bd, 12, 0, 0);
+      const todayDate = new Date();
+
+      const todaySun = Astronomy.SunPosition(todayDate);
+      const todayMoon = Astronomy.EclipticGeoMoon(todayDate);
+      const birthSun = Astronomy.SunPosition(birthDate);
+
+      const hCanvas = document.getElementById('horoscopeCanvas');
+      const ctx = hCanvas.getContext('2d');
+      const cx = 160, cy = 160, r = 122;
+      ctx.clearRect(0, 0, 320, 320);
+
+      ctx.strokeStyle = 'rgba(145, 185, 255, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let i = 0; i < 12; i++) {
+        const ang = (i * 30) * Math.PI / 180;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * (r * 0.62), cy + Math.sin(ang) * (r * 0.62));
+        ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+        ctx.strokeStyle = 'rgba(145, 185, 255, 0.25)';
+        ctx.stroke();
+      }
+
+      function plotBody(lonDeg, distFactor, color, label) {
+        const rad = (-lonDeg) * Math.PI / 180;
+        const px = cx + Math.cos(rad) * (r * distFactor);
+        const py = cy + Math.sin(rad) * (r * distFactor);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(label, px + 8, py + 4);
+      }
+
+      plotBody(todaySun.elon, 0.82, '#ffe81f', '太陽');
+      plotBody(todayMoon.lon, 0.42, '#7ce8ff', '月');
+      plotBody(birthSun.elon, 0.62, '#ff8fab', '誕生');
+
+      const seed = (by * 31 + bm * 17 + bd * 7 + todayDate.getDate() * 13 + Math.round(todayMoon.lon)) % 100;
+      const calc = (offset) => 45 + ((seed + offset * 19) % 54);
+      currentStatuses = {
+        思考: calc(1),
+        判断力: calc(2),
+        直感: calc(3),
+        運気: calc(4),
+        フォース: calc(5)
+      };
+
+      const rCanvas = document.getElementById('radarCanvas');
+      const rctx = rCanvas.getContext('2d');
+      rctx.clearRect(0, 0, 320, 300);
+      const rcx = 160, rcy = 152, maxR = 95;
+      const keys = ['思考', '判断力', '直感', '運気', 'フォース'];
+
+      for (let level = 0.25; level <= 1.0; level += 0.25) {
+        rctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (-90 + i * 72) * Math.PI / 180;
+          const x = rcx + Math.cos(a) * (maxR * level);
+          const y = rcy + Math.sin(a) * (maxR * level);
+          if (i === 0) rctx.moveTo(x, y);
+          else rctx.lineTo(x, y);
+        }
+        rctx.closePath();
+        rctx.strokeStyle = 'rgba(145, 185, 255, 0.22)';
+        rctx.lineWidth = 1;
+        rctx.stroke();
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const a = (-90 + i * 72) * Math.PI / 180;
+        const ex = rcx + Math.cos(a) * maxR;
+        const ey = rcy + Math.sin(a) * maxR;
+        rctx.beginPath();
+        rctx.moveTo(rcx, rcy);
+        rctx.lineTo(ex, ey);
+        rctx.strokeStyle = 'rgba(145, 185, 255, 0.28)';
+        rctx.stroke();
+
+        const lx = rcx + Math.cos(a) * (maxR + 24);
+        const ly = rcy + Math.sin(a) * (maxR + 24);
+        rctx.fillStyle = '#e8f0ff';
+        rctx.font = 'bold 12px sans-serif';
+        rctx.textAlign = 'center';
+        rctx.textBaseline = 'middle';
+        rctx.fillText(keys[i], lx, ly);
+      }
+
+      rctx.beginPath();
+      keys.forEach((k, i) => {
+        const valRatio = currentStatuses[k] / 100;
+        const a = (-90 + i * 72) * Math.PI / 180;
+        const px = rcx + Math.cos(a) * (maxR * valRatio);
+        const py = rcy + Math.sin(a) * (maxR * valRatio);
+        if (i === 0) rctx.moveTo(px, py);
+        else rctx.lineTo(px, py);
+      });
+      rctx.closePath();
+      rctx.fillStyle = 'rgba(255, 232, 31, 0.28)';
+      rctx.fill();
+      rctx.strokeStyle = '#ffe81f';
+      rctx.lineWidth = 2.5;
+      rctx.stroke();
+
+      const listHtml = keys.map((k, idx) => {
+        const extraClass = idx === 4 ? 'status-item full' : 'status-item';
+        return `<div class="${extraClass}"><span>${k}</span><span class="status-val">${currentStatuses[k]}</span></div>`;
+      }).join('');
+      document.getElementById('statusList').innerHTML = listHtml;
+    }
+
+    document.getElementById('toStep4Btn').addEventListener('click', () => {
+      document.getElementById('moodBadge').textContent = currentMood;
+      const pool = SF_QUOTES[currentMood] || SF_QUOTES['⚖️中立'];
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('sfQuoteText').textContent = picked;
+      showStep(4);
+    });
+
+    document.getElementById('toStep5Btn').addEventListener('click', () => {
+      showStep(5);
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      stopWeddingMarch();
+      const currentSaved = localStorage.getItem(STORAGE_KEY);
+      if (currentSaved) {
+        savedBirthArea.style.display = 'block';
+        birthInputArea.style.display = 'none';
+        document.getElementById('savedBirthText').textContent = currentSaved;
+      }
+      showStep(1);
+    });
+  </script>
+</body>
+</html>
