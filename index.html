@@ -380,64 +380,50 @@
       margin-bottom: 10px;
     }
 
-    .shrine-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 440px) {
-      .shrine-pair {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .shrine-item {
+    .shrine-single {
       background: rgba(5, 8, 22, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 12px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
     .shrine-img {
       width: 100%;
-      height: 118px;
+      height: 155px;
       object-fit: cover;
       display: block;
       background: #0b1226;
     }
 
     .shrine-body {
-      padding: 9px 10px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
     .shrine-tag {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--accent);
     }
 
     .shrine-name {
       margin: 0;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       color: #ffffff;
     }
 
     .shrine-loc {
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--accent2);
     }
 
     .shrine-desc {
-      margin: 2px 0 0;
-      font-size: 11.5px;
-      line-height: 1.55;
+      margin: 3px 0 0;
+      font-size: 12px;
+      line-height: 1.6;
       color: var(--muted);
     }
 
@@ -462,37 +448,6 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    .sf-quote-box {
-      border-left: 3px solid var(--force);
-      padding-left: 12px;
-    }
-
-    .sf-badge {
-      display: inline-block;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--force);
-      border: 1px solid rgba(179, 136, 255, 0.45);
-      border-radius: 6px;
-      padding: 2px 9px;
-      margin-bottom: 8px;
-    }
-
-    .sf-source {
-      font-size: 12px;
-      color: var(--accent2);
-      margin: 0 0 6px;
-      letter-spacing: 0.04em;
-    }
-
-    .sf-text {
-      margin: 0;
-      font-size: 14.5px;
-      line-height: 1.75;
-      color: #f3f6ff;
     }
 
     .disclaimer {
@@ -597,7 +552,7 @@
       <div class="astro-grid">
         <div class="viz-box">
           <canvas id="horoscopeCanvas" class="astro-canvas" width="230" height="230"></canvas>
-          <span class="viz-label" id="horoscopeCaption">ディープスペース恒星マップ</span>
+          <span class="viz-label">北天極中心の天球座標マップ<br>（赤経RA・赤緯Decに基づく実配置）</span>
         </div>
         <div class="viz-box">
           <canvas id="radarCanvas" class="astro-canvas" width="230" height="230"></canvas>
@@ -616,17 +571,9 @@
       </div>
     </section>
 
-    <section class="card" id="shrineSection">
-      <div class="shrine-badge">ステイタス連動・国内神社スポット</div>
-      <div class="shrine-pair" id="shrineCards"></div>
-    </section>
-
-    <section class="card">
-      <div class="sf-quote-box">
-        <div class="sf-badge">SF的アドバイス</div>
-        <p class="sf-source" id="sfSource"></p>
-        <p class="sf-text" id="sfQuoteText"></p>
-      </div>
+    <section class="card" id="spotSection">
+      <div class="shrine-badge">本日のパワースポット（1か所）</div>
+      <div id="spotCard"></div>
     </section>
 
     <aside class="disclaimer">
@@ -954,54 +901,89 @@
     });
 
     // =========================================================
-    // 3. バイオリズム＆5大ステイタス計算・宇宙恒星マップ描画・神社連動・Xシェア
+    // 3. バイオリズム＆5大ステイタス計算・実天球座標マップ・単一パワースポット・Xシェア
     // =========================================================
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
 
-    const REAL_STARS = [
-      { starName: "アルデバラン", meaning: "冷静な分析・思考", baseAngle: -Math.PI * 0.72, color: "#5ce1ff" },
-      { starName: "ベガ", meaning: "的確な判断・選択", baseAngle: -Math.PI * 0.25, color: "#818cf8" },
-      { starName: "アルタイル", meaning: "鋭い直感・閃き", baseAngle: Math.PI * 0.22, color: "#34d399" },
-      { starName: "シリウス", meaning: "幸運・繁栄の導き", baseAngle: Math.PI * 0.68, color: "#ffd166" },
-      { starName: "ポラリス", meaning: "軸となるフォース", baseAngle: Math.PI * 1.05, color: "#e879f9" }
+    // 実際の赤経(raHours: 0..24h)と赤緯(decDeg: -90..+90°)に基づく恒星データ
+    const REAL_CELESTIAL_STARS = [
+      {
+        starName: "ポラリス",
+        meaning: "軸となるフォース",
+        raHours: 2.53,
+        decDeg: 89.26,
+        color: "#e879f9"
+      },
+      {
+        starName: "アルデバラン",
+        meaning: "冷静な分析・思考",
+        raHours: 4.60,
+        decDeg: 16.51,
+        color: "#5ce1ff"
+      },
+      {
+        starName: "シリウス",
+        meaning: "幸運・繁栄の導き",
+        raHours: 6.75,
+        decDeg: -16.72,
+        color: "#ffd166"
+      },
+      {
+        starName: "ベガ",
+        meaning: "的確な判断・選択",
+        raHours: 18.62,
+        decDeg: 38.78,
+        color: "#818cf8"
+      },
+      {
+        starName: "アルタイル",
+        meaning: "鋭い直感・閃き",
+        raHours: 19.85,
+        decDeg: 8.87,
+        color: "#34d399"
+      }
     ];
 
-    // ステイタスごとの国内神社スポット（汎用的な自然・参道写真を使用）
-    const SHRINE_BY_STATUS = {
-      "思考力": {
-        name: "明治神宮",
-        loc: "東京都渋谷区",
+    // パワースポット候補（国内メイン・神社仏閣以外のレア自然スポット＋海外レア自然スポット）
+    const POWER_SPOT_POOL = [
+      {
+        statusKey: "思考力",
+        region: "国内レア自然スポット（熊本県阿蘇郡）",
+        name: "押戸石の丘",
         photo: "https://images.pexels.com/photos/36005481/pexels-photo-36005481.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "深い森の参道を歩きながら、頭の中の情報やノイズを整理しやすいスポット。"
+        desc: "阿蘇外輪山北部の草原に巨石群が点在する絶景丘陵。広大な空と風の中で思考を整理しやすい場所。"
       },
-      "判断力": {
-        name: "伊勢神宮（内宮）",
-        loc: "三重県伊勢市",
+      {
+        statusKey: "判断力",
+        region: "国内レア自然スポット（高知県吾川郡）",
+        name: "にこ淵",
         photo: "https://blog.japanwondertravel.com/wp-content/uploads/2021/04/what-is-torii-gate-scaled.jpg",
-        desc: "静けさに包まれた境内で、大きな方針や軸を落ち着いて見定めたいときに最適。"
+        desc: "仁淀川水系の透き通る青と滝音が織りなす渓谷。静けさの中で判断軸を落ち着かせたいときに。"
       },
-      "直感力": {
-        name: "貴船神社",
-        loc: "京都市左京区",
+      {
+        statusKey: "直感力",
+        region: "国内レア自然スポット（鹿児島県屋久島）",
+        name: "屋久島・白谷雲水峡",
         photo: "https://images.pexels.com/photos/36005481/pexels-photo-36005481.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "山の緑と灯籠が並ぶ参道で、感覚やひらめきを研ぎ澄ませたい日におすすめ。"
+        desc: "苔むす原生林と清流が広がる渓谷。自然の気配に触れて感覚や発想をリフレッシュしたいときに。"
       },
-      "幸運度": {
-        name: "出雲大社",
-        loc: "島根県出雲市",
+      {
+        statusKey: "幸運度",
+        region: "海外レア自然スポット（ボリビア）",
+        name: "ウユニ塩湖（南米・ボリビア）",
         photo: "https://blog.japanwondertravel.com/wp-content/uploads/2021/04/what-is-torii-gate-scaled.jpg",
-        desc: "ご縁や巡り合わせを整え、前向きな流れを呼び込みたいときに訪れたい古社。"
+        desc: "乾季の幾何学模様と雨季の鏡張りが広がる広大な塩原。スケールの大きな視点を取り戻す聖地。"
       },
-      "フォース": {
-        name: "春日大社",
-        loc: "奈良県奈良市",
+      {
+        statusKey: "フォース",
+        region: "海外レア自然スポット（米国カリフォルニア州）",
+        name: "マウント・シャスタ（米国）",
         photo: "https://images.pexels.com/photos/36005481/pexels-photo-36005481.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "古木と石灯籠に囲まれた空間で、心身のエネルギーと集中力を充電しやすい場所。"
+        desc: "雪を抱く独立峰と豊かな森林に囲まれた山岳エリア。心の軸と活力を整えるスポットとして知られる。"
       }
-    };
+    ];
 
     let latestStatuses = [];
-    let recommendedShrines = [];
 
     function seededHash(str) {
       let h = 2166136261;
@@ -1028,76 +1010,69 @@
       });
     }
 
-    function drawDeepSpaceStarMap(birthStr, statuses) {
+    // 左図：赤経(RA)と赤緯(Dec)に基づく実際の天球座標（北天極中心の正距方位投影）
+    function drawAccurateCelestialMap(statuses) {
       const canvas = document.getElementById("horoscopeCanvas");
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
       const cy = h / 2 + 2;
-      const skyR = 96;
-
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const dayShift = (seededHash(`sky:${todayStr}`) - 0.5) * 0.45;
-      const userShift = (seededHash(`user:${birthStr}`) - 0.5) * 0.35;
+      const maxR = 94;
 
       ctx.clearRect(0, 0, w, h);
 
-      const spaceGrad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, skyR + 8);
-      spaceGrad.addColorStop(0, "rgba(179, 136, 255, 0.26)");
-      spaceGrad.addColorStop(0.45, "rgba(56, 189, 248, 0.14)");
-      spaceGrad.addColorStop(0.82, "rgba(12, 18, 42, 0.88)");
-      spaceGrad.addColorStop(1, "rgba(2, 4, 12, 0.99)");
+      const spaceGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, maxR + 6);
+      spaceGrad.addColorStop(0, "rgba(179, 136, 255, 0.22)");
+      spaceGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.11)");
+      spaceGrad.addColorStop(1, "rgba(3, 6, 16, 0.99)");
       ctx.fillStyle = spaceGrad;
       ctx.beginPath();
-      ctx.arc(cx, cy, skyR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
       ctx.fill();
 
-      for (let i = 0; i < 28; i++) {
-        const a = seededHash(`dust-a:${i}`) * Math.PI * 2;
-        const dist = Math.sqrt(seededHash(`dust-r:${i}`)) * (skyR - 6);
-        const dx = cx + Math.cos(a) * dist;
-        const dy = cy + Math.sin(a) * dist;
-        const dr = 0.6 + seededHash(`dust-s:${i}`) * 1.1;
-        ctx.fillStyle = `rgba(225, 240, 255, ${(0.25 + seededHash(`dust-o:${i}`) * 0.55).toFixed(2)})`;
+      // 赤緯サークル（Dec +90°中心 → +45° → 天の赤道 0° → -30°外周）
+      [
+        { r: maxR * 0.25, dash: [2, 3], alpha: 0.18 },
+        { r: maxR * 0.55, dash: [], alpha: 0.34 }, // 天の赤道付近
+        { r: maxR * 1.0, dash: [], alpha: 0.45 }
+      ].forEach((ring) => {
+        ctx.strokeStyle = `rgba(92, 225, 255, ${ring.alpha})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash(ring.dash);
         ctx.beginPath();
-        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      [0.34, 0.66, 1.0].forEach((ratio, idx) => {
-        ctx.strokeStyle = idx === 2 ? "rgba(92, 225, 255, 0.45)" : "rgba(179, 136, 255, 0.22)";
-        ctx.lineWidth = idx === 2 ? 1.3 : 0.9;
-        ctx.setLineDash(idx === 1 ? [3, 3] : []);
-        ctx.beginPath();
-        ctx.arc(cx, cy, skyR * ratio, 0, Math.PI * 2);
+        ctx.arc(cx, cy, ring.r, 0, Math.PI * 2);
         ctx.stroke();
       });
       ctx.setLineDash([]);
 
-      ctx.strokeStyle = "rgba(92, 225, 255, 0.14)";
-      ctx.beginPath();
-      ctx.moveTo(cx - skyR, cy);
-      ctx.lineTo(cx + skyR, cy);
-      ctx.moveTo(cx, cy - skyR);
-      ctx.lineTo(cx, cy + skyR);
-      ctx.stroke();
+      // 赤経（0h / 6h / 12h / 18h）ライン
+      for (let hIdx = 0; hIdx < 4; hIdx++) {
+        const ang = (Math.PI * 2 * hIdx) / 4 - Math.PI / 2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.13)";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+        ctx.stroke();
+      }
 
-      const positioned = REAL_STARS.map((star, idx) => {
+      // Dec: +90°を0、-30°を1.0とした正規化半径（0.12〜0.88の範囲に収める）
+      const positioned = REAL_CELESTIAL_STARS.map((star, idx) => {
+        const normDec = Math.max(0, Math.min(1, (90 - star.decDeg) / 120));
+        const r = 10 + normDec * (maxR - 22);
+        const theta = (star.raHours / 24) * Math.PI * 2 - Math.PI / 2;
         const st = statuses[idx] || { val: 60 };
-        const ang = star.baseAngle + dayShift + userShift * 0.5;
-        const ratio = Math.max(0, Math.min(1, (st.val - 25) / 74));
-        const r = skyR * 0.82 - ratio * (skyR * 0.52);
         return {
           ...star,
-          x: cx + Math.cos(ang) * r,
-          y: cy + Math.sin(ang) * r,
+          x: cx + Math.cos(theta) * r,
+          y: cy + Math.sin(theta) * r,
           val: st.val
         };
       });
 
-      ctx.strokeStyle = "rgba(179, 136, 255, 0.45)";
-      ctx.lineWidth = 1.1;
+      // 恒星間の結線
+      ctx.strokeStyle = "rgba(179, 136, 255, 0.36)";
+      ctx.lineWidth = 1;
       ctx.beginPath();
       positioned.forEach((p, i) => {
         if (i === 0) ctx.moveTo(p.x, p.y);
@@ -1106,34 +1081,21 @@
       ctx.closePath();
       ctx.stroke();
 
-      positioned.forEach((p) => {
-        ctx.strokeStyle = "rgba(92, 225, 255, 0.2)";
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      });
-
-      const coreGlow = ctx.createRadialGradient(cx, cy, 1, cx, cy, 10);
-      coreGlow.addColorStop(0, "rgba(255, 232, 31, 0.95)");
-      coreGlow.addColorStop(1, "rgba(255, 232, 31, 0)");
-      ctx.fillStyle = coreGlow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-      ctx.fill();
-
+      // 北天極（NCP）マーカー
       ctx.fillStyle = "#ffe81f";
       ctx.beginPath();
-      ctx.arc(cx, cy, 3.8, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
       ctx.fill();
 
+      // 各恒星の実際の天球位置と星名（ステイタス値に応じて光輪サイズを変化）
       positioned.forEach((p) => {
-        const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, 13);
+        const glowR = 8 + ((p.val - 25) / 74) * 7;
+        const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, glowR);
         glow.addColorStop(0, p.color);
         glow.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
@@ -1141,7 +1103,7 @@
         ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.font = "bold 8.8px sans-serif";
+        ctx.font = "bold 8.5px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.strokeStyle = "rgba(2, 4, 12, 0.96)";
@@ -1151,12 +1113,13 @@
         ctx.fillText(p.starName, p.x, p.y - 10);
       });
 
-      document.getElementById("starLegend").innerHTML = REAL_STARS.map(
+      document.getElementById("starLegend").innerHTML = REAL_CELESTIAL_STARS.map(
         (s) =>
           `<span class="star-legend-item"><span class="star-legend-name">${s.starName}</span>：${s.meaning}</span>`
       ).join("");
     }
 
+    // 右図：5大ステイタス・レーダー
     function drawPentagonRadar(statuses) {
       const canvas = document.getElementById("radarCanvas");
       const ctx = canvas.getContext("2d");
@@ -1242,84 +1205,51 @@
         .join("");
     }
 
-    // ステイタス連動の神社カードを2つ表示（最高ステイタス連動／整えたい最低ステイタス連動）
-    function renderRecommendedShrines(statuses) {
-      const sorted = [...statuses].sort((a, b) => b.val - a.val);
-      const topStatus = sorted[0];
-      const lowStatus = sorted[sorted.length - 1];
+    // 毎回1か所だけパワースポットを表示
+    function renderSinglePowerSpot(birthStr, statuses) {
+      const topStatus = [...statuses].sort((a, b) => b.val - a.val)[0];
+      const matching = POWER_SPOT_POOL.filter((p) => p.statusKey === topStatus.name);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const pickIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|spot`) * matching.length);
+      const spot = matching[pickIdx] || POWER_SPOT_POOL[0];
 
-      const topShrine = SHRINE_BY_STATUS[topStatus.name];
-      const lowShrine = SHRINE_BY_STATUS[lowStatus.name];
-
-      recommendedShrines = [
-        { role: `強み「${topStatus.name}」を活かす`, ...topShrine },
-        { role: `「${lowStatus.name}」を整える`, ...lowShrine }
-      ];
-
-      const container = document.getElementById("shrineCards");
-      container.innerHTML = recommendedShrines
-        .map(
-          (item) => `
-          <article class="shrine-item">
-            <img class="shrine-img" src="${item.photo}" alt="${item.name}のイメージ写真" loading="lazy" />
-            <div class="shrine-body">
-              <span class="shrine-tag">${item.role}</span>
-              <h3 class="shrine-name">${item.name}</h3>
-              <span class="shrine-loc">${item.loc}</span>
-              <p class="shrine-desc">${item.desc}</p>
-            </div>
-          </article>`
-        )
-        .join("");
+      document.getElementById("spotCard").innerHTML = `
+        <article class="shrine-single">
+          <img class="shrine-img" src="${spot.photo}" alt="${spot.name}の風景写真" loading="lazy" />
+          <div class="shrine-body">
+            <span class="shrine-tag">本日の注目「${topStatus.name}」連動</span>
+            <h3 class="shrine-name">${spot.name}</h3>
+            <span class="shrine-loc">${spot.region}</span>
+            <p class="shrine-desc">${spot.desc}</p>
+          </div>
+        </article>
+      `;
     }
 
+    // Xシェア：5ステイタス＋指定ハッシュタグのみ（おすすめ神社・SF的アドバイスなし）
     document.getElementById("xShareBtn").addEventListener("click", () => {
       if (!latestStatuses || latestStatuses.length === 0) return;
       const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
-      const shrineNote =
-        recommendedShrines.length > 0 ? `\nおすすめ神社：${recommendedShrines[0].name}` : "";
-      const shareText = `Force of Finance\n本日のステイタス\n${summary}${shrineNote}\n#金融 #投資 #SF #バイオリズム #パワースポット https://sf-app.lolipop-now.app/`;
+      const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #パワースポット https://sf-app.lolipop-now.app/`;
       const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
       window.open(shareUrl, "_blank", "noopener,noreferrer");
     });
-
-    // =========================================================
-    // 4. オリジナルSF的アドバイス（権利クリアのため独自作成）
-    // =========================================================
-    const ORIGINAL_SF_ADVISORIES = [
-      { source: "銀河航行ログ // SECTOR-01", quote: "「乱気流の中では、舵を強く切るより水平線を保つ者が航路を守る。」" },
-      { source: "フォース共鳴ログ // SECTOR-02", quote: "「ノイズが増えた宙域ほど、センサーの感度を落とし静寂に耳を澄ませ。」" },
-      { source: "軌道計算ログ // SECTOR-03", quote: "「すべての星を追う必要はない。いま共鳴する一つの恒星だけを見つめよ。」" },
-      { source: "ワープ航法ログ // SECTOR-04", quote: "「焦ってジャンプボタンを押す前に、燃料と帰還座標をもう一度確認せよ。」" },
-      { source: "深宇宙観測ログ // SECTOR-05", quote: "「急激な閃光は超新星かもしれない。確かな重力を見極めてから進路を取れ。」" },
-      { source: "艦隊司令ログ // SECTOR-06", quote: "「想定外の揺らぎは故障ではない。未知の航路を開くシグナルだ。」" },
-      { source: "スターシップ箴言 // SECTOR-07", quote: "「余白の燃料こそが、長い旅路で最も頼りになる盾となる。」" }
-    ];
-
-    function updateSfQuoteAdvisory(birthStr) {
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const idx = Math.floor(seededHash(`${birthStr}|${todayStr}|sf-quote`) * ORIGINAL_SF_ADVISORIES.length);
-      const item = ORIGINAL_SF_ADVISORIES[idx];
-      document.getElementById("sfSource").textContent = item.source;
-      document.getElementById("sfQuoteText").textContent = item.quote;
-    }
 
     function refreshAllAstrology() {
       const birthVal = document.getElementById("birthDate").value || "1990-07-15";
       const statuses = computeFiveStatuses(birthVal);
       latestStatuses = statuses;
       renderStatusChips(statuses);
-      drawDeepSpaceStarMap(birthVal, statuses);
+      drawAccurateCelestialMap(statuses);
       drawPentagonRadar(statuses);
-      renderRecommendedShrines(statuses);
-      updateSfQuoteAdvisory(birthVal);
+      renderSinglePowerSpot(birthVal, statuses);
     }
 
     document.getElementById("calcBtn").addEventListener("click", refreshAllAstrology);
     document.getElementById("birthDate").addEventListener("change", refreshAllAstrology);
 
     // =========================================================
-    // 5. 背景星空＆エンディング点滅星アニメーション
+    // 4. 背景星空＆エンディング点滅星アニメーション
     // =========================================================
     const bgCanvas = document.getElementById("starfield");
     const bgCtx = bgCanvas.getContext("2d");
