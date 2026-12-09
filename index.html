@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #050711;
-      --panel: rgba(13, 19, 38, 0.86);
+      --panel: rgba(13, 19, 38, 0.92);
       --panel-border: rgba(112, 165, 255, 0.28);
       --text: #eef4ff;
       --muted: #9bb0d4;
@@ -78,7 +78,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(92, 225, 255, 0.1);
+      background: rgba(92, 225, 255, 0.12);
       border: 1px solid rgba(92, 225, 255, 0.35);
       border-radius: 999px;
       padding: 6px 14px;
@@ -113,14 +113,9 @@
       position: relative;
       height: 300px;
       overflow: hidden;
-      perspective: 250px;
+      perspective: 260px;
       perspective-origin: 50% 24%;
-      background:
-        radial-gradient(1px 1px at 20% 30%, #fff, transparent),
-        radial-gradient(1px 1px at 75% 20%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 45% 65%, #ffe81f, transparent),
-        radial-gradient(1px 1px at 82% 72%, #fff, transparent),
-        #02030a;
+      background: #02030a;
     }
 
     .crawl-fade-top {
@@ -128,8 +123,8 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 98px;
-      background: linear-gradient(to bottom, #02030a 16%, rgba(2, 3, 10, 0) 100%);
+      height: 92px;
+      background: linear-gradient(to bottom, #02030a 18%, rgba(2, 3, 10, 0) 100%);
       z-index: 3;
       pointer-events: none;
     }
@@ -139,7 +134,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 26px;
+      height: 24px;
       background: linear-gradient(to top, #02030a 10%, rgba(2, 3, 10, 0) 100%);
       z-index: 3;
       pointer-events: none;
@@ -152,7 +147,7 @@
       width: 92%;
       height: 100%;
       transform-origin: 50% 100%;
-      transform: translateX(-50%) rotateX(43deg);
+      transform: translateX(-50%) rotateX(40deg);
     }
 
     .crawl-track {
@@ -160,14 +155,12 @@
       left: 0;
       right: 0;
       top: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
-      line-height: 1.95;
+      line-height: 1.9;
       letter-spacing: 0.04em;
       color: var(--sw-yellow);
       text-align: justify;
-      text-shadow: 0 0 6px rgba(255, 232, 31, 0.35);
-      will-change: transform;
       white-space: pre-line;
     }
 
@@ -176,29 +169,28 @@
       text-align: center;
       color: var(--sw-blue);
       font-weight: 600;
-      font-size: 15px;
+      font-size: 14.5px;
       letter-spacing: 0.06em;
-      margin-bottom: 18px;
-      text-shadow: 0 0 8px rgba(75, 213, 238, 0.45);
+      margin-bottom: 16px;
     }
 
     .sw-episode-block {
       display: block;
       text-align: center;
-      margin-bottom: 18px;
-      line-height: 1.55;
+      margin-bottom: 16px;
+      line-height: 1.5;
     }
 
     .sw-episode-num {
       display: block;
-      font-size: 15px;
-      letter-spacing: 0.14em;
+      font-size: 14px;
+      letter-spacing: 0.12em;
     }
 
     .sw-episode-main {
       display: block;
-      font-size: 20px;
-      letter-spacing: 0.12em;
+      font-size: 19px;
+      letter-spacing: 0.1em;
       margin-top: 2px;
     }
 
@@ -216,7 +208,7 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       color: var(--muted);
       border-radius: 8px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       font-size: 11px;
       cursor: pointer;
     }
@@ -232,7 +224,6 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 16px;
-      backdrop-filter: blur(8px);
     }
 
     .input-row {
@@ -244,7 +235,7 @@
 
     input[type="date"] {
       flex: 1 1 170px;
-      background: rgba(5, 8, 20, 0.9);
+      background: rgba(5, 8, 20, 0.95);
       border: 1px solid rgba(92, 225, 255, 0.45);
       border-radius: 10px;
       padding: 10px 12px;
@@ -295,7 +286,7 @@
     }
 
     .viz-box {
-      background: rgba(5, 8, 22, 0.78);
+      background: rgba(5, 8, 22, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 12px;
       padding: 8px 6px;
@@ -455,12 +446,10 @@
     @keyframes forceBlink {
       0%, 100% {
         opacity: 0.25;
-        text-shadow: 0 0 6px rgba(92, 225, 255, 0.3);
         transform: scale(0.98);
       }
       50% {
         opacity: 1;
-        text-shadow: 0 0 18px rgba(92, 225, 255, 0.95), 0 0 32px rgba(179, 136, 255, 0.75);
         transform: scale(1.02);
       }
     }
@@ -482,14 +471,12 @@
     <section class="crawl-box" aria-label="マーケットニュースロール">
       <div class="crawl-header">
         <span id="episodeTitle">EPISODE // LOADING</span>
-        <span id="newsSourceStatus">通信接続中...</span>
+        <span id="newsSourceStatus">通信確認中...</span>
       </div>
       <div class="crawl-viewport" id="crawlViewport">
         <div class="crawl-fade-top"></div>
         <div class="crawl-stage">
-          <div class="crawl-track" id="crawlTrack">
-            ハイパースペース通信を受信中...
-          </div>
+          <div class="crawl-track" id="crawlTrack"></div>
         </div>
         <div class="crawl-fade-bottom"></div>
       </div>
@@ -552,22 +539,17 @@
   </div>
 
   <script>
-    // =========================================================
     // 1. 温かい音色の8ビットSF・宇宙系BGM（エコー弱め）
-    //    穏やかな浮遊感と推進力のあるアルペジオ＆コード進行
-    // =========================================================
     class WarmSpaceSynth8Bit {
       constructor() {
         this.ctx = null;
         this.lowpass = null;
-        this.delayNode = null;
-        this.delayFeedback = null;
         this.isPlaying = false;
         this.timerId = null;
         this.bpm = 96;
 
-        // ニ短調〜ヘ長調系の宇宙的SFモチーフ (Hz)
         const D4 = 293.66;
+        const E4 = 329.63;
         const F4 = 349.23;
         const G4 = 392.00;
         const A4 = 440.00;
@@ -577,21 +559,13 @@
         const E5 = 659.25;
         const F5 = 698.46;
 
-        // [周波数, 拍数(1拍=4単位)]
         this.lead = [
-          // 小節1-2：宇宙の夜明けテーマ
           [D4, 4], [A4, 4], [C5, 4], [A4, 4],
           [F4, 4], [C5, 4], [D5, 6], [C5, 2],
-
-          // 小節3-4：フォースの波動
           [Bb4, 4], [F4, 4], [A4, 4], [G4, 4],
-          [E4 = 329.63, 4], [A4, 4], [A4, 8],
-
-          // 小節5-6：ハイパースペースの広がり
+          [E4, 4], [A4, 4], [A4, 8],
           [D5, 4], [C5, 4], [A4, 4], [F4, 4],
           [G4, 4], [A4, 4], [C5, 6], [D5, 2],
-
-          // 小節7-8：静かな帰着
           [F5, 6], [E5, 2], [D5, 4], [C5, 4],
           [A4, 8], [D4, 8]
         ];
@@ -608,7 +582,6 @@
           [F2, 8], [F2, 8],
           [Bb1, 8], [G2, 8],
           [A2, 8], [A2, 8],
-
           [D2, 8], [F2, 8],
           [G2, 8], [C2, 8],
           [Bb1, 8], [A2, 8],
@@ -617,68 +590,63 @@
       }
 
       toggle() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioCtx();
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            this.ctx = new AudioCtx();
 
-          // 温かいローパスフィルタ
-          this.lowpass = this.ctx.createBiquadFilter();
-          this.lowpass.type = "lowpass";
-          this.lowpass.frequency.setValueAtTime(980, this.ctx.currentTime);
-          this.lowpass.Q.setValueAtTime(0.5, this.ctx.currentTime);
+            this.lowpass = this.ctx.createBiquadFilter();
+            this.lowpass.type = "lowpass";
+            this.lowpass.frequency.setValueAtTime(980, this.ctx.currentTime);
+            this.lowpass.Q.setValueAtTime(0.5, this.ctx.currentTime);
 
-          // 弱めのエコー（フィードバック0.07で控えめに設定）
-          this.delayNode = this.ctx.createDelay(0.5);
-          this.delayNode.delayTime.setValueAtTime(0.16, this.ctx.currentTime);
+            const delayNode = this.ctx.createDelay(0.4);
+            delayNode.delayTime.setValueAtTime(0.15, this.ctx.currentTime);
 
-          const echoGain = this.ctx.createGain();
-          echoGain.gain.setValueAtTime(0.11, this.ctx.currentTime);
+            const echoGain = this.ctx.createGain();
+            echoGain.gain.setValueAtTime(0.09, this.ctx.currentTime);
 
-          this.delayFeedback = this.ctx.createGain();
-          this.delayFeedback.gain.setValueAtTime(0.07, this.ctx.currentTime);
+            const feedback = this.ctx.createGain();
+            feedback.gain.setValueAtTime(0.06, this.ctx.currentTime);
 
-          const echoFilter = this.ctx.createBiquadFilter();
-          echoFilter.type = "lowpass";
-          echoFilter.frequency.setValueAtTime(680, this.ctx.currentTime);
+            this.lowpass.connect(this.ctx.destination);
+            this.lowpass.connect(delayNode);
+            delayNode.connect(echoGain);
+            echoGain.connect(this.ctx.destination);
+            echoGain.connect(feedback);
+            feedback.connect(delayNode);
+          }
 
-          this.lowpass.connect(this.ctx.destination);
-          this.lowpass.connect(this.delayNode);
-          this.delayNode.connect(echoFilter);
-          echoFilter.connect(echoGain);
-          echoGain.connect(this.ctx.destination);
-          echoFilter.connect(this.delayFeedback);
-          this.delayFeedback.connect(this.delayNode);
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+
+          if (this.isPlaying) {
+            this.stop();
+          } else {
+            this.start();
+          }
+          return this.isPlaying;
+        } catch (_) {
+          return false;
         }
-
-        if (this.ctx.state === "suspended") {
-          this.ctx.resume();
-        }
-
-        if (this.isPlaying) {
-          this.stop();
-        } else {
-          this.start();
-        }
-        return this.isPlaying;
       }
 
-      playWarmNote(freq, durationSec, peakGain, waveType = "sine") {
+      playWarmNote(freq, durationSec, peakGain, waveType) {
         if (!this.ctx || !this.lowpass || freq <= 0) return;
         const now = this.ctx.currentTime;
-
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
 
         osc.type = waveType;
         osc.frequency.setValueAtTime(freq, now);
 
-        const attack = Math.min(0.045, durationSec * 0.25);
-        const releaseStart = now + Math.max(0.02, durationSec * 0.72);
+        const attack = Math.min(0.04, durationSec * 0.25);
         const endAt = now + durationSec;
 
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(peakGain, now + attack);
-        gain.gain.setValueAtTime(peakGain * 0.85, releaseStart);
         gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
 
         osc.connect(gain);
@@ -689,6 +657,7 @@
       }
 
       start() {
+        this.stop();
         this.isPlaying = true;
         const unitSec = 60 / this.bpm / 4;
         let lIdx = 0;
@@ -734,18 +703,11 @@
 
     bgmBtn.addEventListener("click", () => {
       const playing = spaceBgm.toggle();
-      if (playing) {
-        bgmIcon.textContent = "■";
-        bgmLabel.textContent = "8bit BGM：再生中（タップで停止）";
-      } else {
-        bgmIcon.textContent = "♪";
-        bgmLabel.textContent = "8bit BGM：タップで再生";
-      }
+      bgmIcon.textContent = playing ? "■" : "♪";
+      bgmLabel.textContent = playing ? "8bit BGM：再生中（タップで停止）" : "8bit BGM：タップで再生";
     });
 
-    // =========================================================
-    // 2. オープニングロール＆市場ニュース取得
-    // =========================================================
+    // 2. オープニングロール＆市場ニュース取得（タイムアウト付きで固まらない）
     const crawlTrack = document.getElementById("crawlTrack");
     const crawlViewport = document.getElementById("crawlViewport");
     const newsSourceStatus = document.getElementById("newsSourceStatus");
@@ -821,19 +783,26 @@
       }
     }
 
+    function fetchWithTimeout(url, ms = 2500) {
+      return Promise.race([
+        fetch(url, { cache: "no-store" }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+      ]);
+    }
+
     function parseXmlTitles(xmlString) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(xmlString, "text/xml");
-      const items = [...doc.querySelectorAll("item > title")];
-      return items.map((el) => el.textContent || "");
+      return [...doc.querySelectorAll("item > title")].map((el) => el.textContent || "");
     }
 
     async function fetchMarketNews() {
-      const rss2JsonUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
-      const allOriginsUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
+      renderStarWarsCrawl([]);
+      newsSourceStatus.textContent = "ORBIT STANDBY";
 
+      const rss2JsonUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
       try {
-        const res = await fetch(rss2JsonUrl, { cache: "no-store" });
+        const res = await fetchWithTimeout(rss2JsonUrl, 2500);
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.items) && data.items.length > 0) {
@@ -844,8 +813,9 @@
         }
       } catch (_) {}
 
+      const allOriginsUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
       try {
-        const res = await fetch(allOriginsUrl, { cache: "no-store" });
+        const res = await fetchWithTimeout(allOriginsUrl, 2500);
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data.contents === "string" && data.contents.length > 0) {
@@ -853,27 +823,10 @@
             if (titles.length > 0) {
               renderStarWarsCrawl(titles);
               newsSourceStatus.textContent = "RELAY LINK";
-              return;
             }
           }
         }
       } catch (_) {}
-
-      try {
-        const res = await fetch(GOOGLE_FINANCE_RSS, { cache: "no-store" });
-        if (res.ok) {
-          const xmlText = await res.text();
-          const titles = parseXmlTitles(xmlText);
-          if (titles.length > 0) {
-            renderStarWarsCrawl(titles);
-            newsSourceStatus.textContent = "DIRECT LINK";
-            return;
-          }
-        }
-      } catch (_) {}
-
-      renderStarWarsCrawl([]);
-      newsSourceStatus.textContent = "ORBIT STANDBY";
     }
 
     document.getElementById("speedSlowBtn").addEventListener("click", () => {
@@ -897,9 +850,7 @@
       e.target.classList.toggle("active", crawlPaused);
     });
 
-    // =========================================================
     // 3. バイオリズム＆5大ステイタス計算・描画・Xシェア
-    // =========================================================
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
     let latestStatuses = [];
 
@@ -928,7 +879,6 @@
       });
     }
 
-    // 左図：5ステイタスの星の位置関係（初めて見る人にも「中心＝好調ゾーン、外側＝充電ゾーン」と直感的に伝わる図）
     function drawStarPositions(statuses) {
       const canvas = document.getElementById("horoscopeCanvas");
       const ctx = canvas.getContext("2d");
@@ -941,7 +891,6 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // 外円（充電エリア）と内円（好調エリア）
       ctx.fillStyle = "rgba(92, 225, 255, 0.06)";
       ctx.beginPath();
       ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
@@ -965,7 +914,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 中心の意味ラベル（「好調コア」）
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = "bold 8.5px sans-serif";
@@ -975,7 +923,6 @@
       const starLabels = ["思考", "判断", "直感", "幸運", "力"];
       const starColors = ["#5ce1ff", "#818cf8", "#34d399", "#ffd166", "#e879f9"];
 
-      // 各ステイタスを時計回りに配置し、高いほど中心（innerR側）に近づける
       const stars = statuses.map((st, idx) => {
         const ang = (Math.PI * 2 * idx) / 5 - Math.PI / 2;
         const ratio = Math.max(0, Math.min(1, (st.val - 25) / 74));
@@ -988,7 +935,6 @@
         };
       });
 
-      // 5つの星をつなぐ星座線
       ctx.strokeStyle = "rgba(179, 136, 255, 0.45)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -999,7 +945,6 @@
       ctx.closePath();
       ctx.stroke();
 
-      // 星ドット＆ラベル
       stars.forEach((s) => {
         ctx.fillStyle = s.color;
         ctx.beginPath();
@@ -1015,7 +960,6 @@
       });
     }
 
-    // 右図：5大ステイタス・レーダー（数値なし・項目名のみ）
     function drawPentagonRadar(statuses) {
       const canvas = document.getElementById("radarCanvas");
       const ctx = canvas.getContext("2d");
@@ -1109,9 +1053,7 @@
       window.open(shareUrl, "_blank", "noopener,noreferrer");
     });
 
-    // =========================================================
     // 4. SF的アドバイス
-    // =========================================================
     const SF_QUOTES = [
       { source: "映画『スター・ウォーズ』より", quote: "「やるか、やらぬかだ。やってみようなどという気持ちはない。」" },
       { source: "映画『スタートレック』より", quote: "「論理的だ、ワトソン君――いや、これは極めて非論理的だ。」" },
@@ -1126,7 +1068,6 @@
       const todayStr = new Date().toISOString().slice(0, 10);
       const idx = Math.floor(seededHash(`${birthStr}|${todayStr}|sf-quote`) * SF_QUOTES.length);
       const item = SF_QUOTES[idx];
-
       document.getElementById("sfSource").textContent = item.source;
       document.getElementById("sfQuoteText").textContent = item.quote;
     }
@@ -1144,9 +1085,7 @@
     document.getElementById("calcBtn").addEventListener("click", refreshAllAstrology);
     document.getElementById("birthDate").addEventListener("change", refreshAllAstrology);
 
-    // =========================================================
     // 5. 背景星空＆エンディング点滅星アニメーション
-    // =========================================================
     const bgCanvas = document.getElementById("starfield");
     const bgCtx = bgCanvas.getContext("2d");
     const endCanvas = document.getElementById("endingStars");
@@ -1158,7 +1097,7 @@
     function resizeCanvases() {
       bgCanvas.width = window.innerWidth;
       bgCanvas.height = window.innerHeight;
-      bgStars = Array.from({ length: 85 }, () => ({
+      bgStars = Array.from({ length: 65 }, () => ({
         x: Math.random() * bgCanvas.width,
         y: Math.random() * bgCanvas.height,
         r: Math.random() * 1.4 + 0.4,
@@ -1169,7 +1108,7 @@
       const rect = endCanvas.parentElement.getBoundingClientRect();
       endCanvas.width = Math.max(260, Math.floor(rect.width));
       endCanvas.height = Math.max(150, Math.floor(rect.height));
-      endStars = Array.from({ length: 65 }, () => ({
+      endStars = Array.from({ length: 50 }, () => ({
         x: Math.random() * endCanvas.width,
         y: Math.random() * endCanvas.height,
         r: Math.random() * 1.8 + 0.5,
@@ -1178,9 +1117,7 @@
       }));
     }
 
-    window.addEventListener("resize", () => {
-      resizeCanvases();
-    });
+    window.addEventListener("resize", resizeCanvases);
 
     let lastTime = performance.now();
     function animateLoop(now) {
