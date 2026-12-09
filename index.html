@@ -819,11 +819,11 @@
       const storyBody = document.createElement("span");
       if (unique.length === 0) {
         storyBody.textContent =
-          `銀河の金融宙域は今、激動の渦中にある。${dateInfo.dateText}のマーケット航路では、日経平均・NYダウ・S&P500・ドル円の重力圏が交錯し、投資家たちの思惑がハイパースペースの波紋を広げている。\n\nフォースの波動と相場の熱量を見極め、本日のバイオリズムと共鳴させよ。`;
+          `銀河の金融宙域は今、激動の渦中にある。${dateInfo.dateText}のマーケット航路では、日経平均・NYダウ・S&P500・ドル円の重力圏が交錯し、投資家たちの思惑がハイパースペースの波紋を広げている。\n\nフォースの波動と相場の真実を見極め、本日のバイオリズムと共鳴させよ。`;
       } else {
         const lead = `銀河の金融宙域は今、新たな局面に突入した。${dateInfo.dateText}のマーケット航路を揺るがす前日〜最新の動向は次の通りだ。\n\n`;
         const itemsText = unique.map((h, i) => `【第${i + 1}報】${h}。`).join("\n\n");
-        const outro = `\n\n欲望と理性が交錯する星々の海で、相場の熱量を見極め、己のバイオリズムとフォースを確かめよ。`;
+        const outro = `\n\n欲望と理性が交錯する星々の海で、相場の真実を見極め、己のバイオリズムとフォースを確かめよ。`;
         storyBody.textContent = lead + itemsText + outro;
       }
       crawlTrack.appendChild(storyBody);
@@ -929,42 +929,70 @@
         `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180" viewBox="0 0 600 180"><defs><linearGradient id="errBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1329"/><stop offset="100%" stop-color="#1b1438"/></linearGradient></defs><rect width="600" height="180" fill="url(#errBg)"/><circle cx="300" cy="76" r="24" fill="none" stroke="#ffd166" stroke-width="2.5"/><line x1="300" y1="64" x2="300" y2="80" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/><circle cx="300" cy="87" r="2" fill="#ffd166"/><text x="300" y="126" fill="#eef4ff" font-family="sans-serif" font-size="14" text-anchor="middle">PHOTO LOAD ERROR</text></svg>`
       );
 
-    // 検索で確認済みのPexels写真IDを用いた実写URL（エラー時のみイラストへ切替）
+    // 国内の神社仏閣（大小・祠・鎮守社含む）をメインとし、縁起物・海外スポットを含む候補群
     const POWER_SPOT_POOL = [
       {
         statusKey: "思考力",
-        region: "京都府京都市嵐山",
-        name: "嵐山の竹林小径",
+        region: "三重県伊勢市",
+        name: "伊勢神宮（内宮・皇大神宮）",
         photo: "https://images.pexels.com/photos/35073294/pexels-photo-35073294.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "高く伸びる竹林に囲まれた小径。静かな木漏れ日の中で思考を整理しやすい場所。"
+        desc: "深い杉木立と五十鈴川の清流に包まれる神社。静けさの中で思考を整理したいときに。"
+      },
+      {
+        statusKey: "思考力",
+        region: "東京都江東区",
+        name: "路地裏の小さな鎮守の祠",
+        photo: "https://images.pexels.com/photos/35073294/pexels-photo-35073294.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "街角の静かな一角にひっそり佇む小規模な祠。喧騒から一歩離れて頭を冷やしたいときに。"
       },
       {
         statusKey: "判断力",
-        region: "静岡県富士宮市",
-        name: "白糸の滝・森の渓谷",
+        region: "島根県出雲市",
+        name: "出雲大社",
         photo: "https://images.pexels.com/photos/10463587/pexels-photo-10463587.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "緑豊かな森に流れ落ちる滝の風景。落ち着いた空気の中で判断軸を整えたいときに。"
+        desc: "荘厳な拝殿と森の空気が印象的な神社。落ち着いて判断軸を定めたい日に訪れたい場所。"
+      },
+      {
+        statusKey: "判断力",
+        region: "京都府京都市",
+        name: "住宅街の小さな地蔵堂",
+        photo: "https://images.pexels.com/photos/10463587/pexels-photo-10463587.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "地域に根ざした小規模なお堂。気負わず立ち寄り、自分の選択を静かに見つめ直したいときに。"
       },
       {
         statusKey: "直感力",
-        region: "山間の森林渓谷",
-        name: "森の瀑布スポット",
+        region: "和歌山県高野町",
+        name: "高野山 金剛峯寺",
         photo: "https://images.pexels.com/photos/26348109/pexels-photo-26348109.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "深い緑の岩肌を流れ落ちる水景。自然の気配に触れて感覚をリフレッシュしたいときに。"
+        desc: "山上の霊場に広がる寺院。澄んだ空気と静寂の中で感覚や直感を研ぎ澄ませたいときに。"
+      },
+      {
+        statusKey: "直感力",
+        region: "鎌倉市山あい",
+        name: "苔むす小さな山神の社",
+        photo: "https://images.pexels.com/photos/26348109/pexels-photo-26348109.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "木立の中にたたずむ小規模な社。自然の気配に触れて感覚をリフレッシュしたいときに。"
       },
       {
         statusKey: "幸運度",
-        region: "東京都（縁起物）",
-        name: "招き猫",
+        region: "東京都台東区",
+        name: "浅草寺",
         photo: "https://images.pexels.com/photos/41403326/pexels-photo-41403326.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "福やご縁を呼び込む定番の縁起物。前向きな巡り合わせを意識したい日にそばに置きたい存在。"
+        desc: "多くの参拝者が集まる都内の古刹。招き猫などの縁起物とあわせて前向きな巡りを意識したい日に。"
+      },
+      {
+        statusKey: "幸運度",
+        region: "各地の小さな恵比須社",
+        name: "街角の小さな恵比須社",
+        photo: "https://images.pexels.com/photos/41403326/pexels-photo-41403326.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "身近な地域に祀られる小規模な社。日々の小さなご縁や感謝を意識したいときに。"
       },
       {
         statusKey: "フォース",
-        region: "海外山岳エリア（米国）",
-        name: "マウント・シャスタ（米国）",
+        region: "米国アリゾナ州",
+        name: "セドナ（米国）",
         photo: "https://images.pexels.com/photos/35073294/pexels-photo-35073294.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "豊かな自然と静けさに包まれる山岳エリア。心の軸と活力を整えるスポットとして知られる。"
+        desc: "赤岩の大地が広がる海外の景勝地。スケールの大きな自然の中で心の軸を整えたいときに。"
       }
     ];
 
@@ -1312,20 +1340,3 @@
         const vpH = crawlViewport.clientHeight || 300;
         const trackH = crawlTrack.offsetHeight || 380;
         if (crawlY < -(trackH + 40)) {
-          crawlY = vpH;
-        }
-        crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
-      }
-
-      requestAnimationFrame(animateLoop);
-    }
-
-    try {
-      resizeCanvases();
-      refreshAllAstrology();
-      fetchMarketNews();
-    } catch (_) {}
-    requestAnimationFrame(animateLoop);
-  </script>
-</body>
-</html>
