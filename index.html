@@ -421,6 +421,21 @@
       color: var(--muted);
     }
 
+    .charm-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #e2ecff;
+    }
+
+    .charm-label {
+      color: var(--shrine-gold);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
     .share-row {
       margin-top: 12px;
       display: flex;
@@ -508,7 +523,7 @@
       <p class="lead-copy">まず生年月日を入力して、本日のバイオリズムとフォースを確認せよ。</p>
       <button type="button" class="audio-bar" id="bgmToggle">
         <span id="bgmIcon">♪</span>
-        <span id="bgmLabel">8bit BGM：タップで再生</span>
+        <span id="bgmLabel">BGM：タップで再生</span>
       </button>
     </header>
 
@@ -566,13 +581,13 @@
     </section>
 
     <section class="card" id="spotSection">
-      <div class="shrine-badge">本日のパワースポット</div>
+      <div class="shrine-badge">本日のパワースポット＆縁起物</div>
       <div id="spotCard"></div>
     </section>
 
     <aside class="disclaimer">
       <strong>免責事項：</strong>
-      本アプリのバイオリズム数値、パワースポット案内、および市場ニュースの要約はエンターテインメントおよび情報提供を目的としており、投資助言・売買推奨・ご利益の保証を行うものではありません。最終的な判断はご自身の責任で行ってください。
+      本アプリのバイオリズム数値、パワースポット・縁起物案内、および市場ニュースの要約はエンターテインメントおよび情報提供を目的としており、投資助言・売買推奨・ご利益の保証を行うものではありません。最終的な判断はご自身の責任で行ってください。
     </aside>
 
     <section class="ending-stage" aria-label="エンディング演出">
@@ -583,9 +598,9 @@
 
   <script>
     // =========================================================
-    // 1. 「惑星の浮遊感」に寄せた明るく穏やかな8ビットBGM
+    // 1. 惑星の浮遊感に寄せた穏やかなシンセBGM
     // =========================================================
-    class FloatingPlanet8Bit {
+    class FloatingPlanetSynth {
       constructor() {
         this.ctx = null;
         this.lowpass = null;
@@ -660,8 +675,8 @@
             feedback.connect(delayNode);
           }
 
-          if (this.ctx.state === "suspended") {
-            this.ctx.resume();
+          if (this.ctx.state === "suspended" && typeof this.ctx.resume === "function") {
+            this.ctx.resume().catch(() => {});
           }
 
           if (this.isPlaying) {
@@ -685,7 +700,7 @@
         osc.frequency.setValueAtTime(freq, now);
 
         const attack = Math.min(0.18, durationSec * 0.3);
-        const endAt = now + durationSec;
+        const endAt = now + Math.max(0.05, durationSec);
 
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(peakGain, now + attack);
@@ -738,16 +753,18 @@
       }
     }
 
-    const planetBgm = new FloatingPlanet8Bit();
+    const planetBgm = new FloatingPlanetSynth();
     const bgmBtn = document.getElementById("bgmToggle");
     const bgmLabel = document.getElementById("bgmLabel");
     const bgmIcon = document.getElementById("bgmIcon");
 
-    bgmBtn.addEventListener("click", () => {
-      const playing = planetBgm.toggle();
-      bgmIcon.textContent = playing ? "■" : "♪";
-      bgmLabel.textContent = playing ? "8bit BGM：再生中（タップで停止）" : "8bit BGM：タップで再生";
-    });
+    if (bgmBtn) {
+      bgmBtn.addEventListener("click", () => {
+        const playing = planetBgm.toggle();
+        if (bgmIcon) bgmIcon.textContent = playing ? "■" : "♪";
+        if (bgmLabel) bgmLabel.textContent = playing ? "BGM：再生中（タップで停止）" : "BGM：タップで再生";
+      });
+    }
 
     // =========================================================
     // 2. オープニングロール＆市場ニュース取得
@@ -773,13 +790,13 @@
     }
 
     const dateInfo = getFormattedDateAndWeekday();
-    episodeTitle.textContent = dateInfo.label;
+    if (episodeTitle) episodeTitle.textContent = dateInfo.label;
 
     const GOOGLE_FINANCE_RSS =
       "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%A0%AA%E5%BC%8F%E5%B8%82%E5%A0%B4&hl=ja&gl=JP&ceid=JP:ja";
 
     function cleanHeadline(rawTitle = "") {
-      return rawTitle
+      return String(rawTitle)
         .replace(/\s*-\s*[^-]+$/, "")
         .replace(/<[^>]*>/g, "")
         .replace(/\s+/g, " ")
@@ -792,13 +809,15 @@
     let hasStartedScrolling = false;
 
     function setInitialCrawlPosition() {
+      if (!crawlTrack || !crawlViewport) return;
       const vpH = crawlViewport.clientHeight || 300;
       crawlY = vpH;
       crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
     }
 
     function renderStarWarsCrawl(headlines) {
-      const unique = [...new Set(headlines.map(cleanHeadline).filter(Boolean))].slice(0, 8);
+      if (!crawlTrack) return;
+      const unique = [...new Set((headlines || []).map(cleanHeadline).filter(Boolean))].slice(0, 8);
       crawlTrack.innerHTML = "";
 
       const blueLead = document.createElement("span");
@@ -843,16 +862,16 @@
 
     async function fetchMarketNews() {
       renderStarWarsCrawl([]);
-      newsSourceStatus.textContent = "ORBIT STANDBY";
+      if (newsSourceStatus) newsSourceStatus.textContent = "ORBIT STANDBY";
 
       const rss2JsonUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
       try {
         const res = await fetchWithTimeout(rss2JsonUrl, 2500);
-        if (res.ok) {
+        if (res && res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.items) && data.items.length > 0) {
             renderStarWarsCrawl(data.items.map((it) => it.title || ""));
-            newsSourceStatus.textContent = "COMMS ONLINE";
+            if (newsSourceStatus) newsSourceStatus.textContent = "COMMS ONLINE";
             return;
           }
         }
@@ -861,118 +880,109 @@
       const allOriginsUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
       try {
         const res = await fetchWithTimeout(allOriginsUrl, 2500);
-        if (res.ok) {
+        if (res && res.ok) {
           const data = await res.json();
           if (data && typeof data.contents === "string" && data.contents.length > 0) {
             const titles = parseXmlTitles(data.contents);
             if (titles.length > 0) {
               renderStarWarsCrawl(titles);
-              newsSourceStatus.textContent = "RELAY LINK";
+              if (newsSourceStatus) newsSourceStatus.textContent = "RELAY LINK";
             }
           }
         }
       } catch (_) {}
     }
 
-    document.getElementById("speedSlowBtn").addEventListener("click", () => {
-      crawlSpeedPxPerSec = 16;
-      crawlPaused = false;
-      document.getElementById("speedSlowBtn").classList.add("active");
-      document.getElementById("speedVerySlowBtn").classList.remove("active");
-      document.getElementById("pauseCrawlBtn").classList.remove("active");
-    });
+    const speedSlowBtn = document.getElementById("speedSlowBtn");
+    const speedVerySlowBtn = document.getElementById("speedVerySlowBtn");
+    const pauseCrawlBtn = document.getElementById("pauseCrawlBtn");
 
-    document.getElementById("speedVerySlowBtn").addEventListener("click", () => {
-      crawlSpeedPxPerSec = 9;
-      crawlPaused = false;
-      document.getElementById("speedVerySlowBtn").classList.add("active");
-      document.getElementById("speedSlowBtn").classList.remove("active");
-      document.getElementById("pauseCrawlBtn").classList.remove("active");
-    });
+    if (speedSlowBtn) {
+      speedSlowBtn.addEventListener("click", () => {
+        crawlSpeedPxPerSec = 16;
+        crawlPaused = false;
+        speedSlowBtn.classList.add("active");
+        if (speedVerySlowBtn) speedVerySlowBtn.classList.remove("active");
+        if (pauseCrawlBtn) pauseCrawlBtn.classList.remove("active");
+      });
+    }
 
-    document.getElementById("pauseCrawlBtn").addEventListener("click", (e) => {
-      crawlPaused = !crawlPaused;
-      e.target.classList.toggle("active", crawlPaused);
-    });
+    if (speedVerySlowBtn) {
+      speedVerySlowBtn.addEventListener("click", () => {
+        crawlSpeedPxPerSec = 9;
+        crawlPaused = false;
+        speedVerySlowBtn.classList.add("active");
+        if (speedSlowBtn) speedSlowBtn.classList.remove("active");
+        if (pauseCrawlBtn) pauseCrawlBtn.classList.remove("active");
+      });
+    }
+
+    if (pauseCrawlBtn) {
+      pauseCrawlBtn.addEventListener("click", () => {
+        crawlPaused = !crawlPaused;
+        pauseCrawlBtn.classList.toggle("active", crawlPaused);
+      });
+    }
 
     // =========================================================
-    // 3. バイオリズム＆5大ステイタス計算・実天球座標マップ・単一パワースポット・Xシェア
+    // 3. バイオリズム＆5大ステイタス計算・実天球座標マップ・レアスポット＆縁起物・Xシェア
     // =========================================================
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
 
     const REAL_CELESTIAL_STARS = [
-      {
-        starName: "ポラリス",
-        meaning: "軸となるフォース",
-        raHours: 2.53,
-        decDeg: 89.26,
-        color: "#e879f9"
-      },
-      {
-        starName: "アルデバラン",
-        meaning: "冷静な分析・思考",
-        raHours: 4.60,
-        decDeg: 16.51,
-        color: "#5ce1ff"
-      },
-      {
-        starName: "シリウス",
-        meaning: "幸運・繁栄の導き",
-        raHours: 6.75,
-        decDeg: -16.72,
-        color: "#ffd166"
-      },
-      {
-        starName: "ベガ",
-        meaning: "的確な判断・選択",
-        raHours: 18.62,
-        decDeg: 38.78,
-        color: "#818cf8"
-      },
-      {
-        starName: "アルタイル",
-        meaning: "鋭い直感・閃き",
-        raHours: 19.85,
-        decDeg: 8.87,
-        color: "#34d399"
-      }
+      { starName: "ポラリス", meaning: "軸となるフォース", raHours: 2.53, decDeg: 89.26, color: "#e879f9" },
+      { starName: "アルデバラン", meaning: "冷静な分析・思考", raHours: 4.60, decDeg: 16.51, color: "#5ce1ff" },
+      { starName: "シリウス", meaning: "幸運・繁栄の導き", raHours: 6.75, decDeg: -16.72, color: "#ffd166" },
+      { starName: "ベガ", meaning: "的確な判断・選択", raHours: 18.62, decDeg: 38.78, color: "#818cf8" },
+      { starName: "アルタイル", meaning: "鋭い直感・閃き", raHours: 19.85, decDeg: 8.87, color: "#34d399" }
     ];
+
+    const FALLBACK_SPOT_SVG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d1b3e"/><stop offset="100%" stop-color="#221948"/></linearGradient></defs><rect width="640" height="240" fill="url(#g)"/><circle cx="520" cy="60" r="36" fill="#ffd166" opacity="0.22"/><text x="320" y="128" fill="#eef4ff" font-family="sans-serif" font-size="22" text-anchor="middle">RARE POWER SPOT &amp; CHARM</text></svg>`
+      );
 
     const POWER_SPOT_POOL = [
       {
         statusKey: "思考力",
         region: "国内レア自然スポット（熊本県阿蘇郡）",
         name: "押戸石の丘",
-        photo: "https://images.pexels.com/photos/36005481/pexels-photo-36005481.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "阿蘇外輪山北部の草原に巨石群が点在する絶景丘陵。広大な空と風の中で思考を整理しやすい場所。"
+        photo: "https://www.tabirai.net/sightseeing/column/img/0000151/kiji1Img.JPG",
+        desc: "阿蘇外輪山北部の草原に巨石群が点在する絶景丘陵。広大な空と風の中で思考を整理しやすい場所。",
+        charm: "縁起物：だるま（目標を見据えてブレない軸を保つお守り）"
       },
       {
         statusKey: "判断力",
         region: "国内レア自然スポット（高知県吾川郡）",
         name: "にこ淵",
-        photo: "https://blog.japanwondertravel.com/wp-content/uploads/2021/04/what-is-torii-gate-scaled.jpg",
-        desc: "仁淀川水系の透き通る青と滝音が織りなす渓谷。静けさの中で判断軸を落ち着かせたいときに。"
+        photo: "https://www.tabirai.net/sightseeing/column/img/0000151/kiji1Img.JPG",
+        desc: "仁淀川水系の透き通る青と滝音が織りなす渓谷。静けさの中で判断軸を落ち着かせたいときに。",
+        charm: "縁起物：白蛇・亀の置物（長寿・落ち着き・堅実な巡りを象徴する縁起物）"
       },
       {
         statusKey: "直感力",
         region: "国内レア自然スポット（鹿児島県屋久島）",
         name: "屋久島・白谷雲水峡",
-        photo: "https://images.pexels.com/photos/36005481/pexels-photo-36005481.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "苔むす原生林と清流が広がる渓谷。自然の気配に触れて感覚や発想をリフレッシュしたいときに。"
+        photo: "https://www.tabirai.net/sightseeing/column/img/0000151/kiji1Img.JPG",
+        desc: "苔むす原生林と清流が広がる渓谷。自然の気配に触れて感覚や発想をリフレッシュしたいときに。",
+        charm: "縁起物：ふくろうの置物（先を見通す知恵と福を呼ぶ縁起物）"
       },
       {
         statusKey: "幸運度",
         region: "海外レア自然スポット（ボリビア）",
         name: "ウユニ塩湖（南米・ボリビア）",
-        photo: "https://blog.japanwondertravel.com/wp-content/uploads/2021/04/what-is-torii-gate-scaled.jpg",
-        desc: "乾季の幾何学模様と雨季の鏡張りが広がる広大な塩原。スケールの大きな視点を取り戻す聖地。"
+        photo: "https://img13.shop-pro.jp/PA01074/701/product/110384181_o1.jpg?cmsp_timestamp=20250509161109",
+        desc: "乾季の幾何学模様と雨季の鏡張りが広がる広大な塩原。スケールの大きな視点を取り戻す聖地。",
+        charm: "縁起物：招き猫（ご縁やチャンスを呼び込む定番の縁起物）"
       },
       {
         statusKey: "フォース",
         region: "海外レア自然スポット（米国カリフォルニア州）",
         name: "マウント・シャスタ（米国）",
-        photo: "https://images.pexels.com/photos/36005481/pexels-photo-36005481.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "雪を抱く独立峰と豊かな森林に囲まれた山岳エリア。心の軸と活力を整えるスポットとして知られる。"
+        photo: "https://img13.shop-pro.jp/PA01074/701/product/110384181_o1.jpg?cmsp_timestamp=20250509161109",
+        desc: "雪を抱く独立峰と豊かな森林に囲まれた山岳エリア。心の軸と活力を整えるスポットとして知られる。",
+        charm: "縁起物：熊手・天然水晶（気を集め、流れをかき込む縁起物・鉱物）"
       }
     ];
 
@@ -988,15 +998,16 @@
     }
 
     function computeFiveStatuses(birthStr) {
+      const safeBirth = /^\d{4}-\d{2}-\d{2}$/.test(birthStr) ? birthStr : "1990-07-15";
       const todayStr = new Date().toISOString().slice(0, 10);
-      const birthDate = new Date(birthStr + "T00:00:00");
+      const birthDate = new Date(safeBirth + "T00:00:00");
       const nowDate = new Date(todayStr + "T00:00:00");
       const diffDays = Math.max(0, Math.floor((nowDate - birthDate) / 86400000));
 
       return STATUS_NAMES.map((name, idx) => {
         const bioWave = Math.sin((2 * Math.PI * diffDays) / (23 + idx * 4));
         const cosmicWave = Math.cos((2 * Math.PI * (diffDays + idx * 7)) / 29);
-        const seed = seededHash(`${birthStr}|${todayStr}|${name}`);
+        const seed = seededHash(`${safeBirth}|${todayStr}|${name}`);
         const raw = 62 + bioWave * 16 + cosmicWave * 10 + (seed - 0.5) * 14;
         const val = Math.max(25, Math.min(99, Math.round(raw)));
         return { name, val };
@@ -1005,6 +1016,7 @@
 
     function drawAccurateCelestialMap(statuses) {
       const canvas = document.getElementById("horoscopeCanvas");
+      if (!canvas || !canvas.getContext) return;
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
@@ -1099,14 +1111,18 @@
         ctx.fillText(p.starName, p.x, p.y - 10);
       });
 
-      document.getElementById("starLegend").innerHTML = REAL_CELESTIAL_STARS.map(
-        (s) =>
-          `<span class="star-legend-item"><span class="star-legend-name">${s.starName}</span>：${s.meaning}</span>`
-      ).join("");
+      const legendEl = document.getElementById("starLegend");
+      if (legendEl) {
+        legendEl.innerHTML = REAL_CELESTIAL_STARS.map(
+          (s) =>
+            `<span class="star-legend-item"><span class="star-legend-name">${s.starName}</span>：${s.meaning}</span>`
+        ).join("");
+      }
     }
 
     function drawPentagonRadar(statuses) {
       const canvas = document.getElementById("radarCanvas");
+      if (!canvas || !canvas.getContext) return;
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
@@ -1179,6 +1195,7 @@
 
     function renderStatusChips(statuses) {
       const container = document.getElementById("statusChips");
+      if (!container) return;
       container.innerHTML = statuses
         .map(
           (s) => `
@@ -1191,34 +1208,41 @@
     }
 
     function renderSinglePowerSpot(birthStr, statuses) {
-      const topStatus = [...statuses].sort((a, b) => b.val - a.val)[0];
+      const spotCard = document.getElementById("spotCard");
+      if (!spotCard) return;
+      const topStatus = [...statuses].sort((a, b) => b.val - a.val)[0] || { name: "思考力" };
       const matching = POWER_SPOT_POOL.filter((p) => p.statusKey === topStatus.name);
       const todayStr = new Date().toISOString().slice(0, 10);
       const pickIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|spot`) * matching.length);
       const spot = matching[pickIdx] || POWER_SPOT_POOL[0];
 
-      document.getElementById("spotCard").innerHTML = `
+      spotCard.innerHTML = `
         <article class="shrine-single">
-          <img class="shrine-img" src="${spot.photo}" alt="${spot.name}の風景写真" loading="lazy" />
+          <img class="shrine-img" src="${spot.photo}" alt="${spot.name}の写真" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SPOT_SVG}';" />
           <div class="shrine-body">
             <h3 class="shrine-name">${spot.name}</h3>
             <span class="shrine-loc">${spot.region}</span>
             <p class="shrine-desc">${spot.desc}</p>
+            <div class="charm-box"><span class="charm-label">${spot.charm.split("：")[0]}：</span>${spot.charm.split("：")[1] || ""}</div>
           </div>
         </article>
       `;
     }
 
-    document.getElementById("xShareBtn").addEventListener("click", () => {
-      if (!latestStatuses || latestStatuses.length === 0) return;
-      const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
-      const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #パワースポット https://sf-app.lolipop-now.app/`;
-      const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
-      window.open(shareUrl, "_blank", "noopener,noreferrer");
-    });
+    const xShareBtn = document.getElementById("xShareBtn");
+    if (xShareBtn) {
+      xShareBtn.addEventListener("click", () => {
+        if (!latestStatuses || latestStatuses.length === 0) return;
+        const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
+        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #パワースポット https://sf-app.lolipop-now.app/`;
+        const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+        window.open(shareUrl, "_blank", "noopener,noreferrer");
+      });
+    }
 
     function refreshAllAstrology() {
-      const birthVal = document.getElementById("birthDate").value || "1990-07-15";
+      const birthInput = document.getElementById("birthDate");
+      const birthVal = (birthInput && birthInput.value) || "1990-07-15";
       const statuses = computeFiveStatuses(birthVal);
       latestStatuses = statuses;
       renderStatusChips(statuses);
@@ -1227,41 +1251,47 @@
       renderSinglePowerSpot(birthVal, statuses);
     }
 
-    document.getElementById("calcBtn").addEventListener("click", refreshAllAstrology);
-    document.getElementById("birthDate").addEventListener("change", refreshAllAstrology);
+    const calcBtn = document.getElementById("calcBtn");
+    const birthDateInput = document.getElementById("birthDate");
+    if (calcBtn) calcBtn.addEventListener("click", refreshAllAstrology);
+    if (birthDateInput) birthDateInput.addEventListener("change", refreshAllAstrology);
 
     // =========================================================
     // 4. 背景星空＆エンディング点滅星アニメーション
     // =========================================================
     const bgCanvas = document.getElementById("starfield");
-    const bgCtx = bgCanvas.getContext("2d");
+    const bgCtx = bgCanvas && bgCanvas.getContext ? bgCanvas.getContext("2d") : null;
     const endCanvas = document.getElementById("endingStars");
-    const endCtx = endCanvas.getContext("2d");
+    const endCtx = endCanvas && endCanvas.getContext ? endCanvas.getContext("2d") : null;
 
     let bgStars = [];
     let endStars = [];
 
     function resizeCanvases() {
-      bgCanvas.width = window.innerWidth;
-      bgCanvas.height = window.innerHeight;
-      bgStars = Array.from({ length: 65 }, () => ({
-        x: Math.random() * bgCanvas.width,
-        y: Math.random() * bgCanvas.height,
-        r: Math.random() * 1.4 + 0.4,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.015 + Math.random() * 0.025
-      }));
+      if (bgCanvas) {
+        bgCanvas.width = window.innerWidth || 360;
+        bgCanvas.height = window.innerHeight || 640;
+        bgStars = Array.from({ length: 65 }, () => ({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          r: Math.random() * 1.4 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.025
+        }));
+      }
 
-      const rect = endCanvas.parentElement.getBoundingClientRect();
-      endCanvas.width = Math.max(260, Math.floor(rect.width));
-      endCanvas.height = Math.max(150, Math.floor(rect.height));
-      endStars = Array.from({ length: 50 }, () => ({
-        x: Math.random() * endCanvas.width,
-        y: Math.random() * endCanvas.height,
-        r: Math.random() * 1.8 + 0.5,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.03 + Math.random() * 0.05
-      }));
+      if (endCanvas && endCanvas.parentElement) {
+        const rect = endCanvas.parentElement.getBoundingClientRect();
+        endCanvas.width = Math.max(260, Math.floor(rect.width || 300));
+        endCanvas.height = Math.max(150, Math.floor(rect.height || 160));
+        endStars = Array.from({ length: 50 }, () => ({
+          x: Math.random() * endCanvas.width,
+          y: Math.random() * endCanvas.height,
+          r: Math.random() * 1.8 + 0.5,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.03 + Math.random() * 0.05
+        }));
+      }
     }
 
     window.addEventListener("resize", resizeCanvases);
@@ -1271,21 +1301,50 @@
       const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
 
-      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-      for (const s of bgStars) {
-        s.phase += s.speed;
-        const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
-        bgCtx.fillStyle = `rgba(220, 236, 255, ${alpha.toFixed(2)})`;
-        bgCtx.beginPath();
-        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        bgCtx.fill();
+      if (bgCtx && bgCanvas) {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        for (const s of bgStars) {
+          s.phase += s.speed;
+          const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+          bgCtx.fillStyle = `rgba(220, 236, 255, ${alpha.toFixed(2)})`;
+          bgCtx.beginPath();
+          bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
       }
 
-      endCtx.clearRect(0, 0, endCanvas.width, endCanvas.height);
-      for (const es of endStars) {
-        es.phase += es.speed;
-        const blink = Math.max(0, Math.sin(es.phase));
-        endCtx.fillStyle = `rgba(180, 225, 255, ${blink.toFixed(2)})`;
-        endCtx.beginPath();
-        endCtx.arc(es.x, es.y, es.r, 0, Math.PI * 2);
-        end
+      if (endCtx && endCanvas) {
+        endCtx.clearRect(0, 0, endCanvas.width, endCanvas.height);
+        for (const es of endStars) {
+          es.phase += es.speed;
+          const blink = Math.max(0, Math.sin(es.phase));
+          endCtx.fillStyle = `rgba(180, 225, 255, ${blink.toFixed(2)})`;
+          endCtx.beginPath();
+          endCtx.arc(es.x, es.y, es.r, 0, Math.PI * 2);
+          endCtx.fill();
+        }
+      }
+
+      if (!crawlPaused && crawlTrack && crawlViewport) {
+        hasStartedScrolling = true;
+        crawlY -= crawlSpeedPxPerSec * dt;
+        const vpH = crawlViewport.clientHeight || 300;
+        const trackH = crawlTrack.offsetHeight || 380;
+        if (crawlY < -(trackH + 40)) {
+          crawlY = vpH;
+        }
+        crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    try {
+      resizeCanvases();
+      refreshAllAstrology();
+      fetchMarketNews();
+    } catch (_) {}
+    requestAnimationFrame(animateLoop);
+  </script>
+</body>
+</html>
