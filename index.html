@@ -87,7 +87,6 @@
       cursor: pointer;
     }
 
-    /* スター・ウォーズ風オープニングロール */
     .crawl-box {
       position: relative;
       background: #02030a;
@@ -314,11 +313,6 @@
       line-height: 1.45;
     }
 
-    .viz-sign-badge {
-      color: var(--accent2);
-      font-weight: 700;
-    }
-
     canvas.astro-canvas {
       width: 100%;
       max-width: 230px;
@@ -521,7 +515,7 @@
       <div class="astro-grid">
         <div class="viz-box">
           <canvas id="horoscopeCanvas" class="astro-canvas" width="230" height="230"></canvas>
-          <span class="viz-label" id="horoscopeCaption">誕生日の星座と本日の惑星配置</span>
+          <span class="viz-label">5ステイタスの星の位置関係</span>
         </div>
         <div class="viz-box">
           <canvas id="radarCanvas" class="astro-canvas" width="230" height="230"></canvas>
@@ -559,18 +553,19 @@
 
   <script>
     // =========================================================
-    // 1. 丸みのある8ビット音色：メンデルスゾーン「結婚行進曲」（ハ長調正旋律）
+    // 1. 温かい音色の8ビット風「結婚行進曲」（メンデルスゾーン Op.61-9 ハ長調）
     //    G4-G4-G4-C5 / G4-G4-G4-E5 / G4-G4-G4-G5-E5-C5-A5-G5-E5-C5-D5
     // =========================================================
-    class SoftWeddingMarch8Bit {
+    class WarmWeddingMarch8Bit {
       constructor() {
         this.ctx = null;
-        this.filter = null;
+        this.lowpass = null;
+        this.delayNode = null;
+        this.delayFeedback = null;
         this.isPlaying = false;
         this.timerId = null;
-        this.bpm = 112;
+        this.bpm = 108;
 
-        // 周波数 (Hz)
         const G4 = 392.00;
         const B4 = 493.88;
         const C5 = 523.25;
@@ -579,35 +574,23 @@
         const G5 = 783.99;
         const A5 = 880.00;
 
-        // 1拍 = 12単位
-        // 三連符の3連音（タ・タ・タ）= 各2単位（計6単位＝半拍）
-        // 付点4分音符相当の伸び = 18単位、4分音符 = 12単位、2分音符 = 24単位
+        // 1拍 = 12単位（三連符の3連音＝2単位×3＝6単位、4分音符＝12単位、付点4分＝18単位、2分音符＝24単位）
         this.melody = [
-          // ファンファーレ第1句：ソソソ・ドー！（タタタ・ターン♪）
           [G4, 2], [G4, 2], [G4, 2], [C5, 18],
-          // ファンファーレ第2句：ソソソ・ドー！（タタタ・ターン♪）
           [G4, 2], [G4, 2], [G4, 2], [C5, 18],
-          // ファンファーレ第3句：ソソソ・ミー・ドー・ソー・ドー！
           [G4, 2], [G4, 2], [G4, 2], [E5, 6], [C5, 6], [G4, 6], [C5, 12], [0, 12],
 
-          // 主題A前半：ソソソ・ドー！ ソソソ・ミー！
           [G4, 2], [G4, 2], [G4, 2], [C5, 18],
           [G4, 2], [G4, 2], [G4, 2], [E5, 18],
-
-          // 主題A後半：ソソソ・ソー・ミ・ドー・ラー・ソー・ミ・ド・レー！
           [G4, 2], [G4, 2], [G4, 2], [G5, 12], [E5, 6], [C5, 12], [A5, 12],
           [G5, 12], [E5, 6], [C5, 6], [D5, 24], [0, 6],
 
-          // 主題B前半：ソソソ・ドー！ ソソソ・ミー！
           [G4, 2], [G4, 2], [G4, 2], [C5, 18],
           [G4, 2], [G4, 2], [G4, 2], [E5, 18],
-
-          // 主題B結び：ソソソ・ソー・ミ・ドー・ラー・ソー・ミ・ド・レー・シ・ドー！
           [G4, 2], [G4, 2], [G4, 2], [G5, 12], [E5, 6], [C5, 12], [A5, 12],
           [G5, 12], [E5, 6], [C5, 6], [D5, 12], [B4, 12], [C5, 24], [0, 12]
         ];
 
-        // 伴奏ベース（丸いサイン波）
         const C3 = 130.81;
         const G2 = 98.00;
         const F2 = 87.31;
@@ -630,19 +613,39 @@
         ];
       }
 
-      unlockAndToggle() {
+      toggle() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           this.ctx = new AudioCtx();
-          this.filter = this.ctx.createBiquadFilter();
-          this.filter.type = "lowpass";
-          this.filter.frequency.setValueAtTime(1250, this.ctx.currentTime);
-          this.filter.Q.setValueAtTime(0.6, this.ctx.currentTime);
-          this.filter.connect(this.ctx.destination);
+
+          // 暖かみのあるローパスフィルタ
+          this.lowpass = this.ctx.createBiquadFilter();
+          this.lowpass.type = "lowpass";
+          this.lowpass.frequency.setValueAtTime(1020, this.ctx.currentTime);
+          this.lowpass.Q.setValueAtTime(0.5, this.ctx.currentTime);
+
+          // ほんのり温かい残響ディレイ
+          this.delayNode = this.ctx.createDelay(0.5);
+          this.delayNode.delayTime.setValueAtTime(0.18, this.ctx.currentTime);
+          this.delayFeedback = this.ctx.createGain();
+          this.delayFeedback.gain.setValueAtTime(0.16, this.ctx.currentTime);
+
+          const delayFilter = this.ctx.createBiquadFilter();
+          delayFilter.type = "lowpass";
+          delayFilter.frequency.setValueAtTime(750, this.ctx.currentTime);
+
+          this.lowpass.connect(this.ctx.destination);
+          this.lowpass.connect(this.delayNode);
+          this.delayNode.connect(delayFilter);
+          delayFilter.connect(this.delayFeedback);
+          this.delayFeedback.connect(this.delayNode);
+          delayFilter.connect(this.ctx.destination);
         }
+
         if (this.ctx.state === "suspended") {
           this.ctx.resume();
         }
+
         if (this.isPlaying) {
           this.stop();
         } else {
@@ -651,40 +654,44 @@
         return this.isPlaying;
       }
 
-      playRoundNote(freq, durationSec, peakGain) {
-        if (!this.ctx || !this.filter || freq <= 0) return;
+      playWarmTone(freq, durationSec, peakGain) {
+        if (!this.ctx || !this.lowpass || freq <= 0) return;
         const now = this.ctx.currentTime;
 
-        // 丸みのある主音（サイン波）＋ごく控えめな倍音（三角波）
-        const mainOsc = this.ctx.createOscillator();
-        const overtoneOsc = this.ctx.createOscillator();
-        const mainGain = this.ctx.createGain();
-        const overGain = this.ctx.createGain();
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain1 = this.ctx.createGain();
+        const gain2 = this.ctx.createGain();
 
-        mainOsc.type = "sine";
-        mainOsc.frequency.setValueAtTime(freq, now);
+        // 温かいサイン波主音＋わずかにデチューンした丸い倍音
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
 
-        overtoneOsc.type = "triangle";
-        overtoneOsc.frequency.setValueAtTime(freq * 2, now);
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 1.003, now);
 
-        const attack = Math.min(0.025, durationSec * 0.25);
-        mainGain.gain.setValueAtTime(0.0001, now);
-        mainGain.gain.linearRampToValueAtTime(peakGain, now + attack);
-        mainGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.04, durationSec * 0.92));
+        const attack = Math.min(0.035, durationSec * 0.3);
+        const releaseStart = now + Math.max(0.02, durationSec * 0.72);
+        const endAt = now + durationSec;
 
-        overGain.gain.setValueAtTime(0.0001, now);
-        overGain.gain.linearRampToValueAtTime(peakGain * 0.14, now + attack);
-        overGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.03, durationSec * 0.7));
+        gain1.gain.setValueAtTime(0.0001, now);
+        gain1.gain.linearRampToValueAtTime(peakGain, now + attack);
+        gain1.gain.setValueAtTime(peakGain * 0.85, releaseStart);
+        gain1.gain.exponentialRampToValueAtTime(0.0001, endAt);
 
-        mainOsc.connect(mainGain);
-        overtoneOsc.connect(overGain);
-        mainGain.connect(this.filter);
-        overGain.connect(this.filter);
+        gain2.gain.setValueAtTime(0.0001, now);
+        gain2.gain.linearRampToValueAtTime(peakGain * 0.45, now + attack);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, endAt);
 
-        mainOsc.start(now);
-        overtoneOsc.start(now);
-        mainOsc.stop(now + durationSec + 0.01);
-        overtoneOsc.stop(now + durationSec + 0.01);
+        osc1.connect(gain1);
+        osc2.connect(gain2);
+        gain1.connect(this.lowpass);
+        gain2.connect(this.lowpass);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(endAt + 0.02);
+        osc2.stop(endAt + 0.02);
       }
 
       start() {
@@ -699,13 +706,13 @@
           if (!this.isPlaying) return;
           if (mRem <= 0) {
             const [freq, len] = this.melody[mIdx % this.melody.length];
-            this.playRoundNote(freq, len * unitSec, 0.22);
+            this.playWarmTone(freq, len * unitSec, 0.24);
             mRem = len;
             mIdx++;
           }
           if (bRem <= 0) {
             const [bFreq, bLen] = this.bass[bIdx % this.bass.length];
-            this.playRoundNote(bFreq, bLen * unitSec, 0.16);
+            this.playWarmTone(bFreq, bLen * unitSec, 0.16);
             bRem = bLen;
             bIdx++;
           }
@@ -726,12 +733,13 @@
       }
     }
 
-    const weddingBgm = new SoftWeddingMarch8Bit();
+    const weddingBgm = new WarmWeddingMarch8Bit();
     const bgmBtn = document.getElementById("bgmToggle");
     const bgmLabel = document.getElementById("bgmLabel");
     const bgmIcon = document.getElementById("bgmIcon");
 
-    function updateBgmUi(playing) {
+    bgmBtn.addEventListener("click", () => {
+      const playing = weddingBgm.toggle();
       if (playing) {
         bgmIcon.textContent = "■";
         bgmLabel.textContent = "8bit BGM：再生中（タップで停止）";
@@ -739,23 +747,10 @@
         bgmIcon.textContent = "♪";
         bgmLabel.textContent = "8bit BGM：タップで再生";
       }
-    }
-
-    bgmBtn.addEventListener("click", () => {
-      const playing = weddingBgm.unlockAndToggle();
-      updateBgmUi(playing);
     });
 
-    document.addEventListener("touchstart", function onceUnlock() {
-      if (!weddingBgm.ctx) {
-        const playing = weddingBgm.unlockAndToggle();
-        updateBgmUi(playing);
-      }
-      document.removeEventListener("touchstart", onceUnlock);
-    }, { passive: true });
-
     // =========================================================
-    // 2. オープニングロール＆市場ニュース自動取得
+    // 2. オープニングロール＆市場ニュース取得（途中で巻き戻らないよう制御）
     // =========================================================
     const crawlTrack = document.getElementById("crawlTrack");
     const crawlViewport = document.getElementById("crawlViewport");
@@ -790,6 +785,17 @@
         .trim();
     }
 
+    let crawlSpeedPxPerSec = 16;
+    let crawlPaused = false;
+    let crawlY = 300;
+    let hasStartedScrolling = false;
+
+    function setInitialCrawlPosition() {
+      const vpH = crawlViewport.clientHeight || 300;
+      crawlY = vpH;
+      crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
+    }
+
     function renderStarWarsCrawl(headlines) {
       const unique = [...new Set(headlines.map(cleanHeadline).filter(Boolean))].slice(0, 8);
       crawlTrack.innerHTML = "";
@@ -815,6 +821,11 @@
         storyBody.textContent = lead + itemsText + outro;
       }
       crawlTrack.appendChild(storyBody);
+
+      // まだスクロールが始まっていない初期状態のみ位置をセット（途中でのリセットを防止）
+      if (!hasStartedScrolling) {
+        setInitialCrawlPosition();
+      }
     }
 
     function parseXmlTitles(xmlString) {
@@ -833,10 +844,8 @@
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.items) && data.items.length > 0) {
-            const titles = data.items.map((it) => it.title || "");
-            renderStarWarsCrawl(titles);
+            renderStarWarsCrawl(data.items.map((it) => it.title || ""));
             newsSourceStatus.textContent = "COMMS ONLINE";
-            resetCrawlPosition();
             return;
           }
         }
@@ -851,7 +860,6 @@
             if (titles.length > 0) {
               renderStarWarsCrawl(titles);
               newsSourceStatus.textContent = "RELAY LINK";
-              resetCrawlPosition();
               return;
             }
           }
@@ -866,7 +874,6 @@
           if (titles.length > 0) {
             renderStarWarsCrawl(titles);
             newsSourceStatus.textContent = "DIRECT LINK";
-            resetCrawlPosition();
             return;
           }
         }
@@ -874,17 +881,6 @@
 
       renderStarWarsCrawl([]);
       newsSourceStatus.textContent = "ORBIT STANDBY";
-      resetCrawlPosition();
-    }
-
-    let crawlSpeedPxPerSec = 16;
-    let crawlPaused = false;
-    let crawlY = 300;
-
-    function resetCrawlPosition() {
-      const vpH = crawlViewport.clientHeight || 300;
-      crawlY = vpH;
-      crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
     }
 
     document.getElementById("speedSlowBtn").addEventListener("click", () => {
@@ -912,39 +908,7 @@
     // 3. バイオリズム＆5大ステイタス計算・描画・Xシェア
     // =========================================================
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
-    const ZODIAC_DATA = [
-      { sym: "♈", name: "牡羊座" },
-      { sym: "♉", name: "牡牛座" },
-      { sym: "♊", name: "双子座" },
-      { sym: "♋", name: "蟹座" },
-      { sym: "♌", name: "獅子座" },
-      { sym: "♍", name: "乙女座" },
-      { sym: "♎", name: "天秤座" },
-      { sym: "♏", name: "蠍座" },
-      { sym: "♐", name: "射手座" },
-      { sym: "♑", name: "山羊座" },
-      { sym: "♒", name: "水瓶座" },
-      { sym: "♓", name: "魚座" }
-    ];
     let latestStatuses = [];
-
-    function getSunSignIndex(birthStr) {
-      const parts = birthStr.split("-");
-      const m = parseInt(parts[1] || "7", 10);
-      const d = parseInt(parts[2] || "15", 10);
-      if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return 0;
-      if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return 1;
-      if ((m === 5 && d >= 21) || (m === 6 && d <= 21)) return 2;
-      if ((m === 6 && d >= 22) || (m === 7 && d <= 22)) return 3;
-      if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return 4;
-      if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return 5;
-      if ((m === 9 && d >= 23) || (m === 10 && d <= 23)) return 6;
-      if ((m === 10 && d >= 24) || (m === 11 && d <= 22)) return 7;
-      if ((m === 11 && d >= 23) || (m === 12 && d <= 21)) return 8;
-      if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return 9;
-      if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return 10;
-      return 11;
-    }
 
     function seededHash(str) {
       let h = 2166136261;
@@ -971,111 +935,95 @@
       });
     }
 
-    // 左図：あなたの誕生星座リングと、本日の5ステイタス（思考・判断・直感・幸運・フォース）の星配置
-    function drawHoroscope(birthStr, statuses) {
+    // 左図：5ステイタスの星の位置関係
+    function drawStarPositions(birthStr, statuses) {
       const canvas = document.getElementById("horoscopeCanvas");
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
       const cy = h / 2;
-      const outerR = 98;
-      const zodiacR = 84;
-      const orbitR = 54;
-
-      const userSignIdx = getSunSignIndex(birthStr);
-      const userSign = ZODIAC_DATA[userSignIdx];
-      document.getElementById("horoscopeCaption").innerHTML =
-        `あなたの星座：<span class="viz-sign-badge">${userSign.sym} ${userSign.name}</span>／5ステイタス星図`;
+      const outerR = 94;
+      const midR = 62;
+      const innerR = 32;
 
       ctx.clearRect(0, 0, w, h);
 
-      const grad = ctx.createRadialGradient(cx, cy, 6, cx, cy, outerR + 6);
-      grad.addColorStop(0, "rgba(179, 136, 255, 0.2)");
-      grad.addColorStop(0.65, "rgba(92, 225, 255, 0.08)");
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, outerR + 6);
+      grad.addColorStop(0, "rgba(179, 136, 255, 0.22)");
+      grad.addColorStop(0.6, "rgba(92, 225, 255, 0.08)");
       grad.addColorStop(1, "rgba(6, 10, 24, 0.96)");
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(92, 225, 255, 0.4)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-      ctx.setLineDash([2, 3]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      for (let i = 0; i < 12; i++) {
-        const startAng = (Math.PI * 2 * i) / 12 - Math.PI / 2;
-        const endAng = startAng + Math.PI / 6;
-        const midAng = startAng + Math.PI / 12;
-
-        if (i === userSignIdx) {
-          ctx.fillStyle = "rgba(255, 232, 31, 0.24)";
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.arc(cx, cy, outerR, startAng, endAng);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        const sx = cx + Math.cos(midAng) * zodiacR;
-        const sy = cy + Math.sin(midAng) * zodiacR;
-        ctx.fillStyle = i === userSignIdx ? "#ffe81f" : "rgba(180, 205, 245, 0.65)";
-        ctx.font = i === userSignIdx ? "bold 14px sans-serif" : "11px sans-serif";
-        ctx.fillText(ZODIAC_DATA[i].sym, sx, sy);
-      }
-
-      // 中心コア（フォース）
-      ctx.fillStyle = "rgba(179, 136, 255, 0.92)";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#060916";
-      ctx.font = "bold 8px sans-serif";
-      ctx.fillText("FORCE", cx, cy);
-
-      // 5つのステイタスを軌道上に配置（高い数値ほど中心に近い＝共鳴が強い）
-      const shortLabels = ["思考", "判断", "直感", "幸運", "力"];
-      const dotColors = ["#5ce1ff", "#818cf8", "#34d399", "#ffd166", "#e879f9"];
-
-      statuses.forEach((st, idx) => {
-        const ang = (Math.PI * 2 * idx) / 5 - Math.PI / 2;
-        const dist = orbitR - ((st.val - 50) / 50) * 16;
-        const r = Math.max(22, Math.min(orbitR + 4, dist));
-        const px = cx + Math.cos(ang) * r;
-        const py = cy + Math.sin(ang) * r;
-
-        ctx.strokeStyle = dotColors[idx];
-        ctx.globalAlpha = 0.35;
+      // 同心距離リング（中心＝フォース基準点からの相対距離）
+      [innerR, midR, outerR].forEach((r, idx) => {
+        ctx.strokeStyle = idx === 2 ? "rgba(92, 225, 255, 0.35)" : "rgba(255, 255, 255, 0.14)";
+        ctx.setLineDash(idx === 2 ? [] : [3, 3]);
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(px, py);
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.globalAlpha = 1;
+      });
+      ctx.setLineDash([]);
 
-        ctx.fillStyle = dotColors[idx];
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const starLabels = ["思考", "判断", "直感", "幸運", "力"];
+      const starColors = ["#5ce1ff", "#818cf8", "#34d399", "#ffd166", "#e879f9"];
+
+      // 5つの星の位置を計算
+      const stars = statuses.map((st, idx) => {
+        const baseAng = (Math.PI * 2 * idx) / 5 - Math.PI / 2;
+        const jitterAng = (seededHash(`${birthStr}:${todayStr}:ang:${idx}`) - 0.5) * 0.42;
+        const ang = baseAng + jitterAng;
+
+        // 数値が高い星ほど中心に近く、低い星ほど外側に位置する
+        const norm = Math.max(0, Math.min(1, (st.val - 25) / 74));
+        const dist = 78 - norm * 50;
+
+        return {
+          x: cx + Math.cos(ang) * dist,
+          y: cy + Math.sin(ang) * dist,
+          label: starLabels[idx],
+          color: starColors[idx],
+          val: st.val
+        };
+      });
+
+      // 星同士の星座線（位置関係のネットワーク）
+      ctx.strokeStyle = "rgba(179, 136, 255, 0.42)";
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < stars.length; i++) {
+        const next = stars[(i + 1) % stars.length];
         ctx.beginPath();
-        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.moveTo(stars[i].x, stars[i].y);
+        ctx.lineTo(next.x, next.y);
+        ctx.stroke();
+      }
+
+      // 中心アンカー
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 各ステイタス星を描画
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      stars.forEach((s) => {
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 5, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.font = "bold 8.5px sans-serif";
+        ctx.font = "bold 10px sans-serif";
         ctx.strokeStyle = "rgba(4, 6, 16, 0.95)";
-        ctx.lineWidth = 2.5;
-        ctx.strokeText(shortLabels[idx], px, py - 8);
+        ctx.lineWidth = 3;
+        ctx.strokeText(s.label, s.x, s.y - 11);
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(shortLabels[idx], px, py - 8);
+        ctx.fillText(s.label, s.x, s.y - 11);
       });
     }
 
@@ -1168,7 +1116,7 @@
     document.getElementById("xShareBtn").addEventListener("click", () => {
       if (!latestStatuses || latestStatuses.length === 0) return;
       const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
-      const shareText = `Force of Finance 本日の5ステイタス\n${summary}\n#ForceOfFinance #占い #アストロロジー #金融 #投資`;
+      const shareText = `Force of Finance 本日の5ステイタス\n${summary}\n#占い #アストロロジー #バイオリズム #金融 #投資`;
       const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(window.location.href)}`;
       window.open(shareUrl, "_blank", "noopener,noreferrer");
     });
@@ -1200,7 +1148,7 @@
       const statuses = computeFiveStatuses(birthVal);
       latestStatuses = statuses;
       renderStatusChips(statuses);
-      drawHoroscope(birthVal, statuses);
+      drawStarPositions(birthVal, statuses);
       drawPentagonRadar(statuses);
       updateSfQuoteAdvisory(birthVal);
     }
@@ -1244,7 +1192,6 @@
 
     window.addEventListener("resize", () => {
       resizeCanvases();
-      resetCrawlPosition();
     });
 
     let lastTime = performance.now();
@@ -1273,6 +1220,7 @@
       }
 
       if (!crawlPaused) {
+        hasStartedScrolling = true;
         crawlY -= crawlSpeedPxPerSec * dt;
         const vpH = crawlViewport.clientHeight || 300;
         const trackH = crawlTrack.offsetHeight || 380;
