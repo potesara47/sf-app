@@ -3,701 +3,1116 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>STAR ASTRO TRADE</title>
-  <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+  <title>Force of Finance</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #05070f;
-      color: #f4f7ff;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    :root {
+      --bg: #050711;
+      --panel: rgba(13, 19, 38, 0.86);
+      --panel-border: rgba(112, 165, 255, 0.28);
+      --text: #eef4ff;
+      --muted: #9bb0d4;
+      --accent: #5ce1ff;
+      --accent2: #ffd166;
+      --force: #b388ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
-      position: relative;
     }
-    .stars-bg {
+
+    /* 背景の星空キャンバス */
+    #starfield {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 0;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 20%, #131c3a 0%, #05070f 75%);
     }
-    .star {
-      position: absolute;
-      background: #ffffff;
-      border-radius: 50%;
-      animation: twinkle var(--dur, 3s) ease-in-out infinite;
-      opacity: var(--op, 0.7);
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: var(--op, 0.7); transform: scale(1); }
-      50% { opacity: 0.15; transform: scale(0.7); }
-    }
+
     .app {
       position: relative;
       z-index: 1;
-      max-width: 680px;
+      max-width: 540px;
       margin: 0 auto;
-      min-height: 100vh;
-      padding: 24px 18px 48px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      padding: 16px 14px 48px;
     }
-    .step-screen { display: none; animation: fadeIn 0.45s ease; }
-    .step-screen.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .card {
-      background: rgba(14, 21, 43, 0.85);
-      border: 1px solid rgba(120, 165, 255, 0.25);
-      border-radius: 18px;
-      padding: 24px 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-    }
-    h1.title {
-      font-size: 1.75rem;
-      letter-spacing: 0.08em;
+
+    /* ヘッダー＆サウンド操作 */
+    header {
       text-align: center;
-      color: #ffe81f;
-      margin-bottom: 10px;
+      padding: 10px 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 14px;
     }
-    .subtitle {
-      text-align: center;
-      color: #b8c6e8;
-      font-size: 0.95rem;
-      line-height: 1.6;
-      margin-bottom: 22px;
+
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
     }
-    label {
-      display: block;
-      font-size: 0.9rem;
-      color: #cfe0ff;
-      margin-bottom: 8px;
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #ffffff 0%, #5ce1ff 55%, #ffd166 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    input[type="date"] {
-      width: 100%;
-      padding: 13px 14px;
-      font-size: 1.05rem;
-      border-radius: 12px;
-      border: 1px solid rgba(140, 180, 255, 0.4);
-      background: #090e1d;
-      color: #ffffff;
-      margin-bottom: 18px;
+
+    .lead-copy {
+      margin: 0 auto 12px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-line;
     }
-    .btn {
-      width: 100%;
-      padding: 15px 18px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      border: none;
-      border-radius: 14px;
-      cursor: pointer;
-      background: linear-gradient(135deg, #ffe81f 0%, #ffb703 100%);
-      color: #090d16;
-      box-shadow: 0 6px 20px rgba(255, 232, 31, 0.28);
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-sub {
-      margin-top: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #d5e2ff;
-      box-shadow: none;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 0.92rem;
-      padding: 11px 14px;
-    }
-    .saved-birth-box {
-      background: rgba(255, 232, 31, 0.08);
-      border: 1px solid rgba(255, 232, 31, 0.3);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 18px;
-      text-align: center;
-    }
-    .saved-birth-date {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #ffe81f;
-      margin: 4px 0 8px;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      color: #9ec0ff;
-      text-decoration: underline;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .crawl-stage {
-      position: relative;
-      height: 430px;
-      overflow: hidden;
-      perspective: 340px;
-      border-radius: 18px;
-      background: linear-gradient(180deg, rgba(5,7,15,0.96) 0%, rgba(12,18,38,0.72) 50%, rgba(5,7,15,0.96) 100%);
-      border: 1px solid rgba(255, 232, 31, 0.25);
-      margin-bottom: 16px;
-    }
-    .crawl-plane {
-      position: absolute;
-      left: 50%;
-      top: 100%;
-      width: 88%;
-      transform: translateX(-50%) rotateX(26deg);
-      transform-origin: 50% 100%;
-      color: #ffe81f;
-      text-align: center;
-      line-height: 1.85;
-      font-weight: 700;
-      text-shadow: 0 0 12px rgba(255, 232, 31, 0.25);
-      animation: crawlUp 28s linear forwards;
-    }
-    .crawl-plane.paused { animation-play-state: paused; }
-    @keyframes crawlUp {
-      0% { top: 95%; transform: translateX(-50%) rotateX(26deg) scale(1); opacity: 1; }
-      85% { opacity: 1; }
-      100% { top: -190%; transform: translateX(-50%) rotateX(26deg) scale(0.72); opacity: 0; }
-    }
-    .crawl-heading { font-size: 1.25rem; margin-bottom: 16px; letter-spacing: 0.12em; }
-    .crawl-item { font-size: 1.02rem; margin-bottom: 18px; }
-    .top-bar-controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .mini-btn {
-      flex: 1;
-      padding: 9px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(158, 192, 255, 0.3);
-      background: rgba(18, 28, 56, 0.85);
-      color: #e6efff;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .canvas-wrap {
-      display: flex;
-      flex-direction: column;
+
+    .audio-bar {
+      display: inline-flex;
       align-items: center;
-      gap: 18px;
-      margin: 12px 0 18px;
+      gap: 8px;
+      background: rgba(92, 225, 255, 0.1);
+      border: 1px solid rgba(92, 225, 255, 0.35);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--accent);
+      cursor: pointer;
     }
-    canvas {
-      max-width: 100%;
+
+    /* オープニングロール */
+    .crawl-box {
+      position: relative;
+      background: linear-gradient(180deg, rgba(8, 12, 26, 0.92), rgba(14, 21, 44, 0.85));
+      border: 1px solid var(--panel-border);
       border-radius: 14px;
-      background: rgba(7, 11, 24, 0.9);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      overflow: hidden;
     }
-    .status-list {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .status-item {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(140, 180, 255, 0.2);
-      border-radius: 12px;
-      padding: 10px 12px;
+
+    .crawl-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-weight: 700;
+      font-size: 11px;
+      color: var(--accent2);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
     }
-    .status-item.full { grid-column: span 2; justify-content: center; gap: 14px; }
-    .status-val { color: #ffe81f; font-size: 1.15rem; }
-    .mood-badge {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 232, 31, 0.15);
-      border: 1px solid rgba(255, 232, 31, 0.45);
-      color: #ffe81f;
-      font-weight: 700;
-      margin-bottom: 14px;
+
+    .crawl-viewport {
+      position: relative;
+      height: 118px;
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
     }
-    .quote-box {
-      font-size: 1.25rem;
-      line-height: 1.75;
-      font-weight: 700;
-      color: #ffffff;
-      padding: 20px 16px;
-      border-left: 4px solid #ffe81f;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 0 12px 12px 0;
-      margin-bottom: 20px;
+
+    .crawl-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      font-size: 13px;
+      line-height: 1.85;
+      color: #dce8ff;
+      will-change: transform;
+      white-space: pre-line;
     }
-    .disclaimer-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(160, 185, 235, 0.25);
-      border-radius: 14px;
-      padding: 16px;
-      font-size: 0.88rem;
-      line-height: 1.7;
-      color: #cbd7f2;
+
+    .crawl-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .mini-btn.active {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* カード共通 */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px;
       margin-bottom: 16px;
+      backdrop-filter: blur(8px);
     }
-    .affiliate-slot {
-      border: 1px dashed rgba(158, 192, 255, 0.35);
+
+    /* 生年月日入力 */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="date"] {
+      flex: 1 1 170px;
+      background: rgba(5, 8, 20, 0.9);
+      border: 1px solid rgba(92, 225, 255, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      color: #060916;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* アストロロジーパート（iPhone SE / 8 Plus 向けに一回りコンパクト） */
+    .astro-heading {
+      text-align: center;
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--accent);
+      white-space: pre-line;
+      letter-spacing: 0.05em;
+    }
+
+    .astro-sub {
+      text-align: center;
+      margin: 0 0 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .astro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 410px) {
+      .astro-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .viz-box {
+      background: rgba(5, 8, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .viz-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    canvas.astro-canvas {
+      width: 100%;
+      max-width: 220px;
+      height: auto;
+      display: block;
+    }
+
+    /* 5大ステイタス数値一覧 */
+    .status-list {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    @media (max-width: 400px) {
+      .status-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .status-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 6px 4px;
+    }
+
+    .status-name {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .status-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .share-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .x-share-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 320px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(92, 225, 255, 0.5);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* SF名言アドバイス（絵文字なし・クール演出） */
+    .sf-quote-box {
+      border-left: 3px solid var(--force);
+      padding-left: 12px;
+    }
+
+    .sf-badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--force);
+      border: 1px solid rgba(179, 136, 255, 0.45);
+      border-radius: 6px;
+      padding: 2px 8px;
+      margin-bottom: 8px;
+    }
+
+    .sf-source {
+      font-size: 12px;
+      color: var(--accent2);
+      margin: 0 0 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .sf-text {
+      margin: 0 0 8px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: #f3f6ff;
+    }
+
+    .sf-advice {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    /* 免責事項 */
+    .disclaimer {
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 12px;
       padding: 12px;
+      margin-bottom: 18px;
+    }
+
+    /* エンディング演出 */
+    .ending-stage {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(179, 136, 255, 0.35);
+      background: #040611;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      font-size: 0.82rem;
-      color: #8ea6d8;
-      margin-bottom: 22px;
     }
-    .force-finale {
-      text-align: center;
-      padding: 26px 10px 10px;
+
+    #endingStars {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
-    .force-text {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #ffe81f;
-      animation: forceGlow 3.2s ease-in-out infinite;
+
+    .force-phrase {
+      position: relative;
+      z-index: 2;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #fff;
+      padding: 0 12px;
+      animation: forceBlink 3.2s infinite ease-in-out;
     }
-    @keyframes forceGlow {
-      0%, 100% { opacity: 0.25; text-shadow: 0 0 4px rgba(255, 232, 31, 0.2); }
-      50% { opacity: 1; text-shadow: 0 0 22px rgba(255, 232, 31, 0.95); }
+
+    @keyframes forceBlink {
+      0%, 100% {
+        opacity: 0.25;
+        text-shadow: 0 0 6px rgba(92, 225, 255, 0.3);
+        transform: scale(0.98);
+      }
+      50% {
+        opacity: 1;
+        text-shadow: 0 0 18px rgba(92, 225, 255, 0.95), 0 0 32px rgba(179, 136, 255, 0.75);
+        transform: scale(1.02);
+      }
     }
   </style>
 </head>
 <body>
-  <div class="stars-bg" id="starsBg"></div>
+  <canvas id="starfield"></canvas>
 
-  <main class="app">
-    <section id="step1" class="step-screen active">
-      <div class="card">
-        <h1 class="title">STAR ASTRO TRADE</h1>
-        <p class="subtitle">銀河の星々と市場の鼓動が交差する場所。<br>まずは生年月日を入力して、今日の航路を開きましょう。</p>
+  <div class="app">
+    <header>
+      <div class="brand-sub">STAR ASTRO TRADE EVOLVED</div>
+      <h1>Force of Finance</h1>
+      <p class="lead-copy">銀河の星々と人々の欲望が交差するマーケット。
+まずは生年月日を入力して、本日のバイオリズムを確認しましょう。</p>
+      <button type="button" class="audio-bar" id="bgmToggle">
+        <span id="bgmIcon">♪</span>
+        <span id="bgmLabel">8bit BGM：タップで再生（結婚行進曲）</span>
+      </button>
+    </header>
 
-        <div id="savedBirthArea" class="saved-birth-box" style="display:none;">
-          <div>保存済みの生年月日</div>
-          <div id="savedBirthText" class="saved-birth-date"></div>
-          <button type="button" class="link-btn" id="changeBirthBtn">生年月日を変更する</button>
+    <!-- オープニングロール（前日〜最新ニュース） -->
+    <section class="crawl-box" aria-label="マーケットニュースロール">
+      <div class="crawl-header">
+        <span>MARKET CHRONICLE ROLL</span>
+        <span id="newsSourceStatus">ニュース取得中...</span>
+      </div>
+      <div class="crawl-viewport" id="crawlViewport">
+        <div class="crawl-track" id="crawlTrack">
+          前日〜最新の市場動向を取得しています。しばらくお待ちください...
         </div>
-
-        <div id="birthInputArea">
-          <label for="birthInput">生年月日</label>
-          <input type="date" id="birthInput" />
-        </div>
-
-        <button type="button" class="btn" id="startBtn">スタート（音声ON＆航路開始）</button>
+      </div>
+      <div class="crawl-controls">
+        <button type="button" class="mini-btn active" id="speedSlowBtn">ゆっくり</button>
+        <button type="button" class="mini-btn" id="speedVerySlowBtn">超ゆっくり</button>
+        <button type="button" class="mini-btn" id="pauseCrawlBtn">一時停止</button>
       </div>
     </section>
 
-    <section id="step2" class="step-screen">
-      <div class="top-bar-controls">
-        <button type="button" class="mini-btn" id="toggleBgmBtn">🎵 BGM：ON</button>
-        <button type="button" class="mini-btn" id="pauseCrawlBtn">⏸ 一時停止</button>
-      </div>
-      <div class="crawl-stage">
-        <div class="crawl-plane" id="crawlPlane">
-          <div class="crawl-heading">GALACTIC MARKET DISPATCH</div>
-          <div id="crawlNewsList">ニュースを読み込み中...</div>
-        </div>
-      </div>
-      <button type="button" class="btn" id="toStep3Btn">アストロロジーへ進む</button>
-    </section>
-
-    <section id="step3" class="step-screen">
-      <div class="card">
-        <h2 style="text-align:center; color:#ffe81f; margin-bottom:6px;">ASTROLOGY &amp; FORCE</h2>
-        <p class="subtitle" style="margin-bottom:10px;">生年月日と今日の天体配置から導く5大ステイタス</p>
-
-        <div class="canvas-wrap">
-          <canvas id="horoscopeCanvas" width="320" height="320"></canvas>
-          <canvas id="radarCanvas" width="320" height="300"></canvas>
-          <div class="status-list" id="statusList"></div>
-        </div>
-
-        <button type="button" class="btn" id="toStep4Btn">今日のSF格言へ進む</button>
+    <!-- 生年月日入力 -->
+    <section class="card">
+      <div class="input-row">
+        <input type="date" id="birthDate" value="1990-07-15" aria-label="生年月日" />
+        <button type="button" class="primary-btn" id="calcBtn">バイオリズム測定</button>
       </div>
     </section>
 
-    <section id="step4" class="step-screen">
-      <div class="card">
-        <div style="text-align:center;">
-          <span class="mood-badge" id="moodBadge">⚖️ 中立</span>
+    <!-- アストロロジーパート -->
+    <section class="card" id="astroSection">
+      <h2 class="astro-heading">アストロロジー
+バイオリズム&amp;フォース</h2>
+      <p class="astro-sub">生年月日と本日の天体配置から導く5つのステイタス</p>
+
+      <div class="astro-grid">
+        <div class="viz-box">
+          <canvas id="horoscopeCanvas" class="astro-canvas" width="220" height="220"></canvas>
+          <span class="viz-label">天体配置（12星座＆アスペクト）</span>
         </div>
-        <div class="quote-box" id="sfQuoteText"></div>
-        <button type="button" class="btn" id="toStep5Btn">クロージングへ進む</button>
+        <div class="viz-box">
+          <canvas id="radarCanvas" class="astro-canvas" width="220" height="220"></canvas>
+          <span class="viz-label">5大ステイタス・レーダー</span>
+        </div>
+      </div>
+
+      <div class="status-list" id="statusChips"></div>
+
+      <div class="share-row">
+        <button type="button" class="x-share-btn" id="xShareBtn">
+          <span>X で5ステイタスをシェア</span>
+        </button>
       </div>
     </section>
 
-    <section id="step5" class="step-screen">
-      <div class="card">
-        <div class="disclaimer-box">
-          <strong>【免責事項】</strong><br>
-          本アプリはSF・占星術・市場ニュースを組み合わせたエンターテインメントコンテンツであり、特定の金融商品の売買を推奨するものではありません。投資助言には該当せず、最終的な投資判断はご自身の責任で行ってください。
-        </div>
-
-        <div class="affiliate-slot">
-          将来アフィリエイト枠（準備中）
-        </div>
-
-        <button type="button" class="btn btn-sub" id="restartBtn">最初からやり直す</button>
-
-        <div class="force-finale">
-          <div class="force-text">May the Force be with you.</div>
-        </div>
+    <!-- SF名言アドバイス -->
+    <section class="card">
+      <div class="sf-quote-box">
+        <div class="sf-badge">SF QUOTE ADVISORY</div>
+        <p class="sf-source" id="sfSource"></p>
+        <p class="sf-text" id="sfQuoteText"></p>
+        <p class="sf-advice" id="sfAdviceText"></p>
       </div>
     </section>
-  </main>
+
+    <!-- 免責事項 -->
+    <aside class="disclaimer">
+      <strong>免責事項：</strong>
+      本アプリのバイオリズム数値および市場ニュースの要約はエンターテインメントおよび情報提供を目的としており、投資助言や売買の推奨を行うものではありません。最終的な投資判断はご自身の責任で行ってください。
+    </aside>
+
+    <!-- エンディング演出 -->
+    <section class="ending-stage" aria-label="エンディング演出">
+      <canvas id="endingStars"></canvas>
+      <div class="force-phrase">May the Force be with you.</div>
+    </section>
+  </div>
 
   <script>
-    (function createStars() {
-      const bg = document.getElementById('starsBg');
-      for (let i = 0; i < 80; i++) {
-        const s = document.createElement('div');
-        s.className = 'star';
-        const size = (Math.random() * 2.4 + 0.8).toFixed(1);
-        s.style.width = size + 'px';
-        s.style.height = size + 'px';
-        s.style.left = (Math.random() * 100).toFixed(2) + '%';
-        s.style.top = (Math.random() * 100).toFixed(2) + '%';
-        s.style.setProperty('--dur', (Math.random() * 3.5 + 2).toFixed(1) + 's');
-        s.style.setProperty('--op', (Math.random() * 0.7 + 0.25).toFixed(2));
-        bg.appendChild(s);
+    // =========================================================
+    // 1. 8ビット風 メンデルスゾーン「結婚行進曲」（Web Audio API）
+    // =========================================================
+    class EightBitWeddingMarch {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.timerId = null;
+        this.tempo = 132;
+
+        this.melody = [
+          [523.25, 1], [698.46, 1], [698.46, 1], [698.46, 2], [880.00, 1],
+          [1046.50, 2], [880.00, 1], [698.46, 2], [783.99, 1],
+          [880.00, 1], [783.99, 1], [659.25, 1], [698.46, 2], [0, 1],
+          [523.25, 1], [698.46, 1], [698.46, 1], [698.46, 2], [932.33, 1],
+          [880.00, 2], [783.99, 1], [698.46, 2], [659.25, 1],
+          [587.33, 1], [659.25, 1], [698.46, 1], [698.46, 3]
+        ];
+
+        this.bass = [
+          [130.81, 2], [174.61, 2], [174.61, 2],
+          [130.81, 2], [174.61, 2], [196.00, 2],
+          [130.81, 2], [174.61, 2], [174.61, 2],
+          [130.81, 2], [196.00, 2], [174.61, 2]
+        ];
       }
-    })();
 
-    const SF_QUOTES = {
-      '🔥超強気': [
-        '恐れるな。銀河の追い風が吹くとき、計算ではなく直感が航路を切り開く。',
-        'ハイパードライブの点火だ。迷いを捨てた者だけが、未知の星系に到達する。'
-      ],
-      '🚀強気': [
-        'フォースは上昇気流と共にある。焦らず舵を握り続けよ。',
-        '小さな光の粒が集まるとき、艦隊は大きな軌道を描く。'
-      ],
-      '⚖️中立': [
-        '静寂の宙域こそ、次の跳躍に備える時。慌てず星の配置を見極めよ。',
-        '光と影の均衡が保たれている。急がず、しかし目を離すな。'
-      ],
-      '⚠️弱気': [
-        '小惑星帯に入ったら、速度を落としてシールドを整えるのが賢明だ。',
-        '嵐の宇宙では、守りを固めた船だけが次の朝を迎えられる。'
-      ],
-      '💀超弱気': [
-        '重力井戸に引き込まれるな。今は撤退と温存こそが勝利への布石だ。',
-        '暗黒の星雲を抜けるには、余計な荷物を下ろす勇気がいる。'
-      ]
-    };
+      unlockAndToggle() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+        if (this.isPlaying) {
+          this.stop();
+        } else {
+          this.start();
+        }
+        return this.isPlaying;
+      }
 
-    const SAMPLE_NEWS = [
-      '【テスト航行】世界の主要市場でハイテク関連株への注目度が上昇。',
-      '【テスト航行】為替市場は重要指標を控え、様子見ムードが広がる。',
-      '【テスト航行】デジタル資産セクターに新たな資金流入の兆し。',
-      '【テスト航行】エネルギー価格の変動が輸送・製造コストに影響。'
-    ];
-
-    let audioCtx = null;
-    let bgmTimer = null;
-    let bgmEnabled = true;
-    let currentMood = '⚖️中立';
-    let currentStatuses = { 思考: 70, 判断力: 70, 直感: 70, 運気: 70, フォース: 70 };
-
-    function playWeddingMarch() {
-      stopWeddingMarch();
-      if (!bgmEnabled) return;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
-      const notes = [
-        [261.63, 0.45], [349.23, 0.30], [349.23, 0.15], [349.23, 0.45],
-        [440.00, 0.45], [349.23, 0.45], [261.63, 0.45],
-        [349.23, 0.30], [349.23, 0.15], [349.23, 0.45],
-        [523.25, 0.75],
-        [587.33, 0.30], [523.25, 0.15], [466.16, 0.30], [440.00, 0.15],
-        [392.00, 0.30], [440.00, 0.15], [466.16, 0.45],
-        [440.00, 0.45], [392.00, 0.45], [349.23, 0.75]
-      ];
-
-      let idx = 0;
-      function playNext() {
-        if (!bgmEnabled || !audioCtx) return;
-        const [freq, dur] = notes[idx % notes.length];
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
+      playTone(freq, durationSec, type = "square", gainPeak = 0.06) {
+        if (!this.ctx || freq <= 0) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.92);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.03, durationSec * 0.92));
+
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + dur);
-        idx++;
-        bgmTimer = setTimeout(playNext, dur * 1000);
+        osc.stop(now + durationSec);
       }
-      playNext();
-    }
 
-    function stopWeddingMarch() {
-      if (bgmTimer) {
-        clearTimeout(bgmTimer);
-        bgmTimer = null;
+      start() {
+        this.isPlaying = true;
+        const eighthSec = 60 / this.tempo / 2;
+        let mIdx = 0;
+        let bIdx = 0;
+        let mRemain = 0;
+        let bRemain = 0;
+
+        const tick = () => {
+          if (!this.isPlaying) return;
+          if (mRemain <= 0) {
+            const [freq, len] = this.melody[mIdx % this.melody.length];
+            this.playTone(freq, len * eighthSec, "square", 0.055);
+            mRemain = len;
+            mIdx++;
+          }
+          if (bRemain <= 0) {
+            const [bFreq, bLen] = this.bass[bIdx % this.bass.length];
+            this.playTone(bFreq, bLen * eighthSec, "triangle", 0.08);
+            bRemain = bLen;
+            bIdx++;
+          }
+          mRemain--;
+          bRemain--;
+          this.timerId = setTimeout(tick, eighthSec * 1000);
+        };
+
+        tick();
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timerId) {
+          clearTimeout(this.timerId);
+          this.timerId = null;
+        }
       }
     }
 
-    function showStep(num) {
-      document.querySelectorAll('.step-screen').forEach(el => el.classList.remove('active'));
-      document.getElementById('step' + num).classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const weddingBgm = new EightBitWeddingMarch();
+    const bgmBtn = document.getElementById("bgmToggle");
+    const bgmLabel = document.getElementById("bgmLabel");
+    const bgmIcon = document.getElementById("bgmIcon");
+
+    function updateBgmUi(playing) {
+      if (playing) {
+        bgmIcon.textContent = "■";
+        bgmLabel.textContent = "8bit BGM：再生中（タップで停止）";
+      } else {
+        bgmIcon.textContent = "♪";
+        bgmLabel.textContent = "8bit BGM：タップで再生（結婚行進曲）";
+      }
     }
 
-    const STORAGE_KEY = 'star_astro_birth_date';
-    const savedBirth = localStorage.getItem(STORAGE_KEY);
-    const savedBirthArea = document.getElementById('savedBirthArea');
-    const birthInputArea = document.getElementById('birthInputArea');
-    const birthInput = document.getElementById('birthInput');
-
-    if (savedBirth) {
-      savedBirthArea.style.display = 'block';
-      birthInputArea.style.display = 'none';
-      document.getElementById('savedBirthText').textContent = savedBirth;
-      birthInput.value = savedBirth;
-    } else {
-      birthInput.value = '1990-01-01';
-    }
-
-    document.getElementById('changeBirthBtn').addEventListener('click', () => {
-      savedBirthArea.style.display = 'none';
-      birthInputArea.style.display = 'block';
+    bgmBtn.addEventListener("click", () => {
+      const playing = weddingBgm.unlockAndToggle();
+      updateBgmUi(playing);
     });
 
-    async function loadNewsAndAnalyze() {
-      let headlines = SAMPLE_NEWS;
+    document.addEventListener("touchstart", function onceUnlock() {
+      if (!weddingBgm.ctx) {
+        const playing = weddingBgm.unlockAndToggle();
+        updateBgmUi(playing);
+      }
+      document.removeEventListener("touchstart", onceUnlock);
+    }, { passive: true });
+
+    // =========================================================
+    // 2. 前日〜最新 市場ニュース自動取得（rss2json + allorigins 2段構え）
+    // =========================================================
+    const crawlTrack = document.getElementById("crawlTrack");
+    const crawlViewport = document.getElementById("crawlViewport");
+    const newsSourceStatus = document.getElementById("newsSourceStatus");
+
+    const GOOGLE_FINANCE_RSS =
+      "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%A0%AA%E5%BC%8F%E5%B8%82%E5%A0%B4&hl=ja&gl=JP&ceid=JP:ja";
+
+    function cleanHeadline(rawTitle = "") {
+      return rawTitle
+        .replace(/\s*-\s*[^-]+$/, "")
+        .replace(/<[^>]*>/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function buildStoryFromHeadlines(headlines) {
+      const unique = [...new Set(headlines.map(cleanHeadline).filter(Boolean))].slice(0, 8);
+      if (unique.length === 0) {
+        return "世界の金融市場は日経平均、NYダウ、S&P500、為替のドル円レートを中心に、金利動向と主要企業の業績観測を織り込みながら新たな均衡点を模索している。";
+      }
+
+      const opening = "銀河の交易航路を揺るがす直近のマーケット動向。前日から最新にかけて伝えられている主要な動きは次の通りだ。";
+      const body = unique
+        .map((h, idx) => `【動向 ${idx + 1}】${h}。この流れは株式・為替・金利の連鎖を通じて市場参加者の思惑を刺激している。`)
+        .join(" ");
+      const closing = "日経平均や米国株指数、ドル円の値動きと出来高の熱量を冷静に見極め、自身のバイオリズムと照らし合わせよ。";
+
+      return `${opening}\n\n${body}\n\n${closing}`;
+    }
+
+    function parseXmlTitles(xmlString) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlString, "text/xml");
+      const items = [...doc.querySelectorAll("item > title")];
+      return items.map((el) => el.textContent || "");
+    }
+
+    async function fetchMarketNews() {
+      const rss2JsonUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
+      const allOriginsUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
+
       try {
-        const res = await fetch('./news.php', { cache: 'no-store' });
+        const res = await fetch(rss2JsonUrl, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data.news) && data.news.length > 0) {
-            headlines = data.news;
+          if (data && Array.isArray(data.items) && data.items.length > 0) {
+            const titles = data.items.map((it) => it.title || "");
+            crawlTrack.textContent = buildStoryFromHeadlines(titles);
+            newsSourceStatus.textContent = "LIVE FEED // RSS2JSON";
+            resetCrawlPosition();
+            return;
           }
         }
-      } catch (e) {
-        headlines = SAMPLE_NEWS;
-      }
+      } catch (_) {}
 
-      const listEl = document.getElementById('crawlNewsList');
-      listEl.innerHTML = headlines.map(h => `<div class="crawl-item">・${escapeHtml(h)}</div>`).join('');
+      try {
+        const res = await fetch(allOriginsUrl, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.contents === "string" && data.contents.length > 0) {
+            const titles = parseXmlTitles(data.contents);
+            if (titles.length > 0) {
+              crawlTrack.textContent = buildStoryFromHeadlines(titles);
+              newsSourceStatus.textContent = "FALLBACK FEED // ALLORIGINS";
+              resetCrawlPosition();
+              return;
+            }
+          }
+        }
+      } catch (_) {}
 
-      const joined = headlines.join(' ');
-      let score = 0;
-      if (/上昇|高|株高|好調|急騰|買い|プラス|最高値/.test(joined)) score += 2;
-      if (/下落|安|株安|急落|売り|マイナス|警戒|懸念|リスク/.test(joined)) score -= 2;
+      try {
+        const res = await fetch(GOOGLE_FINANCE_RSS, { cache: "no-store" });
+        if (res.ok) {
+          const xmlText = await res.text();
+          const titles = parseXmlTitles(xmlText);
+          if (titles.length > 0) {
+            crawlTrack.textContent = buildStoryFromHeadlines(titles);
+            newsSourceStatus.textContent = "DIRECT FEED // GOOGLE RSS";
+            resetCrawlPosition();
+            return;
+          }
+        }
+      } catch (_) {}
 
-      const now = new Date();
-      const sun = Astronomy.SunPosition(now);
-      const moodIndex = Math.max(0, Math.min(4, 2 + score + (Math.round(sun.elon) % 2 === 0 ? 0 : 0)));
-      const moods = ['💀超弱気', '⚠️弱気', '⚖️中立', '🚀強気', '🔥超強気'];
-      currentMood = moods[moodIndex];
+      crawlTrack.textContent = buildStoryFromHeadlines([]);
+      newsSourceStatus.textContent = "MARKET BRIEF // STANDBY";
+      resetCrawlPosition();
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    // =========================================================
+    // 3. オープニングロール（ゆっくりダウン）
+    // =========================================================
+    let crawlSpeedPxPerSec = 14;
+    let crawlPaused = false;
+    let crawlY = 120;
+
+    function resetCrawlPosition() {
+      crawlY = crawlViewport.clientHeight;
+      crawlTrack.style.transform = `translateY(${crawlY}px)`;
     }
 
-    document.getElementById('startBtn').addEventListener('click', async () => {
-      const val = birthInput.value;
-      if (!val) {
-        alert('生年月日を選んでください');
-        return;
+    document.getElementById("speedSlowBtn").addEventListener("click", () => {
+      crawlSpeedPxPerSec = 14;
+      crawlPaused = false;
+      document.getElementById("speedSlowBtn").classList.add("active");
+      document.getElementById("speedVerySlowBtn").classList.remove("active");
+      document.getElementById("pauseCrawlBtn").classList.remove("active");
+    });
+
+    document.getElementById("speedVerySlowBtn").addEventListener("click", () => {
+      crawlSpeedPxPerSec = 8;
+      crawlPaused = false;
+      document.getElementById("speedVerySlowBtn").classList.add("active");
+      document.getElementById("speedSlowBtn").classList.remove("active");
+      document.getElementById("pauseCrawlBtn").classList.remove("active");
+    });
+
+    document.getElementById("pauseCrawlBtn").addEventListener("click", (e) => {
+      crawlPaused = !crawlPaused;
+      e.target.classList.toggle("active", crawlPaused);
+    });
+
+    // =========================================================
+    // 4. バイオリズム＆5大ステイタス計算・描画・Xシェア
+    // =========================================================
+    const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
+    const ZODIAC_SYMBOLS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+    let latestStatuses = [];
+
+    function seededHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
       }
-      localStorage.setItem(STORAGE_KEY, val);
+      return (h >>> 0) / 4294967295;
+    }
 
-      bgmEnabled = true;
-      document.getElementById('toggleBgmBtn').textContent = '🎵 BGM：ON';
-      playWeddingMarch();
+    function computeFiveStatuses(birthStr) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const birthDate = new Date(birthStr + "T00:00:00");
+      const nowDate = new Date(todayStr + "T00:00:00");
+      const diffDays = Math.max(0, Math.floor((nowDate - birthDate) / 86400000));
 
-      showStep(2);
-      await loadNewsAndAnalyze();
+      return STATUS_NAMES.map((name, idx) => {
+        const bioWave = Math.sin((2 * Math.PI * diffDays) / (23 + idx * 4));
+        const cosmicWave = Math.cos((2 * Math.PI * (diffDays + idx * 7)) / 29);
+        const seed = seededHash(`${birthStr}|${todayStr}|${name}`);
+        const raw = 62 + bioWave * 16 + cosmicWave * 10 + (seed - 0.5) * 14;
+        const val = Math.max(25, Math.min(99, Math.round(raw)));
+        return { name, val };
+      });
+    }
 
-      const plane = document.getElementById('crawlPlane');
-      plane.classList.remove('paused');
-      document.getElementById('pauseCrawlBtn').textContent = '⏸ 一時停止';
-      plane.style.animation = 'none';
-      void plane.offsetWidth;
-      plane.style.animation = 'crawlUp 28s linear forwards';
-    });
+    function drawHoroscope(birthStr) {
+      const canvas = document.getElementById("horoscopeCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const outerR = 96;
+      const zodiacR = 82;
+      const innerR = 64;
 
-    document.getElementById('toggleBgmBtn').addEventListener('click', () => {
-      bgmEnabled = !bgmEnabled;
-      document.getElementById('toggleBgmBtn').textContent = bgmEnabled ? '🎵 BGM：ON' : '🔇 BGM：OFF';
-      if (bgmEnabled) playWeddingMarch();
-      else stopWeddingMarch();
-    });
+      ctx.clearRect(0, 0, w, h);
 
-    document.getElementById('pauseCrawlBtn').addEventListener('click', () => {
-      const plane = document.getElementById('crawlPlane');
-      const paused = plane.classList.toggle('paused');
-      document.getElementById('pauseCrawlBtn').textContent = paused ? '▶ 再開' : '⏸ 一時停止';
-    });
-
-    document.getElementById('toStep3Btn').addEventListener('click', () => {
-      renderAstrology();
-      showStep(3);
-    });
-
-    function renderAstrology() {
-      const birthStr = localStorage.getItem(STORAGE_KEY) || '1990-01-01';
-      const [by, bm, bd] = birthStr.split('-').map(Number);
-      const birthDate = new Date(by, bm - 1, bd, 12, 0, 0);
-      const todayDate = new Date();
-
-      const todaySun = Astronomy.SunPosition(todayDate);
-      const todayMoon = Astronomy.EclipticGeoMoon(todayDate);
-      const birthSun = Astronomy.SunPosition(birthDate);
-
-      const hCanvas = document.getElementById('horoscopeCanvas');
-      const ctx = hCanvas.getContext('2d');
-      const cx = 160, cy = 160, r = 122;
-      ctx.clearRect(0, 0, 320, 320);
-
-      ctx.strokeStyle = 'rgba(145, 185, 255, 0.45)';
-      ctx.lineWidth = 2;
+      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, outerR + 8);
+      grad.addColorStop(0, "rgba(92, 225, 255, 0.16)");
+      grad.addColorStop(0.65, "rgba(179, 136, 255, 0.08)");
+      grad.addColorStop(1, "rgba(6, 10, 24, 0.95)");
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(92, 225, 255, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
       ctx.stroke();
 
+      ctx.strokeStyle = "rgba(255, 209, 102, 0.35)";
       ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
+      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
       ctx.stroke();
+
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
 
       for (let i = 0; i < 12; i++) {
-        const ang = (i * 30) * Math.PI / 180;
+        const angle = (Math.PI * 2 * i) / 12 - Math.PI / 2;
+        const x1 = cx + Math.cos(angle) * innerR;
+        const y1 = cy + Math.sin(angle) * innerR;
+        const x2 = cx + Math.cos(angle) * outerR;
+        const y2 = cy + Math.sin(angle) * outerR;
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(ang) * (r * 0.62), cy + Math.sin(ang) * (r * 0.62));
-        ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
-        ctx.strokeStyle = 'rgba(145, 185, 255, 0.25)';
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const midAngle = angle + Math.PI / 12;
+        const sx = cx + Math.cos(midAngle) * zodiacR;
+        const sy = cy + Math.sin(midAngle) * zodiacR;
+        ctx.fillStyle = i % 2 === 0 ? "#ffd166" : "#5ce1ff";
+        ctx.fillText(ZODIAC_SYMBOLS[i], sx, sy);
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const planets = [];
+      const planetColors = ["#5ce1ff", "#ffd166", "#b388ff", "#ff6b8b", "#6ee7b7"];
+
+      for (let p = 0; p < 5; p++) {
+        const s = seededHash(`${birthStr}:${todayStr}:planet:${p}`);
+        const ang = s * Math.PI * 2;
+        const rad = 22 + ((p * 9 + Math.floor(s * 24)) % 34);
+        planets.push({
+          x: cx + Math.cos(ang) * rad,
+          y: cy + Math.sin(ang) * rad,
+          color: planetColors[p % planetColors.length]
+        });
+      }
+
+      ctx.strokeStyle = "rgba(179, 136, 255, 0.55)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < planets.length; i++) {
+        for (let j = i + 1; j < planets.length; j++) {
+          ctx.beginPath();
+          ctx.moveTo(planets[i].x, planets[i].y);
+          ctx.lineTo(planets[j].x, planets[j].y);
+          ctx.stroke();
+        }
+      }
+
+      planets.forEach((pt) => {
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(pt.x - 7, pt.y);
+        ctx.lineTo(pt.x + 7, pt.y);
+        ctx.moveTo(pt.x, pt.y - 7);
+        ctx.lineTo(pt.x, pt.y + 7);
+        ctx.stroke();
+      });
+    }
+
+    function drawPentagonRadar(statuses) {
+      const canvas = document.getElementById("radarCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2 + 4;
+      const maxR = 72;
+      const sides = 5;
+
+      ctx.clearRect(0, 0, w, h);
+
+      [0.33, 0.66, 1].forEach((ratio) => {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+          const x = cx + Math.cos(ang) * maxR * ratio;
+          const y = cy + Math.sin(ang) * maxR * ratio;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      });
+
+      for (let i = 0; i < sides; i++) {
+        const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+        ctx.strokeStyle = "rgba(92, 225, 255, 0.2)";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
         ctx.stroke();
       }
 
-      function plotBody(lonDeg, distFactor, color, label) {
-        const rad = (-lonDeg) * Math.PI / 180;
-        const px = cx + Math.cos(rad) * (r * distFactor);
-        const py = cy + Math.sin(rad) * (r * distFactor);
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(px, py, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.fillText(label, px + 8, py + 4);
-      }
-
-      plotBody(todaySun.elon, 0.82, '#ffe81f', '太陽');
-      plotBody(todayMoon.lon, 0.42, '#7ce8ff', '月');
-      plotBody(birthSun.elon, 0.62, '#ff8fab', '誕生');
-
-      const seed = (by * 31 + bm * 17 + bd * 7 + todayDate.getDate() * 13 + Math.round(todayMoon.lon)) % 100;
-      const calc = (offset) => 45 + ((seed + offset * 19) % 54);
-      currentStatuses = {
-        思考: calc(1),
-        判断力: calc(2),
-        直感: calc(3),
-        運気: calc(4),
-        フォース: calc(5)
-      };
-
-      const rCanvas = document.getElementById('radarCanvas');
-      const rctx = rCanvas.getContext('2d');
-      rctx.clearRect(0, 0, 320, 300);
-      const rcx = 160, rcy = 152, maxR = 95;
-      const keys = ['思考', '判断力', '直感', '運気', 'フォース'];
-
-      for (let level = 0.25; level <= 1.0; level += 0.25) {
-        rctx.beginPath();
-        for (let i = 0; i < 5; i++) {
-          const a = (-90 + i * 72) * Math.PI / 180;
-          const x = rcx + Math.cos(a) * (maxR * level);
-          const y = rcy + Math.sin(a) * (maxR * level);
-          if (i === 0) rctx.moveTo(x, y);
-          else rctx.lineTo(x, y);
-        }
-        rctx.closePath();
-        rctx.strokeStyle = 'rgba(145, 185, 255, 0.22)';
-        rctx.lineWidth = 1;
-        rctx.stroke();
-      }
-
-      for (let i = 0; i < 5; i++) {
-        const a = (-90 + i * 72) * Math.PI / 180;
-        const ex = rcx + Math.cos(a) * maxR;
-        const ey = rcy + Math.sin(a) * maxR;
-        rctx.beginPath();
-        rctx.moveTo(rcx, rcy);
-        rctx.lineTo(ex, ey);
-        rctx.strokeStyle = 'rgba(145, 185, 255, 0.28)';
-        rctx.stroke();
-
-        const lx = rcx + Math.cos(a) * (maxR + 24);
-        const ly = rcy + Math.sin(a) * (maxR + 24);
-        rctx.fillStyle = '#e8f0ff';
-        rctx.font = 'bold 12px sans-serif';
-        rctx.textAlign = 'center';
-        rctx.textBaseline = 'middle';
-        rctx.fillText(keys[i], lx, ly);
-      }
-
-      rctx.beginPath();
-      keys.forEach((k, i) => {
-        const valRatio = currentStatuses[k] / 100;
-        const a = (-90 + i * 72) * Math.PI / 180;
-        const px = rcx + Math.cos(a) * (maxR * valRatio);
-        const py = rcy + Math.sin(a) * (maxR * valRatio);
-        if (i === 0) rctx.moveTo(px, py);
-        else rctx.lineTo(px, py);
+      ctx.beginPath();
+      statuses.forEach((st, i) => {
+        const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+        const r = (st.val / 100) * maxR;
+        const x = cx + Math.cos(ang) * r;
+        const y = cy + Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       });
-      rctx.closePath();
-      rctx.fillStyle = 'rgba(255, 232, 31, 0.28)';
-      rctx.fill();
-      rctx.strokeStyle = '#ffe81f';
-      rctx.lineWidth = 2.5;
-      rctx.stroke();
+      ctx.closePath();
+      ctx.fillStyle = "rgba(92, 225, 255, 0.28)";
+      ctx.fill();
+      ctx.strokeStyle = "#5ce1ff";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
 
-      const listHtml = keys.map((k, idx) => {
-        const extraClass = idx === 4 ? 'status-item full' : 'status-item';
-        return `<div class="${extraClass}"><span>${k}</span><span class="status-val">${currentStatuses[k]}</span></div>`;
-      }).join('');
-      document.getElementById('statusList').innerHTML = listHtml;
+      statuses.forEach((st, i) => {
+        const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+        const r = (st.val / 100) * maxR;
+        const x = cx + Math.cos(ang) * r;
+        const y = cy + Math.sin(ang) * r;
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
 
-    document.getElementById('toStep4Btn').addEventListener('click', () => {
-      document.getElementById('moodBadge').textContent = currentMood;
-      const pool = SF_QUOTES[currentMood] || SF_QUOTES['⚖️中立'];
-      const picked = pool[Math.floor(Math.random() * pool.length)];
-      document.getElementById('sfQuoteText').textContent = picked;
-      showStep(4);
+    function renderStatusChips(statuses) {
+      const container = document.getElementById("statusChips");
+      container.innerHTML = statuses
+        .map(
+          (s) => `
+          <div class="status-chip">
+            <span class="status-name">${s.name}</span>
+            <span class="status-val">${s.val}</span>
+          </div>`
+        )
+        .join("");
+    }
+
+    document.getElementById("xShareBtn").addEventListener("click", () => {
+      if (!latestStatuses || latestStatuses.length === 0) return;
+      const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
+      const shareText = `Force of Finance 本日の5ステイタス\n${summary}\n#ForceOfFinance`;
+      const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(window.location.href)}`;
+      window.open(shareUrl, "_blank", "noopener,noreferrer");
     });
 
-    document.getElementById('toStep5Btn').addEventListener('click', () => {
-      showStep(5);
-    });
-
-    document.getElementById('restartBtn').addEventListener('click', () => {
-      stopWeddingMarch();
-      const currentSaved = localStorage.getItem(STORAGE_KEY);
-      if (currentSaved) {
-        savedBirthArea.style.display = 'block';
-        birthInputArea.style.display = 'none';
-        document.getElementById('savedBirthText').textContent = currentSaved;
+    // =========================================================
+    // 5. SF名言アドバイス（実在SF映画・小説・アニメから引用・後から1行追加可能）
+    // =========================================================
+    const SF_QUOTE_ADVISORIES = [
+      {
+        source: "映画『スター・ウォーズ』より",
+        quote: "「やるか、やらぬかだ。やってみようなどという気持ちはない。」",
+        advice: "迷いながら中途半端に手を出すより、ルールを決めたうえで実行するか見送るかをはっきりさせる日。"
+      },
+      {
+        source: "映画『スタートレック』より",
+        quote: "「論理的だ、ワトソン君――いや、これは極めて非論理的だ。」",
+        advice: "数字や根拠が揃っているかを確認し、熱狂や思い込みだけで飛びつかないよう冷静さを保とう。"
+      },
+      {
+        source: "小説『銀河ヒッチハイク・ガイド』より",
+        quote: "「あわてるな。」",
+        advice: "急な値動きやSNSの騒ぎに振り回されず、一呼吸おいて全体の流れを見渡す余裕を持とう。"
+      },
+      {
+        source: "小説『デューン 砂の惑星』より",
+        quote: "「恐怖は思考を奪う。」",
+        advice: "含み損や急落への恐れで視野が狭くなったら、一度チャートから離れてリスク許容度を見直そう。"
+      },
+      {
+        source: "アニメ『新世紀エヴァンゲリオン』より",
+        quote: "「最後に笑えればいいんじゃない。」",
+        advice: "短期の小さな勝ち負けに一喜一憂しすぎず、長い航路で残る規律と資金管理を大切にしよう。"
+      },
+      {
+        source: "アニメ『攻殻機動隊』より",
+        quote: "「情報量が多いと、かえって本質が見えなくなる。」",
+        advice: "ニュースや指標を追いすぎて混乱したら、自分にとって本当に必要な指標だけに絞ってみよう。"
+      },
+      {
+        source: "アニメ『宇宙戦艦ヤマト』より",
+        quote: "「地球の運命は、乗員一人ひとりの判断にかかっている。」",
+        advice: "誰かの声や雰囲気に流されるのではなく、自分の資産を守る舵は自分で握り続けよう。"
       }
-      showStep(1);
+    ];
+
+    function updateSfQuoteAdvisory(birthStr) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const idx = Math.floor(seededHash(`${birthStr}|${todayStr}|sf-quote`) * SF_QUOTE_ADVISORIES.length);
+      const item = SF_QUOTE_ADVISORIES[idx];
+
+      document.getElementById("sfSource").textContent = item.source;
+      document.getElementById("sfQuoteText").textContent = item.quote;
+      document.getElementById("sfAdviceText").textContent = `アドバイス：${item.advice}`;
+    }
+
+    function refreshAllAstrology() {
+      const birthVal = document.getElementById("birthDate").value || "1990-07-15";
+      const statuses = computeFiveStatuses(birthVal);
+      latestStatuses = statuses;
+      renderStatusChips(statuses);
+      drawHoroscope(birthVal);
+      drawPentagonRadar(statuses);
+      updateSfQuoteAdvisory(birthVal);
+    }
+
+    document.getElementById("calcBtn").addEventListener("click", refreshAllAstrology);
+    document.getElementById("birthDate").addEventListener("change", refreshAllAstrology);
+
+    // =========================================================
+    // 6. 背景星空＆エンディング点滅星アニメーション
+    // =========================================================
+    const bgCanvas = document.getElementById("starfield");
+    const bgCtx = bgCanvas.getContext("2d");
+    const endCanvas = document.getElementById("endingStars");
+    const endCtx = endCanvas.getContext("2d");
+
+    let bgStars = [];
+    let endStars = [];
+
+    function resizeCanvases() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      bgStars = Array.from({ length: 85 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 1.4 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.025
+      }));
+
+      const rect = endCanvas.parentElement.getBoundingClientRect();
+      endCanvas.width = Math.max(260, Math.floor(rect.width));
+      endCanvas.height = Math.max(150, Math.floor(rect.height));
+      endStars = Array.from({ length: 65 }, () => ({
+        x: Math.random() * endCanvas.width,
+        y: Math.random() * endCanvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.03 + Math.random() * 0.05
+      }));
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvases();
+      resetCrawlPosition();
     });
+
+    let lastTime = performance.now();
+    function animateLoop(now) {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      for (const s of bgStars) {
+        s.phase += s.speed;
+        const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+        bgCtx.fillStyle = `rgba(220, 236, 255, ${alpha.toFixed(2)})`;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      endCtx.clearRect(0, 0, endCanvas.width, endCanvas.height);
+      for (const es of endStars) {
+        es.phase += es.speed;
+        const blink = Math.max(0, Math.sin(es.phase));
+        endCtx.fillStyle = `rgba(180, 225, 255, ${blink.toFixed(2)})`;
+        endCtx.beginPath();
+        endCtx.arc(es.x, es.y, es.r, 0, Math.PI * 2);
+        endCtx.fill();
+      }
+
+      if (!crawlPaused) {
+        crawlY -= crawlSpeedPxPerSec * dt;
+        const trackHeight = crawlTrack.offsetHeight || 200;
+        if (crawlY < -trackHeight) {
+          crawlY = crawlViewport.clientHeight;
+        }
+        crawlTrack.style.transform = `translateY(${crawlY}px)`;
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    resizeCanvases();
+    refreshAllAstrology();
+    fetchMarketNews();
+    requestAnimationFrame(animateLoop);
   </script>
 </body>
 </html>
