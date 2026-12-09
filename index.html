@@ -13,6 +13,7 @@
       --muted: #9bb0d4;
       --accent: #5ce1ff;
       --accent2: #ffd166;
+      --sw-yellow: #ffe81f;
       --force: #b388ff;
     }
 
@@ -31,7 +32,6 @@
       overflow-x: hidden;
     }
 
-    /* 背景の星空キャンバス */
     #starfield {
       position: fixed;
       inset: 0;
@@ -49,7 +49,6 @@
       padding: 16px 14px 48px;
     }
 
-    /* ヘッダー＆サウンド操作 */
     header {
       text-align: center;
       padding: 10px 8px 14px;
@@ -69,7 +68,7 @@
       margin: 0 0 8px;
       font-size: 26px;
       letter-spacing: 0.06em;
-      background: linear-gradient(90deg, #ffffff 0%, #5ce1ff 55%, #ffd166 100%);
+      background: linear-gradient(90deg, #ffffff 0%, #5ce1ff 55%, #ffe81f 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -95,13 +94,13 @@
       cursor: pointer;
     }
 
-    /* オープニングロール */
+    /* スター・ウォーズ風オープニングロール */
     .crawl-box {
       position: relative;
-      background: linear-gradient(180deg, rgba(8, 12, 26, 0.92), rgba(14, 21, 44, 0.85));
-      border: 1px solid var(--panel-border);
+      background: #02030a;
+      border: 1px solid rgba(255, 232, 31, 0.35);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 12px 12px 10px;
       margin-bottom: 16px;
       overflow: hidden;
     }
@@ -111,27 +110,72 @@
       justify-content: space-between;
       align-items: center;
       font-size: 11px;
-      color: var(--accent2);
+      color: var(--sw-yellow);
       letter-spacing: 0.08em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 4;
     }
 
     .crawl-viewport {
       position: relative;
-      height: 118px;
+      height: 290px;
       overflow: hidden;
-      mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+      perspective: 260px;
+      perspective-origin: 50% 25%;
+      background:
+        radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+        radial-gradient(1px 1px at 75% 20%, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 45% 65%, #ffe81f, transparent),
+        radial-gradient(1px 1px at 82% 72%, #fff, transparent),
+        #02030a;
+    }
+
+    /* 奥へ消えていく上部のグラデーションマスク */
+    .crawl-fade-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 95px;
+      background: linear-gradient(to bottom, #02030a 15%, rgba(2, 3, 10, 0) 100%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .crawl-fade-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 26px;
+      background: linear-gradient(to top, #02030a 10%, rgba(2, 3, 10, 0) 100%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .crawl-stage {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 92%;
+      height: 100%;
+      transform-origin: 50% 100%;
+      transform: translateX(-50%) rotateX(42deg);
     }
 
     .crawl-track {
       position: absolute;
       left: 0;
       right: 0;
-      top: 100%;
-      font-size: 13px;
-      line-height: 1.85;
-      color: #dce8ff;
+      top: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.95;
+      letter-spacing: 0.04em;
+      color: var(--sw-yellow);
+      text-align: justify;
+      text-shadow: 0 0 6px rgba(255, 232, 31, 0.35);
       will-change: transform;
       white-space: pre-line;
     }
@@ -141,6 +185,8 @@
       justify-content: flex-end;
       gap: 8px;
       margin-top: 8px;
+      position: relative;
+      z-index: 4;
     }
 
     .mini-btn {
@@ -154,11 +200,10 @@
     }
 
     .mini-btn.active {
-      color: var(--accent);
-      border-color: var(--accent);
+      color: var(--sw-yellow);
+      border-color: var(--sw-yellow);
     }
 
-    /* カード共通 */
     .card {
       background: var(--panel);
       border: 1px solid var(--panel-border);
@@ -168,7 +213,6 @@
       backdrop-filter: blur(8px);
     }
 
-    /* 生年月日入力 */
     .input-row {
       display: flex;
       gap: 10px;
@@ -198,7 +242,6 @@
       white-space: nowrap;
     }
 
-    /* アストロロジーパート（iPhone SE / 8 Plus 向けに一回りコンパクト） */
     .astro-heading {
       text-align: center;
       margin: 0 0 4px;
@@ -252,7 +295,6 @@
       display: block;
     }
 
-    /* 5大ステイタス数値一覧 */
     .status-list {
       margin-top: 10px;
       display: grid;
@@ -311,7 +353,7 @@
       cursor: pointer;
     }
 
-    /* SF名言アドバイス（絵文字なし・クール演出） */
+    /* SF名言アドバイス（説明文なし・作品名と名セリフのみ） */
     .sf-quote-box {
       border-left: 3px solid var(--force);
       padding-left: 12px;
@@ -336,20 +378,12 @@
     }
 
     .sf-text {
-      margin: 0 0 8px;
-      font-size: 14px;
+      margin: 0;
+      font-size: 14.5px;
       line-height: 1.75;
       color: #f3f6ff;
     }
 
-    .sf-advice {
-      margin: 0;
-      font-size: 12.5px;
-      line-height: 1.7;
-      color: var(--muted);
-    }
-
-    /* 免責事項 */
     .disclaimer {
       font-size: 11px;
       line-height: 1.65;
@@ -361,7 +395,6 @@
       margin-bottom: 18px;
     }
 
-    /* エンディング演出 */
     .ending-stage {
       position: relative;
       border-radius: 16px;
@@ -422,16 +455,20 @@
       </button>
     </header>
 
-    <!-- オープニングロール（前日〜最新ニュース） -->
+    <!-- スター・ウォーズ風オープニングロール -->
     <section class="crawl-box" aria-label="マーケットニュースロール">
       <div class="crawl-header">
-        <span>MARKET CHRONICLE ROLL</span>
+        <span>EPISODE // MARKET CHRONICLE</span>
         <span id="newsSourceStatus">ニュース取得中...</span>
       </div>
       <div class="crawl-viewport" id="crawlViewport">
-        <div class="crawl-track" id="crawlTrack">
-          前日〜最新の市場動向を取得しています。しばらくお待ちください...
+        <div class="crawl-fade-top"></div>
+        <div class="crawl-stage">
+          <div class="crawl-track" id="crawlTrack">
+            前日〜最新の市場動向を取得しています。しばらくお待ちください...
+          </div>
         </div>
+        <div class="crawl-fade-bottom"></div>
       </div>
       <div class="crawl-controls">
         <button type="button" class="mini-btn active" id="speedSlowBtn">ゆっくり</button>
@@ -474,13 +511,12 @@
       </div>
     </section>
 
-    <!-- SF名言アドバイス -->
+    <!-- SF名言アドバイス（説明文なし） -->
     <section class="card">
       <div class="sf-quote-box">
         <div class="sf-badge">SF QUOTE ADVISORY</div>
         <p class="sf-source" id="sfSource"></p>
         <p class="sf-text" id="sfQuoteText"></p>
-        <p class="sf-advice" id="sfAdviceText"></p>
       </div>
     </section>
 
@@ -499,29 +535,69 @@
 
   <script>
     // =========================================================
-    // 1. 8ビット風 メンデルスゾーン「結婚行進曲」（Web Audio API）
+    // 1. 8ビット風 メンデルスゾーン「結婚行進曲」（Op.61-9 ハ長調）
+    //    タタタ・ターン♪ タタタ・ターン♪ タタタ・タータタ・ター・ター♪
     // =========================================================
-    class EightBitWeddingMarch {
+    class MendelssohnWeddingMarch8Bit {
       constructor() {
         this.ctx = null;
         this.isPlaying = false;
         this.timerId = null;
-        this.tempo = 132;
+        // 1ティック = 3連16分音符 (1拍 = 6ティック)
+        this.bpm = 116;
 
+        // 周波数 (Hz)
+        const G4 = 392.00;
+        const B4 = 493.88;
+        const C5 = 523.25;
+        const D5 = 587.33;
+        const E5 = 659.25;
+        const F5 = 698.46;
+        const G5 = 783.99;
+        const A5 = 880.00;
+
+        // [周波数, ティック数] (1拍 = 6ティック, 3連符1つ = 1ティック)
         this.melody = [
-          [523.25, 1], [698.46, 1], [698.46, 1], [698.46, 2], [880.00, 1],
-          [1046.50, 2], [880.00, 1], [698.46, 2], [783.99, 1],
-          [880.00, 1], [783.99, 1], [659.25, 1], [698.46, 2], [0, 1],
-          [523.25, 1], [698.46, 1], [698.46, 1], [698.46, 2], [932.33, 1],
-          [880.00, 2], [783.99, 1], [698.46, 2], [659.25, 1],
-          [587.33, 1], [659.25, 1], [698.46, 1], [698.46, 3]
+          // イントロファンファーレ：タタタ・ターン♪ ×3
+          [C5, 1], [C5, 1], [C5, 1], [C5, 9],
+          [C5, 1], [C5, 1], [C5, 1], [C5, 9],
+          [C5, 1], [C5, 1], [C5, 1], [C5, 6], [G4, 3], [E5, 3], [C5, 3], [G4, 6],
+
+          // メインテーマ前半：タタタ・ターン♪ タタタ・ターン♪
+          [G4, 1], [G4, 1], [G4, 1], [C5, 12],
+          [G4, 1], [G4, 1], [G4, 1], [E5, 12],
+          // タタタ・タータタ・ター・ター♪
+          [G4, 1], [G4, 1], [G4, 1], [G5, 9], [E5, 3], [C5, 6], [A5, 6],
+          [G5, 6], [E5, 3], [C5, 3], [D5, 12], [0, 3],
+
+          // メインテーマ後半：タタタ・ターン♪ タタタ・ターン♪
+          [G4, 1], [G4, 1], [G4, 1], [C5, 12],
+          [G4, 1], [G4, 1], [G4, 1], [E5, 12],
+          // タタタ・タータタ・ター・ター・ターン♪
+          [G4, 1], [G4, 1], [G4, 1], [G5, 9], [E5, 3], [C5, 6], [A5, 6],
+          [G5, 6], [E5, 3], [C5, 3], [D5, 6], [B4, 6], [C5, 12], [0, 6]
         ];
 
+        // ベースライン (三角波: C3=130.81, G2=98.00, F2=87.31, A2=110.00)
+        const C3 = 130.81;
+        const G2 = 98.00;
+        const F2 = 87.31;
+        const A2 = 110.00;
+
         this.bass = [
-          [130.81, 2], [174.61, 2], [174.61, 2],
-          [130.81, 2], [174.61, 2], [196.00, 2],
-          [130.81, 2], [174.61, 2], [174.61, 2],
-          [130.81, 2], [196.00, 2], [174.61, 2]
+          [0, 3], [C3, 9],
+          [0, 3], [C3, 9],
+          [0, 3], [C3, 6], [G2, 3], [C3, 3], [C3, 3], [G2, 6],
+
+          [0, 3], [C3, 6], [G2, 6],
+          [0, 3], [C3, 6], [G2, 6],
+          [0, 3], [C3, 6], [C3, 6], [F2, 6], [F2, 6],
+          [C3, 6], [C3, 6], [G2, 6], [G2, 6], [0, 3],
+
+          [0, 3], [C3, 6], [G2, 6],
+          [0, 3], [C3, 6], [G2, 6],
+          [0, 3], [C3, 6], [C3, 6], [F2, 6], [A2, 6],
+          [G2, 6], [C3, 6], [G2, 6], [G2, 6], [C3, 12], [0, 6]
         ];
       }
 
@@ -541,7 +617,7 @@
         return this.isPlaying;
       }
 
-      playTone(freq, durationSec, type = "square", gainPeak = 0.06) {
+      playNote(freq, durationSec, type, peakGain) {
         if (!this.ctx || freq <= 0) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
@@ -550,8 +626,8 @@
         osc.frequency.setValueAtTime(freq, now);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.03, durationSec * 0.92));
+        gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.03, durationSec * 0.88));
 
         osc.connect(gain);
         gain.connect(this.ctx.destination);
@@ -561,32 +637,33 @@
 
       start() {
         this.isPlaying = true;
-        const eighthSec = 60 / this.tempo / 2;
+        // 1拍 = 60 / bpm 秒、1ティック = 1/6拍
+        const tickSec = 60 / this.bpm / 6;
         let mIdx = 0;
         let bIdx = 0;
-        let mRemain = 0;
-        let bRemain = 0;
+        let mRem = 0;
+        let bRem = 0;
 
-        const tick = () => {
+        const step = () => {
           if (!this.isPlaying) return;
-          if (mRemain <= 0) {
+          if (mRem <= 0) {
             const [freq, len] = this.melody[mIdx % this.melody.length];
-            this.playTone(freq, len * eighthSec, "square", 0.055);
-            mRemain = len;
+            this.playNote(freq, len * tickSec, "square", 0.06);
+            mRem = len;
             mIdx++;
           }
-          if (bRemain <= 0) {
+          if (bRem <= 0) {
             const [bFreq, bLen] = this.bass[bIdx % this.bass.length];
-            this.playTone(bFreq, bLen * eighthSec, "triangle", 0.08);
-            bRemain = bLen;
+            this.playNote(bFreq, bLen * tickSec, "triangle", 0.085);
+            bRem = bLen;
             bIdx++;
           }
-          mRemain--;
-          bRemain--;
-          this.timerId = setTimeout(tick, eighthSec * 1000);
+          mRem--;
+          bRem--;
+          this.timerId = setTimeout(step, tickSec * 1000);
         };
 
-        tick();
+        step();
       }
 
       stop() {
@@ -598,7 +675,7 @@
       }
     }
 
-    const weddingBgm = new EightBitWeddingMarch();
+    const weddingBgm = new MendelssohnWeddingMarch8Bit();
     const bgmBtn = document.getElementById("bgmToggle");
     const bgmLabel = document.getElementById("bgmLabel");
     const bgmIcon = document.getElementById("bgmIcon");
@@ -606,7 +683,7 @@
     function updateBgmUi(playing) {
       if (playing) {
         bgmIcon.textContent = "■";
-        bgmLabel.textContent = "8bit BGM：再生中（タップで停止）";
+        bgmLabel.textContent = "8bit BGM：再生中（結婚行進曲）";
       } else {
         bgmIcon.textContent = "♪";
         bgmLabel.textContent = "8bit BGM：タップで再生（結婚行進曲）";
@@ -647,14 +724,14 @@
     function buildStoryFromHeadlines(headlines) {
       const unique = [...new Set(headlines.map(cleanHeadline).filter(Boolean))].slice(0, 8);
       if (unique.length === 0) {
-        return "世界の金融市場は日経平均、NYダウ、S&P500、為替のドル円レートを中心に、金利動向と主要企業の業績観測を織り込みながら新たな均衡点を模索している。";
+        return "銀河の金融市場は日経平均、NYダウ、S&P500、ドル円の為替レートを中心に、金利と企業業績の攻防を続けながら新たな潮流を生み出している。";
       }
 
-      const opening = "銀河の交易航路を揺るがす直近のマーケット動向。前日から最新にかけて伝えられている主要な動きは次の通りだ。";
+      const opening = "遠い銀河の彼方、欲望と理性が交差するマーケット航路。\n前日から最新にかけて届いた主要な市場動向は次の通りだ。";
       const body = unique
-        .map((h, idx) => `【動向 ${idx + 1}】${h}。この流れは株式・為替・金利の連鎖を通じて市場参加者の思惑を刺激している。`)
-        .join(" ");
-      const closing = "日経平均や米国株指数、ドル円の値動きと出来高の熱量を冷静に見極め、自身のバイオリズムと照らし合わせよ。";
+        .map((h, i) => `【${i + 1}】${h}。`)
+        .join("\n\n");
+      const closing = "市場の熱量とボラティリティを見極め、本日のバイオリズムとフォースを確かめよ。";
 
       return `${opening}\n\n${body}\n\n${closing}`;
     }
@@ -677,7 +754,7 @@
           if (data && Array.isArray(data.items) && data.items.length > 0) {
             const titles = data.items.map((it) => it.title || "");
             crawlTrack.textContent = buildStoryFromHeadlines(titles);
-            newsSourceStatus.textContent = "LIVE FEED // RSS2JSON";
+            newsSourceStatus.textContent = "LIVE FEED";
             resetCrawlPosition();
             return;
           }
@@ -692,7 +769,7 @@
             const titles = parseXmlTitles(data.contents);
             if (titles.length > 0) {
               crawlTrack.textContent = buildStoryFromHeadlines(titles);
-              newsSourceStatus.textContent = "FALLBACK FEED // ALLORIGINS";
+              newsSourceStatus.textContent = "FALLBACK FEED";
               resetCrawlPosition();
               return;
             }
@@ -707,7 +784,7 @@
           const titles = parseXmlTitles(xmlText);
           if (titles.length > 0) {
             crawlTrack.textContent = buildStoryFromHeadlines(titles);
-            newsSourceStatus.textContent = "DIRECT FEED // GOOGLE RSS";
+            newsSourceStatus.textContent = "DIRECT FEED";
             resetCrawlPosition();
             return;
           }
@@ -715,24 +792,25 @@
       } catch (_) {}
 
       crawlTrack.textContent = buildStoryFromHeadlines([]);
-      newsSourceStatus.textContent = "MARKET BRIEF // STANDBY";
+      newsSourceStatus.textContent = "STANDBY";
       resetCrawlPosition();
     }
 
     // =========================================================
-    // 3. オープニングロール（ゆっくりダウン）
+    // 3. スター・ウォーズ風オープニングロール（途中で消えない安定ループ）
     // =========================================================
-    let crawlSpeedPxPerSec = 14;
+    let crawlSpeedPxPerSec = 16;
     let crawlPaused = false;
-    let crawlY = 120;
+    let crawlY = 290;
 
     function resetCrawlPosition() {
-      crawlY = crawlViewport.clientHeight;
-      crawlTrack.style.transform = `translateY(${crawlY}px)`;
+      const vpH = crawlViewport.clientHeight || 290;
+      crawlY = vpH;
+      crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
     }
 
     document.getElementById("speedSlowBtn").addEventListener("click", () => {
-      crawlSpeedPxPerSec = 14;
+      crawlSpeedPxPerSec = 16;
       crawlPaused = false;
       document.getElementById("speedSlowBtn").classList.add("active");
       document.getElementById("speedVerySlowBtn").classList.remove("active");
@@ -740,7 +818,7 @@
     });
 
     document.getElementById("speedVerySlowBtn").addEventListener("click", () => {
-      crawlSpeedPxPerSec = 8;
+      crawlSpeedPxPerSec = 9;
       crawlPaused = false;
       document.getElementById("speedVerySlowBtn").classList.add("active");
       document.getElementById("speedSlowBtn").classList.remove("active");
@@ -970,54 +1048,25 @@
     });
 
     // =========================================================
-    // 5. SF名言アドバイス（実在SF映画・小説・アニメから引用・後から1行追加可能）
+    // 5. SF名言アドバイス（説明文なし・作品名と名セリフのみ・1行追加可能）
     // =========================================================
-    const SF_QUOTE_ADVISORIES = [
-      {
-        source: "映画『スター・ウォーズ』より",
-        quote: "「やるか、やらぬかだ。やってみようなどという気持ちはない。」",
-        advice: "迷いながら中途半端に手を出すより、ルールを決めたうえで実行するか見送るかをはっきりさせる日。"
-      },
-      {
-        source: "映画『スタートレック』より",
-        quote: "「論理的だ、ワトソン君――いや、これは極めて非論理的だ。」",
-        advice: "数字や根拠が揃っているかを確認し、熱狂や思い込みだけで飛びつかないよう冷静さを保とう。"
-      },
-      {
-        source: "小説『銀河ヒッチハイク・ガイド』より",
-        quote: "「あわてるな。」",
-        advice: "急な値動きやSNSの騒ぎに振り回されず、一呼吸おいて全体の流れを見渡す余裕を持とう。"
-      },
-      {
-        source: "小説『デューン 砂の惑星』より",
-        quote: "「恐怖は思考を奪う。」",
-        advice: "含み損や急落への恐れで視野が狭くなったら、一度チャートから離れてリスク許容度を見直そう。"
-      },
-      {
-        source: "アニメ『新世紀エヴァンゲリオン』より",
-        quote: "「最後に笑えればいいんじゃない。」",
-        advice: "短期の小さな勝ち負けに一喜一憂しすぎず、長い航路で残る規律と資金管理を大切にしよう。"
-      },
-      {
-        source: "アニメ『攻殻機動隊』より",
-        quote: "「情報量が多いと、かえって本質が見えなくなる。」",
-        advice: "ニュースや指標を追いすぎて混乱したら、自分にとって本当に必要な指標だけに絞ってみよう。"
-      },
-      {
-        source: "アニメ『宇宙戦艦ヤマト』より",
-        quote: "「地球の運命は、乗員一人ひとりの判断にかかっている。」",
-        advice: "誰かの声や雰囲気に流されるのではなく、自分の資産を守る舵は自分で握り続けよう。"
-      }
+    const SF_QUOTES = [
+      { source: "映画『スター・ウォーズ』より", quote: "「やるか、やらぬかだ。やってみようなどという気持ちはない。」" },
+      { source: "映画『スタートレック』より", quote: "「論理的だ、ワトソン君――いや、これは極めて非論理的だ。」" },
+      { source: "小説『銀河ヒッチハイク・ガイド』より", quote: "「あわてるな。」" },
+      { source: "小説『デューン 砂の惑星』より", quote: "「恐怖は思考を奪う。」" },
+      { source: "アニメ『新世紀エヴァンゲリオン』より", quote: "「最後に笑えればいいんじゃない。」" },
+      { source: "アニメ『攻殻機動隊』より", quote: "「情報量が多いと、かえって本質が見えなくなる。」" },
+      { source: "アニメ『宇宙戦艦ヤマト』より", quote: "「地球の運命は、乗員一人ひとりの判断にかかっている。」" }
     ];
 
     function updateSfQuoteAdvisory(birthStr) {
       const todayStr = new Date().toISOString().slice(0, 10);
-      const idx = Math.floor(seededHash(`${birthStr}|${todayStr}|sf-quote`) * SF_QUOTE_ADVISORIES.length);
-      const item = SF_QUOTE_ADVISORIES[idx];
+      const idx = Math.floor(seededHash(`${birthStr}|${todayStr}|sf-quote`) * SF_QUOTES.length);
+      const item = SF_QUOTES[idx];
 
       document.getElementById("sfSource").textContent = item.source;
       document.getElementById("sfQuoteText").textContent = item.quote;
-      document.getElementById("sfAdviceText").textContent = `アドバイス：${item.advice}`;
     }
 
     function refreshAllAstrology() {
@@ -1099,11 +1148,12 @@
 
       if (!crawlPaused) {
         crawlY -= crawlSpeedPxPerSec * dt;
-        const trackHeight = crawlTrack.offsetHeight || 200;
-        if (crawlY < -trackHeight) {
-          crawlY = crawlViewport.clientHeight;
+        const vpH = crawlViewport.clientHeight || 290;
+        const trackH = crawlTrack.offsetHeight || 360;
+        if (crawlY < -(trackH + 40)) {
+          crawlY = vpH;
         }
-        crawlTrack.style.transform = `translateY(${crawlY}px)`;
+        crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
       }
 
       requestAnimationFrame(animateLoop);
