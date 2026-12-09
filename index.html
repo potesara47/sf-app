@@ -402,12 +402,6 @@
       gap: 4px;
     }
 
-    .shrine-tag {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
     .shrine-name {
       margin: 0;
       font-size: 15px;
@@ -572,7 +566,7 @@
     </section>
 
     <section class="card" id="spotSection">
-      <div class="shrine-badge">本日のパワースポット（1か所）</div>
+      <div class="shrine-badge">本日のパワースポット</div>
       <div id="spotCard"></div>
     </section>
 
@@ -768,12 +762,13 @@
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, "0");
       const d = String(now.getDate()).padStart(2, "0");
-      const weekdaysJp = ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"];
-      const wdJp = weekdaysJp[now.getDay()];
+      const weekdaysEn3 = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      const wdEn = weekdaysEn3[now.getDay()];
       return {
-        label: `EPISODE ${y}.${m}.${d}（${wdJp}）`,
+        label: `EPISODE ${y}.${m}.${d} (${wdEn})`,
         episodeCode: `EPISODE ${y}.${m}.${d}`,
-        dateText: `${y}年${now.getMonth() + 1}月${now.getDate()}日（${wdJp}）`
+        wdEn,
+        dateText: `${y}年${now.getMonth() + 1}月${now.getDate()}日`
       };
     }
 
@@ -813,7 +808,7 @@
 
       const epBlock = document.createElement("span");
       epBlock.className = "sw-episode-block";
-      epBlock.innerHTML = `<span class="sw-episode-num">${dateInfo.episodeCode}（${dateInfo.dateText.split("（")[1]}</span><span class="sw-episode-main">FORCE OF FINANCE</span>`;
+      epBlock.innerHTML = `<span class="sw-episode-num">${dateInfo.episodeCode} (${dateInfo.wdEn})</span><span class="sw-episode-main">FORCE OF FINANCE</span>`;
       crawlTrack.appendChild(epBlock);
 
       const storyBody = document.createElement("span");
@@ -905,7 +900,6 @@
     // =========================================================
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
 
-    // 実際の赤経(raHours: 0..24h)と赤緯(decDeg: -90..+90°)に基づく恒星データ
     const REAL_CELESTIAL_STARS = [
       {
         starName: "ポラリス",
@@ -944,7 +938,6 @@
       }
     ];
 
-    // パワースポット候補（国内メイン・神社仏閣以外のレア自然スポット＋海外レア自然スポット）
     const POWER_SPOT_POOL = [
       {
         statusKey: "思考力",
@@ -1010,7 +1003,6 @@
       });
     }
 
-    // 左図：赤経(RA)と赤緯(Dec)に基づく実際の天球座標（北天極中心の正距方位投影）
     function drawAccurateCelestialMap(statuses) {
       const canvas = document.getElementById("horoscopeCanvas");
       const ctx = canvas.getContext("2d");
@@ -1031,10 +1023,9 @@
       ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
       ctx.fill();
 
-      // 赤緯サークル（Dec +90°中心 → +45° → 天の赤道 0° → -30°外周）
       [
         { r: maxR * 0.25, dash: [2, 3], alpha: 0.18 },
-        { r: maxR * 0.55, dash: [], alpha: 0.34 }, // 天の赤道付近
+        { r: maxR * 0.55, dash: [], alpha: 0.34 },
         { r: maxR * 1.0, dash: [], alpha: 0.45 }
       ].forEach((ring) => {
         ctx.strokeStyle = `rgba(92, 225, 255, ${ring.alpha})`;
@@ -1046,7 +1037,6 @@
       });
       ctx.setLineDash([]);
 
-      // 赤経（0h / 6h / 12h / 18h）ライン
       for (let hIdx = 0; hIdx < 4; hIdx++) {
         const ang = (Math.PI * 2 * hIdx) / 4 - Math.PI / 2;
         ctx.strokeStyle = "rgba(255, 255, 255, 0.13)";
@@ -1056,7 +1046,6 @@
         ctx.stroke();
       }
 
-      // Dec: +90°を0、-30°を1.0とした正規化半径（0.12〜0.88の範囲に収める）
       const positioned = REAL_CELESTIAL_STARS.map((star, idx) => {
         const normDec = Math.max(0, Math.min(1, (90 - star.decDeg) / 120));
         const r = 10 + normDec * (maxR - 22);
@@ -1070,7 +1059,6 @@
         };
       });
 
-      // 恒星間の結線
       ctx.strokeStyle = "rgba(179, 136, 255, 0.36)";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1081,13 +1069,11 @@
       ctx.closePath();
       ctx.stroke();
 
-      // 北天極（NCP）マーカー
       ctx.fillStyle = "#ffe81f";
       ctx.beginPath();
       ctx.arc(cx, cy, 3, 0, Math.PI * 2);
       ctx.fill();
 
-      // 各恒星の実際の天球位置と星名（ステイタス値に応じて光輪サイズを変化）
       positioned.forEach((p) => {
         const glowR = 8 + ((p.val - 25) / 74) * 7;
         const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, glowR);
@@ -1119,7 +1105,6 @@
       ).join("");
     }
 
-    // 右図：5大ステイタス・レーダー
     function drawPentagonRadar(statuses) {
       const canvas = document.getElementById("radarCanvas");
       const ctx = canvas.getContext("2d");
@@ -1205,7 +1190,6 @@
         .join("");
     }
 
-    // 毎回1か所だけパワースポットを表示
     function renderSinglePowerSpot(birthStr, statuses) {
       const topStatus = [...statuses].sort((a, b) => b.val - a.val)[0];
       const matching = POWER_SPOT_POOL.filter((p) => p.statusKey === topStatus.name);
@@ -1217,7 +1201,6 @@
         <article class="shrine-single">
           <img class="shrine-img" src="${spot.photo}" alt="${spot.name}の風景写真" loading="lazy" />
           <div class="shrine-body">
-            <span class="shrine-tag">本日の注目「${topStatus.name}」連動</span>
             <h3 class="shrine-name">${spot.name}</h3>
             <span class="shrine-loc">${spot.region}</span>
             <p class="shrine-desc">${spot.desc}</p>
@@ -1226,7 +1209,6 @@
       `;
     }
 
-    // Xシェア：5ステイタス＋指定ハッシュタグのみ（おすすめ神社・SF的アドバイスなし）
     document.getElementById("xShareBtn").addEventListener("click", () => {
       if (!latestStatuses || latestStatuses.length === 0) return;
       const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
@@ -1306,27 +1288,4 @@
         endCtx.fillStyle = `rgba(180, 225, 255, ${blink.toFixed(2)})`;
         endCtx.beginPath();
         endCtx.arc(es.x, es.y, es.r, 0, Math.PI * 2);
-        endCtx.fill();
-      }
-
-      if (!crawlPaused) {
-        hasStartedScrolling = true;
-        crawlY -= crawlSpeedPxPerSec * dt;
-        const vpH = crawlViewport.clientHeight || 300;
-        const trackH = crawlTrack.offsetHeight || 380;
-        if (crawlY < -(trackH + 40)) {
-          crawlY = vpH;
-        }
-        crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
-      }
-
-      requestAnimationFrame(animateLoop);
-    }
-
-    resizeCanvases();
-    refreshAllAstrology();
-    fetchMarketNews();
-    requestAnimationFrame(animateLoop);
-  </script>
-</body>
-</html>
+        end
