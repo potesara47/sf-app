@@ -56,14 +56,6 @@
       margin-bottom: 14px;
     }
 
-    .brand-sub {
-      font-size: 11px;
-      letter-spacing: 0.22em;
-      color: var(--accent);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-
     h1 {
       margin: 0 0 8px;
       font-size: 26px;
@@ -131,7 +123,6 @@
         #02030a;
     }
 
-    /* 奥へ消えていく上部のグラデーションマスク */
     .crawl-fade-top {
       position: absolute;
       top: 0;
@@ -286,11 +277,12 @@
       font-size: 10px;
       color: var(--muted);
       margin-top: 2px;
+      text-align: center;
     }
 
     canvas.astro-canvas {
       width: 100%;
-      max-width: 220px;
+      max-width: 230px;
       height: auto;
       display: block;
     }
@@ -353,7 +345,6 @@
       cursor: pointer;
     }
 
-    /* SF名言アドバイス（説明文なし・作品名と名セリフのみ） */
     .sf-quote-box {
       border-left: 3px solid var(--force);
       padding-left: 12px;
@@ -395,13 +386,14 @@
       margin-bottom: 18px;
     }
 
+    /* 最後の May the Force be with you. は枠なし */
     .ending-stage {
       position: relative;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid rgba(179, 136, 255, 0.35);
-      background: #040611;
-      height: 170px;
+      overflow: visible;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      height: 160px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -413,6 +405,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      pointer-events: none;
     }
 
     .force-phrase {
@@ -445,7 +438,6 @@
 
   <div class="app">
     <header>
-      <div class="brand-sub">STAR ASTRO TRADE EVOLVED</div>
       <h1>Force of Finance</h1>
       <p class="lead-copy">銀河の星々と人々の欲望が交差するマーケット。
 まずは生年月日を入力して、本日のバイオリズムを確認しましょう。</p>
@@ -458,14 +450,14 @@
     <!-- スター・ウォーズ風オープニングロール -->
     <section class="crawl-box" aria-label="マーケットニュースロール">
       <div class="crawl-header">
-        <span>EPISODE // MARKET CHRONICLE</span>
+        <span id="episodeTitle">EPISODE // LOADING</span>
         <span id="newsSourceStatus">ニュース取得中...</span>
       </div>
       <div class="crawl-viewport" id="crawlViewport">
         <div class="crawl-fade-top"></div>
         <div class="crawl-stage">
           <div class="crawl-track" id="crawlTrack">
-            前日〜最新の市場動向を取得しています。しばらくお待ちください...
+            ハイパースペース通信を受信中...
           </div>
         </div>
         <div class="crawl-fade-bottom"></div>
@@ -493,11 +485,11 @@
 
       <div class="astro-grid">
         <div class="viz-box">
-          <canvas id="horoscopeCanvas" class="astro-canvas" width="220" height="220"></canvas>
-          <span class="viz-label">天体配置（12星座＆アスペクト）</span>
+          <canvas id="horoscopeCanvas" class="astro-canvas" width="230" height="230"></canvas>
+          <span class="viz-label">惑星ノード（太陽・月・水星・金星・火星）</span>
         </div>
         <div class="viz-box">
-          <canvas id="radarCanvas" class="astro-canvas" width="220" height="220"></canvas>
+          <canvas id="radarCanvas" class="astro-canvas" width="230" height="230"></canvas>
           <span class="viz-label">5大ステイタス・レーダー</span>
         </div>
       </div>
@@ -511,7 +503,7 @@
       </div>
     </section>
 
-    <!-- SF名言アドバイス（説明文なし） -->
+    <!-- SF名言アドバイス -->
     <section class="card">
       <div class="sf-quote-box">
         <div class="sf-badge">SF QUOTE ADVISORY</div>
@@ -526,7 +518,7 @@
       本アプリのバイオリズム数値および市場ニュースの要約はエンターテインメントおよび情報提供を目的としており、投資助言や売買の推奨を行うものではありません。最終的な投資判断はご自身の責任で行ってください。
     </aside>
 
-    <!-- エンディング演出 -->
+    <!-- エンディング演出（枠なし） -->
     <section class="ending-stage" aria-label="エンディング演出">
       <canvas id="endingStars"></canvas>
       <div class="force-phrase">May the Force be with you.</div>
@@ -535,69 +527,67 @@
 
   <script>
     // =========================================================
-    // 1. 8ビット風 メンデルスゾーン「結婚行進曲」（Op.61-9 ハ長調）
-    //    タタタ・ターン♪ タタタ・ターン♪ タタタ・タータタ・ター・ター♪
+    // 1. 8ビット風 メンデルスゾーン「結婚行進曲」（ハ長調ファンファーレ調整）
+    //    「タタタ・ターン♪ タタタ・ターン♪ タタタ・タータタ・ター・ター♪」
     // =========================================================
     class MendelssohnWeddingMarch8Bit {
       constructor() {
         this.ctx = null;
         this.isPlaying = false;
         this.timerId = null;
-        // 1ティック = 3連16分音符 (1拍 = 6ティック)
-        this.bpm = 116;
+        this.bpm = 122;
 
-        // 周波数 (Hz)
+        // 音階 (Hz)
         const G4 = 392.00;
         const B4 = 493.88;
         const C5 = 523.25;
         const D5 = 587.33;
         const E5 = 659.25;
-        const F5 = 698.46;
         const G5 = 783.99;
         const A5 = 880.00;
 
-        // [周波数, ティック数] (1拍 = 6ティック, 3連符1つ = 1ティック)
+        // [周波数, ティック数] (1拍 = 12ティック: 付点8分=9, 16分=3, 4分=12, 2分=24)
         this.melody = [
-          // イントロファンファーレ：タタタ・ターン♪ ×3
-          [C5, 1], [C5, 1], [C5, 1], [C5, 9],
-          [C5, 1], [C5, 1], [C5, 1], [C5, 9],
-          [C5, 1], [C5, 1], [C5, 1], [C5, 6], [G4, 3], [E5, 3], [C5, 3], [G4, 6],
+          // ファンファーレ前奏：タタタ・ターン♪
+          [G4, 3], [G4, 3], [G4, 3], [C5, 15],
+          [G4, 3], [G4, 3], [G4, 3], [C5, 15],
+          [G4, 3], [G4, 3], [G4, 3], [E5, 12], [C5, 12],
 
-          // メインテーマ前半：タタタ・ターン♪ タタタ・ターン♪
-          [G4, 1], [G4, 1], [G4, 1], [C5, 12],
-          [G4, 1], [G4, 1], [G4, 1], [E5, 12],
+          // メインテーマ：タタタ・ターン♪ タタタ・ターン♪
+          [G4, 3], [G4, 3], [G4, 3], [C5, 15],
+          [G4, 3], [G4, 3], [G4, 3], [E5, 15],
           // タタタ・タータタ・ター・ター♪
-          [G4, 1], [G4, 1], [G4, 1], [G5, 9], [E5, 3], [C5, 6], [A5, 6],
-          [G5, 6], [E5, 3], [C5, 3], [D5, 12], [0, 3],
+          [G4, 3], [G4, 3], [G4, 3], [G5, 15], [E5, 9], [C5, 12],
+          [A5, 12], [G5, 12], [E5, 6], [C5, 6], [D5, 24],
 
-          // メインテーマ後半：タタタ・ターン♪ タタタ・ターン♪
-          [G4, 1], [G4, 1], [G4, 1], [C5, 12],
-          [G4, 1], [G4, 1], [G4, 1], [E5, 12],
+          // 後半展開：タタタ・ターン♪ タタタ・ターン♪
+          [G4, 3], [G4, 3], [G4, 3], [C5, 15],
+          [G4, 3], [G4, 3], [G4, 3], [E5, 15],
           // タタタ・タータタ・ター・ター・ターン♪
-          [G4, 1], [G4, 1], [G4, 1], [G5, 9], [E5, 3], [C5, 6], [A5, 6],
-          [G5, 6], [E5, 3], [C5, 3], [D5, 6], [B4, 6], [C5, 12], [0, 6]
+          [G4, 3], [G4, 3], [G4, 3], [G5, 15], [E5, 9], [C5, 12],
+          [A5, 12], [G5, 12], [E5, 6], [C5, 6], [D5, 12], [B4, 12], [C5, 24], [0, 12]
         ];
 
-        // ベースライン (三角波: C3=130.81, G2=98.00, F2=87.31, A2=110.00)
+        // ベース (三角波: 1拍 = 12ティック)
         const C3 = 130.81;
         const G2 = 98.00;
         const F2 = 87.31;
         const A2 = 110.00;
 
         this.bass = [
-          [0, 3], [C3, 9],
-          [0, 3], [C3, 9],
-          [0, 3], [C3, 6], [G2, 3], [C3, 3], [C3, 3], [G2, 6],
+          [0, 9], [C3, 15],
+          [0, 9], [C3, 15],
+          [0, 9], [C3, 12], [G2, 12],
 
-          [0, 3], [C3, 6], [G2, 6],
-          [0, 3], [C3, 6], [G2, 6],
-          [0, 3], [C3, 6], [C3, 6], [F2, 6], [F2, 6],
-          [C3, 6], [C3, 6], [G2, 6], [G2, 6], [0, 3],
+          [0, 9], [C3, 15],
+          [0, 9], [C3, 15],
+          [0, 9], [C3, 15], [C3, 9], [F2, 12],
+          [F2, 12], [C3, 12], [G2, 12], [G2, 24],
 
-          [0, 3], [C3, 6], [G2, 6],
-          [0, 3], [C3, 6], [G2, 6],
-          [0, 3], [C3, 6], [C3, 6], [F2, 6], [A2, 6],
-          [G2, 6], [C3, 6], [G2, 6], [G2, 6], [C3, 12], [0, 6]
+          [0, 9], [C3, 15],
+          [0, 9], [C3, 15],
+          [0, 9], [C3, 15], [C3, 9], [F2, 12],
+          [A2, 12], [G2, 12], [C3, 12], [G2, 12], [G2, 12], [C3, 24], [0, 12]
         ];
       }
 
@@ -626,7 +616,7 @@
         osc.frequency.setValueAtTime(freq, now);
 
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.03, durationSec * 0.88));
 
         osc.connect(gain);
@@ -637,8 +627,7 @@
 
       start() {
         this.isPlaying = true;
-        // 1拍 = 60 / bpm 秒、1ティック = 1/6拍
-        const tickSec = 60 / this.bpm / 6;
+        const tickSec = 60 / this.bpm / 12;
         let mIdx = 0;
         let bIdx = 0;
         let mRem = 0;
@@ -648,13 +637,13 @@
           if (!this.isPlaying) return;
           if (mRem <= 0) {
             const [freq, len] = this.melody[mIdx % this.melody.length];
-            this.playNote(freq, len * tickSec, "square", 0.06);
+            this.playNote(freq, len * tickSec, "square", 0.065);
             mRem = len;
             mIdx++;
           }
           if (bRem <= 0) {
             const [bFreq, bLen] = this.bass[bIdx % this.bass.length];
-            this.playNote(bFreq, bLen * tickSec, "triangle", 0.085);
+            this.playNote(bFreq, bLen * tickSec, "triangle", 0.09);
             bRem = bLen;
             bIdx++;
           }
@@ -704,11 +693,28 @@
     }, { passive: true });
 
     // =========================================================
-    // 2. 前日〜最新 市場ニュース自動取得（rss2json + allorigins 2段構え）
+    // 2. 日付・曜日エピソード表記＆前日〜最新 市場ニュース自動取得
     // =========================================================
     const crawlTrack = document.getElementById("crawlTrack");
     const crawlViewport = document.getElementById("crawlViewport");
     const newsSourceStatus = document.getElementById("newsSourceStatus");
+    const episodeTitle = document.getElementById("episodeTitle");
+
+    function getFormattedDateAndWeekday() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const weekdaysJp = ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"];
+      const wdJp = weekdaysJp[now.getDay()];
+      return {
+        label: `EPISODE ${y}.${m}.${d}（${wdJp}）`,
+        dateText: `${y}年${now.getMonth() + 1}月${now.getDate}日（${wdJp}）`
+      };
+    }
+
+    const dateInfo = getFormattedDateAndWeekday();
+    episodeTitle.textContent = dateInfo.label;
 
     const GOOGLE_FINANCE_RSS =
       "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%A0%AA%E5%BC%8F%E5%B8%82%E5%A0%B4&hl=ja&gl=JP&ceid=JP:ja";
@@ -723,17 +729,18 @@
 
     function buildStoryFromHeadlines(headlines) {
       const unique = [...new Set(headlines.map(cleanHeadline).filter(Boolean))].slice(0, 8);
+      const intro = `${dateInfo.label}\n遥か彼方の金融銀河、ワームホールを抜けて届いた最新通信。\n${dateInfo.dateText}のマーケット航路を揺るがすシグナルは以下の通りだ。`;
+
       if (unique.length === 0) {
-        return "銀河の金融市場は日経平均、NYダウ、S&P500、ドル円の為替レートを中心に、金利と企業業績の攻防を続けながら新たな潮流を生み出している。";
+        return `${intro}\n\n【宙域スキャン】日経平均・NYダウ・S&P500・ドル円の重力圏では、金利と業績の磁場が交差し、次なるハイパースペース跳躍の兆しが観測されている。`;
       }
 
-      const opening = "遠い銀河の彼方、欲望と理性が交差するマーケット航路。\n前日から最新にかけて届いた主要な市場動向は次の通りだ。";
       const body = unique
-        .map((h, i) => `【${i + 1}】${h}。`)
+        .map((h, i) => `【シグナル ${i + 1}】${h}。`)
         .join("\n\n");
-      const closing = "市場の熱量とボラティリティを見極め、本日のバイオリズムとフォースを確かめよ。";
+      const outro = "フォースの波動と相場の熱量を見極め、本日のバイオリズムと共鳴させよ。";
 
-      return `${opening}\n\n${body}\n\n${closing}`;
+      return `${intro}\n\n${body}\n\n${outro}`;
     }
 
     function parseXmlTitles(xmlString) {
@@ -754,7 +761,7 @@
           if (data && Array.isArray(data.items) && data.items.length > 0) {
             const titles = data.items.map((it) => it.title || "");
             crawlTrack.textContent = buildStoryFromHeadlines(titles);
-            newsSourceStatus.textContent = "LIVE FEED";
+            newsSourceStatus.textContent = "COMMS ONLINE";
             resetCrawlPosition();
             return;
           }
@@ -769,7 +776,7 @@
             const titles = parseXmlTitles(data.contents);
             if (titles.length > 0) {
               crawlTrack.textContent = buildStoryFromHeadlines(titles);
-              newsSourceStatus.textContent = "FALLBACK FEED";
+              newsSourceStatus.textContent = "RELAY LINK";
               resetCrawlPosition();
               return;
             }
@@ -784,7 +791,7 @@
           const titles = parseXmlTitles(xmlText);
           if (titles.length > 0) {
             crawlTrack.textContent = buildStoryFromHeadlines(titles);
-            newsSourceStatus.textContent = "DIRECT FEED";
+            newsSourceStatus.textContent = "DIRECT LINK";
             resetCrawlPosition();
             return;
           }
@@ -792,12 +799,12 @@
       } catch (_) {}
 
       crawlTrack.textContent = buildStoryFromHeadlines([]);
-      newsSourceStatus.textContent = "STANDBY";
+      newsSourceStatus.textContent = "ORBIT STANDBY";
       resetCrawlPosition();
     }
 
     // =========================================================
-    // 3. スター・ウォーズ風オープニングロール（途中で消えない安定ループ）
+    // 3. スター・ウォーズ風オープニングロール
     // =========================================================
     let crawlSpeedPxPerSec = 16;
     let crawlPaused = false;
@@ -835,6 +842,13 @@
     // =========================================================
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
     const ZODIAC_SYMBOLS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+    const PLANET_DEFS = [
+      { label: "太陽", color: "#ffd166" },
+      { label: "月", color: "#5ce1ff" },
+      { label: "水星", color: "#6ee7b7" },
+      { label: "金星", color: "#ff8fab" },
+      { label: "火星", color: "#c084fc" }
+    ];
     let latestStatuses = [];
 
     function seededHash(str) {
@@ -862,16 +876,17 @@
       });
     }
 
+    // 左側図：天体ノード（太陽・月・水星・金星・火星）と12星座
     function drawHoroscope(birthStr) {
       const canvas = document.getElementById("horoscopeCanvas");
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
-      const cy = h / 2;
+      const cy = h / 2 + 2;
       const outerR = 96;
-      const zodiacR = 82;
-      const innerR = 64;
+      const zodiacR = 83;
+      const innerR = 66;
 
       ctx.clearRect(0, 0, w, h);
 
@@ -895,7 +910,7 @@
       ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.font = "12px sans-serif";
+      ctx.font = "11.5px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
@@ -920,21 +935,19 @@
       }
 
       const todayStr = new Date().toISOString().slice(0, 10);
-      const planets = [];
-      const planetColors = ["#5ce1ff", "#ffd166", "#b388ff", "#ff6b8b", "#6ee7b7"];
-
-      for (let p = 0; p < 5; p++) {
+      const planets = PLANET_DEFS.map((def, p) => {
         const s = seededHash(`${birthStr}:${todayStr}:planet:${p}`);
         const ang = s * Math.PI * 2;
-        const rad = 22 + ((p * 9 + Math.floor(s * 24)) % 34);
-        planets.push({
+        const rad = 20 + ((p * 8 + Math.floor(s * 20)) % 30);
+        return {
           x: cx + Math.cos(ang) * rad,
           y: cy + Math.sin(ang) * rad,
-          color: planetColors[p % planetColors.length]
-        });
-      }
+          color: def.color,
+          label: def.label
+        };
+      });
 
-      ctx.strokeStyle = "rgba(179, 136, 255, 0.55)";
+      ctx.strokeStyle = "rgba(179, 136, 255, 0.5)";
       ctx.lineWidth = 1;
       for (let i = 0; i < planets.length; i++) {
         for (let j = i + 1; j < planets.length; j++) {
@@ -951,25 +964,24 @@
         ctx.arc(pt.x, pt.y, 4.2, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(pt.x - 7, pt.y);
-        ctx.lineTo(pt.x + 7, pt.y);
-        ctx.moveTo(pt.x, pt.y - 7);
-        ctx.lineTo(pt.x, pt.y + 7);
-        ctx.stroke();
+        ctx.font = "bold 9.5px sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(2, 4, 12, 0.9)";
+        ctx.lineWidth = 2.5;
+        ctx.strokeText(pt.label, pt.x, pt.y - 9);
+        ctx.fillText(pt.label, pt.x, pt.y - 9);
       });
     }
 
+    // 右側図：5大ステイタス・レーダー（各頂点にステイタス名＋数値）
     function drawPentagonRadar(statuses) {
       const canvas = document.getElementById("radarCanvas");
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
-      const cy = h / 2 + 4;
-      const maxR = 72;
+      const cy = h / 2 + 6;
+      const maxR = 62;
       const sides = 5;
 
       ctx.clearRect(0, 0, w, h);
@@ -991,7 +1003,7 @@
 
       for (let i = 0; i < sides; i++) {
         const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
-        ctx.strokeStyle = "rgba(92, 225, 255, 0.2)";
+        ctx.strokeStyle = "rgba(92, 225, 255, 0.22)";
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
@@ -1014,15 +1026,23 @@
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       statuses.forEach((st, i) => {
         const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
         const r = (st.val / 100) * maxR;
-        const x = cx + Math.cos(ang) * r;
-        const y = cy + Math.sin(ang) * r;
+        const dx = cx + Math.cos(ang) * r;
+        const dy = cy + Math.sin(ang) * r;
         ctx.fillStyle = "#ffd166";
         ctx.beginPath();
-        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.arc(dx, dy, 3, 0, Math.PI * 2);
         ctx.fill();
+
+        const lx = cx + Math.cos(ang) * (maxR + 18);
+        const ly = cy + Math.sin(ang) * (maxR + 15);
+        ctx.font = "bold 9.5px sans-serif";
+        ctx.fillStyle = "#eef4ff";
+        ctx.fillText(`${st.name} ${st.val}`, lx, ly);
       });
     }
 
@@ -1048,7 +1068,7 @@
     });
 
     // =========================================================
-    // 5. SF名言アドバイス（説明文なし・作品名と名セリフのみ・1行追加可能）
+    // 5. SF名言アドバイス
     // =========================================================
     const SF_QUOTES = [
       { source: "映画『スター・ウォーズ』より", quote: "「やるか、やらぬかだ。やってみようなどという気持ちはない。」" },
