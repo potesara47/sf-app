@@ -309,6 +309,27 @@
       font-weight: 700;
     }
 
+    .star-legend {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(5, 8, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .star-legend-item {
+      display: inline-block;
+      margin-right: 10px;
+    }
+
+    .star-legend-name {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
     canvas.astro-canvas {
       width: 100%;
       max-width: 230px;
@@ -507,13 +528,15 @@
       <div class="astro-grid">
         <div class="viz-box">
           <canvas id="horoscopeCanvas" class="astro-canvas" width="230" height="230"></canvas>
-          <span class="viz-label" id="horoscopeCaption">パーソナルホロスコープ</span>
+          <span class="viz-label" id="horoscopeCaption">恒星・天体配置マップ</span>
         </div>
         <div class="viz-box">
           <canvas id="radarCanvas" class="astro-canvas" width="230" height="230"></canvas>
           <span class="viz-label">5大ステイタス・バランス図</span>
         </div>
       </div>
+
+      <div class="star-legend" id="starLegend"></div>
 
       <div class="status-list" id="statusChips"></div>
 
@@ -545,20 +568,19 @@
 
   <script>
     // =========================================================
-    // 1. 明るく晴れやかなスター・ウォーズ風8ビット冒険BGM
-    //    （ハ長調メジャー＋温かい音色＋控えめエコー）
+    // 1. 「惑星の浮遊感」に寄せた明るく穏やかな8ビットBGM
+    //    （長めの音価・無重力アルペジオ・温かいローパス・弱めエコー）
     // =========================================================
-    class BrightStarWars8Bit {
+    class FloatingPlanet8Bit {
       constructor() {
         this.ctx = null;
         this.lowpass = null;
         this.isPlaying = false;
         this.timerId = null;
-        this.bpm = 114;
+        this.bpm = 84;
 
-        // 明るいハ長調 (C Major) の祝祭＆宇宙冒険ファンファーレ (Hz)
+        // 明るく浮遊感のあるメジャー系トーン (Hz)
         const G4 = 392.00;
-        const A4 = 440.00;
         const B4 = 493.88;
         const C5 = 523.25;
         const D5 = 587.33;
@@ -566,43 +588,40 @@
         const F5 = 698.46;
         const G5 = 783.99;
         const A5 = 880.00;
+        const B5 = 987.77;
         const C6 = 1046.50;
 
-        // [周波数, 単位長(1拍=4単位)]
+        // 惑星がゆっくり公転しながら漂うような長めのフレーズ [freq, units]
         this.lead = [
-          // 明るく勇壮な5度跳躍ファンファーレ（ソ〜ド〜ソ！ファ・ミ・レ・ド'〜ソ！）
-          [G4, 4], [C5, 6], [G5, 6],
-          [F5, 2], [E5, 2], [D5, 2], [C6, 6], [G5, 4],
+          [C5, 8], [E5, 8], [G5, 8], [B5, 8],
+          [A5, 10], [G5, 6], [E5, 16],
 
-          // 輝く銀河のメロディ（ファ・ミ・レ・ラ〜ソ！ファ・ミ・レ・ミ〜ド！）
-          [F5, 2], [E5, 2], [D5, 2], [A5, 6], [G5, 4],
-          [F5, 2], [E5, 2], [D5, 2], [E5, 6], [C5, 4],
+          [F5, 8], [A5, 8], [C6, 8], [B5, 8],
+          [G5, 10], [E5, 6], [D5, 16],
 
-          // 高揚する希望のフレーズ（ソ〜ド〜ミ〜ソ〜ラ〜ソ〜ミ〜ド！）
-          [G4, 4], [C5, 4], [E5, 4], [G5, 4],
-          [A5, 6], [G5, 2], [E5, 4], [C5, 4],
+          [E5, 8], [G5, 8], [B5, 8], [C6, 8],
+          [A5, 10], [G5, 6], [E5, 16],
 
-          // 晴れやかなフィナーレ（レ〜ミ〜ファ〜ソ〜ド'！）
-          [D5, 4], [E5, 4], [F5, 4], [G5, 4],
-          [C6, 12], [0, 4]
+          [F5, 8], [G5, 8], [A5, 8], [B5, 8],
+          [C6, 24], [0, 8]
         ];
 
         const C3 = 130.81;
-        const G2 = 98.00;
         const A2 = 110.00;
         const F2 = 87.31;
+        const G2 = 98.00;
         const E2 = 82.41;
-        const D2 = 73.42;
 
         this.bass = [
-          [C3, 8], [G2, 8],
-          [C3, 8], [E2, 8],
-          [F2, 8], [C3, 8],
-          [D2, 8], [G2, 8],
-          [C3, 8], [E2, 8],
-          [F2, 8], [C3, 8],
-          [F2, 8], [G2, 8],
-          [C3, 16]
+          [C3, 16], [E2, 16],
+          [A2, 16], [E2, 16],
+          [F2, 16], [C3, 16],
+          [G2, 16], [G2, 16],
+
+          [C3, 16], [E2, 16],
+          [A2, 16], [E2, 16],
+          [F2, 16], [G2, 16],
+          [C3, 32]
         ];
       }
 
@@ -613,15 +632,15 @@
             if (!AudioCtx) return false;
             this.ctx = new AudioCtx();
 
-            // 明るさと温かみを両立するローパスフィルタ
+            // 浮遊するパッド・星明かりのような柔らかいローパス
             this.lowpass = this.ctx.createBiquadFilter();
             this.lowpass.type = "lowpass";
-            this.lowpass.frequency.setValueAtTime(1450, this.ctx.currentTime);
-            this.lowpass.Q.setValueAtTime(0.5, this.ctx.currentTime);
+            this.lowpass.frequency.setValueAtTime(1180, this.ctx.currentTime);
+            this.lowpass.Q.setValueAtTime(0.45, this.ctx.currentTime);
 
-            // 弱めのエコー（控えめな残響）
-            const delayNode = this.ctx.createDelay(0.4);
-            delayNode.delayTime.setValueAtTime(0.14, this.ctx.currentTime);
+            // 弱めのエコー（控えめな宇宙残響）
+            const delayNode = this.ctx.createDelay(0.45);
+            delayNode.delayTime.setValueAtTime(0.18, this.ctx.currentTime);
 
             const echoGain = this.ctx.createGain();
             echoGain.gain.setValueAtTime(0.08, this.ctx.currentTime);
@@ -652,7 +671,7 @@
         }
       }
 
-      playBrightWarmNote(freq, durationSec, peakGain, waveType) {
+      playFloatNote(freq, durationSec, peakGain, waveType) {
         if (!this.ctx || !this.lowpass || freq <= 0) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
@@ -661,7 +680,8 @@
         osc.type = waveType;
         osc.frequency.setValueAtTime(freq, now);
 
-        const attack = Math.min(0.03, durationSec * 0.22);
+        // ゆっくり浮かび上がり、ゆっくり消えるエンベロープ
+        const attack = Math.min(0.18, durationSec * 0.3);
         const endAt = now + durationSec;
 
         gain.gain.setValueAtTime(0.0001, now);
@@ -672,7 +692,7 @@
         gain.connect(this.lowpass);
 
         osc.start(now);
-        osc.stop(endAt + 0.02);
+        osc.stop(endAt + 0.03);
       }
 
       start() {
@@ -688,13 +708,13 @@
           if (!this.isPlaying) return;
           if (lRem <= 0) {
             const [freq, len] = this.lead[lIdx % this.lead.length];
-            this.playBrightWarmNote(freq, len * unitSec, 0.21, "triangle");
+            this.playFloatNote(freq, len * unitSec * 1.15, 0.2, "sine");
             lRem = len;
             lIdx++;
           }
           if (bRem <= 0) {
             const [bFreq, bLen] = this.bass[bIdx % this.bass.length];
-            this.playBrightWarmNote(bFreq, bLen * unitSec, 0.16, "sine");
+            this.playFloatNote(bFreq, bLen * unitSec * 1.1, 0.16, "triangle");
             bRem = bLen;
             bIdx++;
           }
@@ -715,13 +735,13 @@
       }
     }
 
-    const swBgm = new BrightStarWars8Bit();
+    const planetBgm = new FloatingPlanet8Bit();
     const bgmBtn = document.getElementById("bgmToggle");
     const bgmLabel = document.getElementById("bgmLabel");
     const bgmIcon = document.getElementById("bgmIcon");
 
     bgmBtn.addEventListener("click", () => {
-      const playing = swBgm.toggle();
+      const playing = planetBgm.toggle();
       bgmIcon.textContent = playing ? "■" : "♪";
       bgmLabel.textContent = playing ? "8bit BGM：再生中（タップで停止）" : "8bit BGM：タップで再生";
     });
@@ -872,46 +892,20 @@
     });
 
     // =========================================================
-    // 3. バイオリズム＆5大ステイタス計算・パーソナルホロスコープ描画・Xシェア
+    // 3. バイオリズム＆5大ステイタス計算・実在恒星マップ描画・Xシェア
     // =========================================================
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
-    const ZODIAC_SIGNS = [
-      { sym: "♈", name: "牡羊座" },
-      { sym: "♉", name: "牡牛座" },
-      { sym: "♊", name: "双子座" },
-      { sym: "♋", name: "蟹座" },
-      { sym: "♌", name: "獅子座" },
-      { sym: "♍", name: "乙女座" },
-      { sym: "♎", name: "天秤座" },
-      { sym: "♏", name: "蠍座" },
-      { sym: "♐", name: "射手座" },
-      { sym: "♑", name: "山羊座" },
-      { sym: "♒", name: "水瓶座" },
-      { sym: "♓", name: "魚座" }
+
+    // 実際の星の名前・意味・基準方位（ラジアン、上＝-PI/2基準）
+    const REAL_STARS = [
+      { starName: "アルデバラン", meaning: "冷静な分析・思考", baseAngle: -Math.PI * 0.72, color: "#5ce1ff" },
+      { starName: "ベガ", meaning: "的確な判断・選択", baseAngle: -Math.PI * 0.25, color: "#818cf8" },
+      { starName: "アルタイル", meaning: "鋭い直感・閃き", baseAngle: Math.PI * 0.22, color: "#34d399" },
+      { starName: "シリウス", meaning: "幸運・繁栄の導き", baseAngle: Math.PI * 0.68, color: "#ffd166" },
+      { starName: "ポラリス", meaning: "軸となるフォース", baseAngle: Math.PI * 1.05, color: "#e879f9" }
     ];
+
     let latestStatuses = [];
-
-    function getZodiacIndexFromMonthDay(m, d) {
-      if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return 0;
-      if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return 1;
-      if ((m === 5 && d >= 21) || (m === 6 && d <= 21)) return 2;
-      if ((m === 6 && d >= 22) || (m === 7 && d <= 22)) return 3;
-      if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return 4;
-      if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return 5;
-      if ((m === 9 && d >= 23) || (m === 10 && d <= 23)) return 6;
-      if ((m === 10 && d >= 24) || (m === 11 && d <= 22)) return 7;
-      if ((m === 11 && d >= 23) || (m === 12 && d <= 21)) return 8;
-      if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return 9;
-      if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return 10;
-      return 11;
-    }
-
-    function getZodiacIndex(dateStr) {
-      const parts = dateStr.split("-");
-      const m = parseInt(parts[1] || "7", 10);
-      const d = parseInt(parts[2] || "15", 10);
-      return getZodiacIndexFromMonthDay(m, d);
-    }
 
     function seededHash(str) {
       let h = 2166136261;
@@ -938,184 +932,125 @@
       });
     }
 
-    // 左図：パーソナル星図（あなたの出生星座 × 本日の星座 × あなた固有の5星の方位・共鳴距離）
-    function drawPersonalAstrologyChart(birthStr, statuses) {
+    // 左図：実際の星の位置・星の名前・意味を表示する天球マップ
+    function drawRealStarMap(birthStr, statuses) {
       const canvas = document.getElementById("horoscopeCanvas");
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
-      const cy = h / 2;
-      const outerR = 98;
-      const zodiacR = 85;
-      const innerRimR = 72;
-      const chartR = 57;
+      const cy = h / 2 + 2;
+      const skyR = 92;
 
       const todayStr = new Date().toISOString().slice(0, 10);
-      const userSignIdx = getZodiacIndex(birthStr);
-      const todaySignIdx = getZodiacIndex(todayStr);
-      const userSign = ZODIAC_SIGNS[userSignIdx];
-      const todaySign = ZODIAC_SIGNS[todaySignIdx];
-
-      document.getElementById("horoscopeCaption").innerHTML =
-        `あなた：<span class="viz-sign-badge">${userSign.sym}${userSign.name}</span> ／ 本日：${todaySign.sym}${todaySign.name}`;
+      const dayShift = (seededHash(`sky:${todayStr}`) - 0.5) * 0.45;
+      const userShift = (seededHash(`user:${birthStr}`) - 0.5) * 0.35;
 
       ctx.clearRect(0, 0, w, h);
 
-      // 背景グラデーション
-      const bgGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, outerR + 4);
-      bgGrad.addColorStop(0, "rgba(179, 136, 255, 0.25)");
-      bgGrad.addColorStop(0.55, "rgba(92, 225, 255, 0.12)");
-      bgGrad.addColorStop(1, "rgba(6, 10, 26, 0.98)");
-      ctx.fillStyle = bgGrad;
+      // 天球グラデーション
+      const skyGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, skyR + 4);
+      skyGrad.addColorStop(0, "rgba(92, 225, 255, 0.16)");
+      skyGrad.addColorStop(0.6, "rgba(17, 26, 56, 0.72)");
+      skyGrad.addColorStop(1, "rgba(4, 7, 18, 0.98)");
+      ctx.fillStyle = skyGrad;
       ctx.beginPath();
-      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, skyR, 0, Math.PI * 2);
       ctx.fill();
 
-      // 外周＆内周リング
-      ctx.strokeStyle = "rgba(255, 209, 102, 0.55)";
-      ctx.lineWidth = 1.4;
+      // 方位・赤緯リング
+      ctx.strokeStyle = "rgba(92, 225, 255, 0.38)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(92, 225, 255, 0.45)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, innerRimR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, skyR, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
       ctx.setLineDash([2, 3]);
       ctx.beginPath();
-      ctx.arc(cx, cy, chartR * 0.56, 0, Math.PI * 2);
+      ctx.arc(cx, cy, skyR * 0.52, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 12星座セクター（あなたの誕生星座＝金色、本日の星座＝水色でハイライト）
-      for (let i = 0; i < 12; i++) {
-        const startAng = (Math.PI * 2 * i) / 12 - Math.PI / 2;
-        const endAng = startAng + Math.PI / 6;
-        const midAng = startAng + Math.PI / 12;
-
-        if (i === userSignIdx || i === todaySignIdx) {
-          ctx.fillStyle = i === userSignIdx ? "rgba(255, 232, 31, 0.28)" : "rgba(92, 225, 255, 0.18)";
-          ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(startAng) * innerRimR, cy + Math.sin(startAng) * innerRimR);
-          ctx.arc(cx, cy, outerR, startAng, endAng);
-          ctx.arc(cx, cy, innerRimR, endAng, startAng, true);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(startAng) * innerRimR, cy + Math.sin(startAng) * innerRimR);
-        ctx.lineTo(cx + Math.cos(startAng) * outerR, cy + Math.sin(startAng) * outerR);
-        ctx.stroke();
-
-        const sx = cx + Math.cos(midAng) * zodiacR;
-        const sy = cy + Math.sin(midAng) * zodiacR;
-        ctx.fillStyle =
-          i === userSignIdx ? "#ffe81f" : i === todaySignIdx ? "#5ce1ff" : "rgba(210, 225, 255, 0.72)";
-        ctx.font = i === userSignIdx || i === todaySignIdx ? "bold 14px sans-serif" : "11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(ZODIAC_SIGNS[i].sym, sx, sy);
-      }
-
-      // 誕生星座の方位と本日の星座の方位を結ぶ「パーソナル宇宙軸」
-      const userAng = (Math.PI * 2 * userSignIdx) / 12 - Math.PI / 2 + Math.PI / 12;
-      const todayAng = (Math.PI * 2 * todaySignIdx) / 12 - Math.PI / 2 + Math.PI / 12;
-
-      ctx.strokeStyle = "rgba(255, 232, 31, 0.55)";
-      ctx.lineWidth = 1.3;
+      // 十字の天球軸（N / E / S / W）
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
       ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(userAng) * innerRimR, cy + Math.sin(userAng) * innerRimR);
+      ctx.moveTo(cx - skyR, cy);
+      ctx.lineTo(cx + skyR, cy);
+      ctx.moveTo(cx, cy - skyR);
+      ctx.lineTo(cx, cy + skyR);
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(92, 225, 255, 0.45)";
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(todayAng) * innerRimR, cy + Math.sin(todayAng) * innerRimR);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // 生年月日固有のベース位相（同じ誕生日の人だけが持つ星の配置角度）
-      const personalPhase = seededHash(`${birthStr}:natal-ascendant`) * Math.PI * 2;
-      const starLabels = ["思考", "判断", "直感", "幸運", "力"];
-      const starColors = ["#5ce1ff", "#818cf8", "#34d399", "#ffd166", "#e879f9"];
-
-      const nodes = statuses.map((st, idx) => {
-        const transitDrift = (seededHash(`${birthStr}:${todayStr}:drift:${idx}`) - 0.5) * 0.65;
-        const ang = personalPhase + (Math.PI * 2 * idx) / 5 + transitDrift;
+      // 各恒星の位置計算（スコアが高いほど中心の観測点に近く共鳴）
+      const positioned = REAL_STARS.map((star, idx) => {
+        const st = statuses[idx] || { val: 60 };
+        const ang = star.baseAngle + dayShift + userShift * 0.5;
         const ratio = Math.max(0, Math.min(1, (st.val - 25) / 74));
-        // 高スコアほど中心（あなた）に近づいて強く共鳴する
-        const r = chartR - ratio * 37;
+        const r = skyR * 0.82 - ratio * (skyR * 0.52);
         return {
+          ...star,
           x: cx + Math.cos(ang) * r,
           y: cy + Math.sin(ang) * r,
-          label: starLabels[idx],
-          color: starColors[idx],
           val: st.val
         };
       });
 
-      // 5つの星のパーソナル・アスペクト結線
-      ctx.strokeStyle = "rgba(179, 136, 255, 0.48)";
-      ctx.lineWidth = 1.1;
-      for (let i = 0; i < nodes.length; i++) {
-        const jump = nodes[(i + 2) % nodes.length];
-        ctx.beginPath();
-        ctx.moveTo(nodes[i].x, nodes[i].y);
-        ctx.lineTo(jump.x, jump.y);
-        ctx.stroke();
-      }
-
-      ctx.strokeStyle = "rgba(92, 225, 255, 0.42)";
+      // 星同士の星座ライン
+      ctx.strokeStyle = "rgba(179, 136, 255, 0.42)";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      nodes.forEach((n, i) => {
-        if (i === 0) ctx.moveTo(n.x, n.y);
-        else ctx.lineTo(n.x, n.y);
+      positioned.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
       });
       ctx.closePath();
       ctx.stroke();
 
-      // 中心コア（「あなた」）
+      // 中心から各星への共鳴ライン
+      positioned.forEach((p) => {
+        ctx.strokeStyle = "rgba(92, 225, 255, 0.18)";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+
+      // 中心の観測点
       ctx.fillStyle = "#ffe81f";
       ctx.beginPath();
-      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#060916";
-      ctx.font = "bold 7.5px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("YOU", cx, cy);
 
-      // 5つのステイタス星
-      nodes.forEach((n) => {
-        const glow = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, 11);
-        glow.addColorStop(0, n.color);
+      // 各星と「星の名前」を描画
+      positioned.forEach((p) => {
+        const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, 12);
+        glow.addColorStop(0, p.color);
         glow.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, 11, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
-        ctx.arc(n.x, n.y, 3.8, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.font = "bold 9.5px sans-serif";
-        ctx.strokeStyle = "rgba(3, 5, 14, 0.95)";
+        ctx.font = "bold 8.8px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.strokeStyle = "rgba(3, 5, 14, 0.96)";
         ctx.lineWidth = 2.8;
-        ctx.strokeText(n.label, n.x, n.y - 10);
+        ctx.strokeText(p.starName, p.x, p.y - 10);
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(n.label, n.x, n.y - 10);
+        ctx.fillText(p.starName, p.x, p.y - 10);
       });
+
+      // 下部凡例に「星の名前：意味」を表示
+      document.getElementById("starLegend").innerHTML = REAL_STARS.map(
+        (s) =>
+          `<span class="star-legend-item"><span class="star-legend-name">${s.starName}</span>：${s.meaning}</span>`
+      ).join("");
     }
 
     // 右図：5大ステイタス・レーダー（数値なし・項目名のみ）
@@ -1207,7 +1142,7 @@
     document.getElementById("xShareBtn").addEventListener("click", () => {
       if (!latestStatuses || latestStatuses.length === 0) return;
       const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
-      const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#占い #アストロロジー #バイオリズム #金融 #投資 https://sf-app.lolipop-now.app/`;
+      const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#占い #SF #バイオリズム #金融 #投資 https://sf-app.lolipop-now.app/`;
       const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
       window.open(shareUrl, "_blank", "noopener,noreferrer");
     });
@@ -1238,7 +1173,7 @@
       const statuses = computeFiveStatuses(birthVal);
       latestStatuses = statuses;
       renderStatusChips(statuses);
-      drawPersonalAstrologyChart(birthVal, statuses);
+      drawRealStarMap(birthVal, statuses);
       drawPentagonRadar(statuses);
       updateSfQuoteAdvisory(birthVal);
     }
