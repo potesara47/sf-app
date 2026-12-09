@@ -155,6 +155,7 @@
       color: var(--sw-yellow);
       text-align: justify;
       white-space: pre-line;
+      will-change: transform;
     }
 
     .sw-intro-blue {
@@ -254,6 +255,12 @@
       font-size: 14px;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .save-note {
+      margin: 8px 2px 0;
+      font-size: 11px;
+      color: var(--muted);
     }
 
     .astro-heading {
@@ -537,6 +544,7 @@
         <input type="date" id="birthDate" value="1990-07-15" aria-label="生年月日" />
         <button type="button" class="primary-btn" id="calcBtn">バイオリズム測定</button>
       </div>
+      <p class="save-note" id="saveStatusNote">生年月日はブラウザに自動保存されます。</p>
     </section>
 
     <section class="card" id="astroSection">
@@ -583,6 +591,31 @@
   </div>
 
   <script>
+    // =========================================================
+    // 生年月日の保存・復元ヘルパー（フリーズ防止のため安全に実行）
+    // =========================================================
+    const BIRTH_STORAGE_KEY = "force_of_finance_birth_date_v1";
+    let memoryBirthDate = "1990-07-15";
+
+    function loadSavedBirthDate() {
+      try {
+        const saved = window.localStorage.getItem(BIRTH_STORAGE_KEY);
+        if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) {
+          memoryBirthDate = saved;
+          return saved;
+        }
+      } catch (_) {}
+      return memoryBirthDate;
+    }
+
+    function saveBirthDate(val) {
+      if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
+      memoryBirthDate = val;
+      try {
+        window.localStorage.setItem(BIRTH_STORAGE_KEY, val);
+      } catch (_) {}
+    }
+
     // =========================================================
     // 1. 惑星の浮遊感に寄せた穏やかなシンセBGM
     // =========================================================
@@ -833,11 +866,16 @@
       }
     }
 
-    function fetchWithTimeout(url, ms = 2500) {
-      return Promise.race([
-        fetch(url, { cache: "no-store" }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
-      ]);
+    function fetchWithAbortTimeout(url, ms = 1800) {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = setTimeout(() => {
+        if (controller) controller.abort();
+      }, ms);
+
+      return fetch(url, {
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      }).finally(() => clearTimeout(timer));
     }
 
     function parseXmlTitles(xmlString) {
@@ -852,7 +890,7 @@
 
       const rss2JsonUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
       try {
-        const res = await fetchWithTimeout(rss2JsonUrl, 2500);
+        const res = await fetchWithAbortTimeout(rss2JsonUrl, 1800);
         if (res && res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.items) && data.items.length > 0) {
@@ -865,7 +903,7 @@
 
       const allOriginsUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
       try {
-        const res = await fetchWithTimeout(allOriginsUrl, 2500);
+        const res = await fetchWithAbortTimeout(allOriginsUrl, 1800);
         if (res && res.ok) {
           const data = await res.json();
           if (data && typeof data.contents === "string" && data.contents.length > 0) {
@@ -929,7 +967,6 @@
         `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180" viewBox="0 0 600 180"><defs><linearGradient id="errBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1329"/><stop offset="100%" stop-color="#1b1438"/></linearGradient></defs><rect width="600" height="180" fill="url(#errBg)"/><circle cx="300" cy="76" r="24" fill="none" stroke="#ffd166" stroke-width="2.5"/><line x1="300" y1="64" x2="300" y2="80" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/><circle cx="300" cy="87" r="2" fill="#ffd166"/><text x="300" y="126" fill="#eef4ff" font-family="sans-serif" font-size="14" text-anchor="middle">PHOTO LOAD ERROR</text></svg>`
       );
 
-    // 国内の神社仏閣（大小・祠・鎮守社含む）をメインとし、縁起物・海外スポットを含む候補群
     const POWER_SPOT_POOL = [
       {
         statusKey: "思考力",
@@ -1251,7 +1288,8 @@
 
     function refreshAllAstrology() {
       const birthInput = document.getElementById("birthDate");
-      const birthVal = (birthInput && birthInput.value) || "1990-07-15";
+      const birthVal = (birthInput && birthInput.value) || loadSavedBirthDate();
+      saveBirthDate(birthVal);
       const statuses = computeFiveStatuses(birthVal);
       latestStatuses = statuses;
       renderStatusChips(statuses);
@@ -1262,8 +1300,19 @@
 
     const calcBtn = document.getElementById("calcBtn");
     const birthDateInput = document.getElementById("birthDate");
-    if (calcBtn) calcBtn.addEventListener("click", refreshAllAstrology);
-    if (birthDateInput) birthDateInput.addEventListener("change", refreshAllAstrology);
+    if (birthDateInput) {
+      birthDateInput.value = loadSavedBirthDate();
+      birthDateInput.addEventListener("change", () => {
+        saveBirthDate(birthDateInput.value);
+        refreshAllAstrology();
+      });
+    }
+    if (calcBtn) {
+      calcBtn.addEventListener("click", () => {
+        if (birthDateInput) saveBirthDate(birthDateInput.value);
+        refreshAllAstrology();
+      });
+    }
 
     // =========================================================
     // 4. 背景星空＆エンディング点滅星アニメーション
@@ -1307,7 +1356,7 @@
 
     let lastTime = performance.now();
     function animateLoop(now) {
-      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
 
       if (bgCtx && bgCanvas) {
@@ -1340,3 +1389,20 @@
         const vpH = crawlViewport.clientHeight || 300;
         const trackH = crawlTrack.offsetHeight || 380;
         if (crawlY < -(trackH + 40)) {
+          crawlY = vpH;
+        }
+        crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    try {
+      resizeCanvases();
+      refreshAllAstrology();
+      fetchMarketNews();
+    } catch (_) {}
+    requestAnimationFrame(animateLoop);
+  </script>
+</body>
+</html>
