@@ -59,20 +59,12 @@
     }
 
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 10px;
       font-size: 26px;
       letter-spacing: 0.06em;
       background: linear-gradient(90deg, #ffffff 0%, #5ce1ff 55%, #ffe81f 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-    }
-
-    .lead-copy {
-      margin: 0 auto 12px;
-      font-size: 13px;
-      line-height: 1.7;
-      color: var(--text);
-      white-space: pre-line;
     }
 
     .audio-bar {
@@ -94,7 +86,7 @@
       border: 1px solid rgba(255, 232, 31, 0.35);
       border-radius: 14px;
       padding: 12px 12px 10px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       overflow: hidden;
     }
 
@@ -217,6 +209,14 @@
     .mini-btn.active {
       color: var(--sw-yellow);
       border-color: var(--sw-yellow);
+    }
+
+    .below-crawl-lead {
+      margin: 0 2px 10px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text);
+      text-align: center;
     }
 
     .card {
@@ -387,12 +387,19 @@
       overflow: hidden;
     }
 
-    .shrine-img {
+    .spot-visual {
       width: 100%;
-      height: 155px;
-      object-fit: cover;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .spot-visual svg {
+      width: 100%;
+      height: 100%;
       display: block;
-      background: #0b1226;
     }
 
     .shrine-body {
@@ -419,21 +426,6 @@
       font-size: 12px;
       line-height: 1.6;
       color: var(--muted);
-    }
-
-    .charm-box {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.14);
-      font-size: 11.5px;
-      line-height: 1.55;
-      color: #e2ecff;
-    }
-
-    .charm-label {
-      color: var(--shrine-gold);
-      font-weight: 700;
-      margin-right: 4px;
     }
 
     .share-row {
@@ -520,7 +512,6 @@
   <div class="app">
     <header>
       <h1>Force of Finance</h1>
-      <p class="lead-copy">まず生年月日を入力して、本日のバイオリズムとフォースを確認せよ。</p>
       <button type="button" class="audio-bar" id="bgmToggle">
         <span id="bgmIcon">♪</span>
         <span id="bgmLabel">BGM：タップで再生</span>
@@ -545,6 +536,8 @@
         <button type="button" class="mini-btn" id="pauseCrawlBtn">一時停止</button>
       </div>
     </section>
+
+    <p class="below-crawl-lead">生年月日を入力して、本日のバイオリズムとフォースを確認。</p>
 
     <section class="card">
       <div class="input-row">
@@ -581,13 +574,13 @@
     </section>
 
     <section class="card" id="spotSection">
-      <div class="shrine-badge">本日のパワースポット＆縁起物</div>
+      <div class="shrine-badge">本日のパワースポット</div>
       <div id="spotCard"></div>
     </section>
 
     <aside class="disclaimer">
       <strong>免責事項：</strong>
-      本アプリのバイオリズム数値、パワースポット・縁起物案内、および市場ニュースの要約はエンターテインメントおよび情報提供を目的としており、投資助言・売買推奨・ご利益の保証を行うものではありません。最終的な判断はご自身の責任で行ってください。
+      本アプリのバイオリズム数値、パワースポット案内、および市場ニュースの要約はエンターテインメントおよび情報提供を目的としており、投資助言・売買推奨・ご利益の保証を行うものではありません。最終的な判断はご自身の責任で行ってください。
     </aside>
 
     <section class="ending-stage" aria-label="エンディング演出">
@@ -925,7 +918,7 @@
     }
 
     // =========================================================
-    // 3. バイオリズム＆5大ステイタス計算・実天球座標マップ・レアスポット＆縁起物・Xシェア
+    // 3. バイオリズム＆5大ステイタス計算・実天球座標マップ・単一パワースポット・Xシェア
     // =========================================================
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
 
@@ -937,54 +930,60 @@
       { starName: "アルタイル", meaning: "鋭い直感・閃き", raHours: 19.85, decDeg: 8.87, color: "#34d399" }
     ];
 
-    const FALLBACK_SPOT_SVG =
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d1b3e"/><stop offset="100%" stop-color="#221948"/></linearGradient></defs><rect width="640" height="240" fill="url(#g)"/><circle cx="520" cy="60" r="36" fill="#ffd166" opacity="0.22"/><text x="320" y="128" fill="#eef4ff" font-family="sans-serif" font-size="22" text-anchor="middle">RARE POWER SPOT &amp; CHARM</text></svg>`
-      );
-
+    // パワースポット候補（国内レア自然・海外レア自然・縁起物を含む単一候補群、説明と一致する専用SVG描画付き）
     const POWER_SPOT_POOL = [
       {
         statusKey: "思考力",
         region: "国内レア自然スポット（熊本県阿蘇郡）",
         name: "押戸石の丘",
-        photo: "https://www.tabirai.net/sightseeing/column/img/0000151/kiji1Img.JPG",
-        desc: "阿蘇外輪山北部の草原に巨石群が点在する絶景丘陵。広大な空と風の中で思考を整理しやすい場所。",
-        charm: "縁起物：だるま（目標を見据えてブレない軸を保つお守り）"
+        theme: "megalith",
+        desc: "草原に巨石群が点在する絶景丘陵。広大な空と風の中で思考を整理しやすい場所。"
       },
       {
         statusKey: "判断力",
         region: "国内レア自然スポット（高知県吾川郡）",
         name: "にこ淵",
-        photo: "https://www.tabirai.net/sightseeing/column/img/0000151/kiji1Img.JPG",
-        desc: "仁淀川水系の透き通る青と滝音が織りなす渓谷。静けさの中で判断軸を落ち着かせたいときに。",
-        charm: "縁起物：白蛇・亀の置物（長寿・落ち着き・堅実な巡りを象徴する縁起物）"
+        theme: "bluepool",
+        desc: "仁淀川水系の澄んだ青い淵と滝音が広がる渓谷。静けさの中で判断軸を落ち着かせたいときに。"
       },
       {
         statusKey: "直感力",
         region: "国内レア自然スポット（鹿児島県屋久島）",
         name: "屋久島・白谷雲水峡",
-        photo: "https://www.tabirai.net/sightseeing/column/img/0000151/kiji1Img.JPG",
-        desc: "苔むす原生林と清流が広がる渓谷。自然の気配に触れて感覚や発想をリフレッシュしたいときに。",
-        charm: "縁起物：ふくろうの置物（先を見通す知恵と福を呼ぶ縁起物）"
+        theme: "mossforest",
+        desc: "苔むす原生林と清流が織りなす渓谷。自然の気配に触れて感覚をリフレッシュしたいときに。"
       },
       {
         statusKey: "幸運度",
-        region: "海外レア自然スポット（ボリビア）",
-        name: "ウユニ塩湖（南米・ボリビア）",
-        photo: "https://img13.shop-pro.jp/PA01074/701/product/110384181_o1.jpg?cmsp_timestamp=20250509161109",
-        desc: "乾季の幾何学模様と雨季の鏡張りが広がる広大な塩原。スケールの大きな視点を取り戻す聖地。",
-        charm: "縁起物：招き猫（ご縁やチャンスを呼び込む定番の縁起物）"
+        region: "縁起物（日本の伝統開運アイテム）",
+        name: "招き猫",
+        theme: "manekineko",
+        desc: "福やご縁を呼び込む定番の縁起物。前向きな巡り合わせを意識したい日にそばに置きたい存在。"
       },
       {
         statusKey: "フォース",
         region: "海外レア自然スポット（米国カリフォルニア州）",
         name: "マウント・シャスタ（米国）",
-        photo: "https://img13.shop-pro.jp/PA01074/701/product/110384181_o1.jpg?cmsp_timestamp=20250509161109",
-        desc: "雪を抱く独立峰と豊かな森林に囲まれた山岳エリア。心の軸と活力を整えるスポットとして知られる。",
-        charm: "縁起物：熊手・天然水晶（気を集め、流れをかき込む縁起物・鉱物）"
+        theme: "shasta",
+        desc: "雪を抱く独立峰と豊かな森林に囲まれた山岳エリア。心の軸と活力を整えるスポットとして知られる。"
       }
     ];
+
+    function buildSpotVisualSvg(theme, title) {
+      if (theme === "megalith") {
+        return `<svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b3b5a"/><stop offset="100%" stop-color="#2c5e3b"/></linearGradient></defs><rect width="600" height="180" fill="url(#g1)"/><ellipse cx="300" cy="155" rx="340" ry="45" fill="#3a7a47"/><polygon points="240,145 275,68 315,74 300,145" fill="#7c8798"/><polygon points="318,145 342,92 374,98 358,145" fill="#647082"/><text x="300" y="34" fill="#ffe81f" font-size="15" font-weight="bold" text-anchor="middle">${title}</text></svg>`;
+      }
+      if (theme === "bluepool") {
+        return `<svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b2239"/><stop offset="55%" stop-color="#0e5a8a"/><stop offset="100%" stop-color="#189ad3"/></linearGradient></defs><rect width="600" height="180" fill="url(#g2)"/><ellipse cx="300" cy="138" rx="190" ry="36" fill="#29b6f6" opacity="0.75"/><path d="M90,180 Q300,115 510,180 Z" fill="#083b5e"/><text x="300" y="34" fill="#5ce1ff" font-size="15" font-weight="bold" text-anchor="middle">${title}</text></svg>`;
+      }
+      if (theme === "mossforest") {
+        return `<svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d2618"/><stop offset="100%" stop-color="#1b4d2e"/></linearGradient></defs><rect width="600" height="180" fill="url(#g3)"/><rect x="120" y="30" width="24" height="150" fill="#2a3b28"/><rect x="440" y="20" width="28" height="160" fill="#2a3b28"/><ellipse cx="300" cy="155" rx="260" ry="30" fill="#4aa358"/><text x="300" y="34" fill="#86efac" font-size="15" font-weight="bold" text-anchor="middle">${title}</text></svg>`;
+      }
+      if (theme === "manekineko") {
+        return `<svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2a1528"/><stop offset="100%" stop-color="#472116"/></linearGradient></defs><rect width="600" height="180" fill="url(#g4)"/><circle cx="300" cy="95" r="46" fill="#fffbeb"/><polygon points="266,62 254,34 282,52" fill="#fffbeb"/><polygon points="334,62 346,34 318,52" fill="#fffbeb"/><circle cx="284" cy="90" r="5" fill="#1e293b"/><circle cx="316" cy="90" r="5" fill="#1e293b"/><rect x="276" y="114" width="48" height="10" rx="5" fill="#ef4444"/><text x="300" y="28" fill="#ffd166" font-size="15" font-weight="bold" text-anchor="middle">${title}</text></svg>`;
+      }
+      return `<svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#141e3c"/><stop offset="100%" stop-color="#2b3d66"/></linearGradient></defs><rect width="600" height="180" fill="url(#g5)"/><polygon points="140,180 300,45 460,180" fill="#394e7a"/><polygon points="247,89 300,45 353,89 325,98 300,84 275,98" fill="#f8fafc"/><text x="300" y="30" fill="#e2e8f0" font-size="15" font-weight="bold" text-anchor="middle">${title}</text></svg>`;
+    }
 
     let latestStatuses = [];
 
@@ -1218,12 +1217,11 @@
 
       spotCard.innerHTML = `
         <article class="shrine-single">
-          <img class="shrine-img" src="${spot.photo}" alt="${spot.name}の写真" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SPOT_SVG}';" />
+          <div class="spot-visual">${buildSpotVisualSvg(spot.theme, spot.name)}</div>
           <div class="shrine-body">
             <h3 class="shrine-name">${spot.name}</h3>
             <span class="shrine-loc">${spot.region}</span>
             <p class="shrine-desc">${spot.desc}</p>
-            <div class="charm-box"><span class="charm-label">${spot.charm.split("：")[0]}：</span>${spot.charm.split("：")[1] || ""}</div>
           </div>
         </article>
       `;
