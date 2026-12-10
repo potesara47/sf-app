@@ -791,8 +791,18 @@
     let dateInfo = getFormattedDateAndWeekday();
     if (episodeTitle) episodeTitle.textContent = dateInfo.label;
 
-    const GOOGLE_FINANCE_RSS =
-      "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%A0%AA%E5%BC%8F%E5%B8%82%E5%A0%B4&hl=ja&gl=JP&ceid=JP:ja";
+    const GOOGLE_FINANCE_RSS_LIST = [
+      "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ja&gl=JP&ceid=JP:ja",
+      "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%A0%AA%E5%BC%8F%E5%B8%82%E5%A0%B4&hl=ja&gl=JP&ceid=JP:ja"
+    ];
+
+    const DAILY_DISPATCH_TEMPLATES = [
+      "日経平均株価とTOPIXの需給バランスを巡り、朝方の寄り付きから先物主導の仕掛けと押し目買いが交錯している",
+      "米国市場のNYダウ・S&P500・ナスダックの動向を受け、金利水準と企業決算の見通しがリスク許容度を左右している",
+      "ドル円相場とクロス円は日米の金融政策スタンスや要人発言に敏感に反応し、輸出関連株と輸入コストの明暗を分けている",
+      "長期国債利回りとインフレ期待の変動が株式のバリュエーションに波紋を広げ、セクターローテーションの兆しが見える",
+      "短期的な値動きの揺らぎに惑わされず、資金の流れと自分のバイオリズムを整えることが本日の航路の要となる"
+    ];
 
     function cleanHeadline(rawTitle = "") {
       return String(rawTitle)
@@ -814,12 +824,39 @@
       crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
     }
 
+    function seededHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) / 4294967295;
+    }
+
+    function buildDailyRollLines(headlines, eff) {
+      const unique = [...new Set((headlines || []).map(cleanHeadline).filter(Boolean))].slice(0, 6);
+      const daySeed = seededHash(`roll|${eff.dateKey}`);
+      const baseIdx = Math.floor(daySeed * DAILY_DISPATCH_TEMPLATES.length);
+
+      const items = [...unique];
+      for (let i = 0; i < DAILY_DISPATCH_TEMPLATES.length && items.length < 5; i++) {
+        const line = DAILY_DISPATCH_TEMPLATES[(baseIdx + i) % DAILY_DISPATCH_TEMPLATES.length];
+        if (!items.includes(line)) {
+          items.push(line);
+        }
+      }
+
+      const lead = `銀河の金融宙域は今、新たな局面に突入した。${eff.dateText}のマーケット航路を揺るがす最新の動向は次の通りだ。\n\n`;
+      const body = items.map((h, i) => `【第${i + 1}報】${h}。`).join("\n\n");
+      const outro = `\n\n欲望と理性が交錯する星々の海で、相場の真実を見極め、己のバイオリズムとフォースを確かめよ。`;
+      return lead + body + outro;
+    }
+
     function renderStarWarsCrawl(headlines) {
       if (!crawlTrack) return;
       dateInfo = getFormattedDateAndWeekday();
       if (episodeTitle) episodeTitle.textContent = dateInfo.label;
 
-      const unique = [...new Set((headlines || []).map(cleanHeadline).filter(Boolean))].slice(0, 8);
       crawlTrack.innerHTML = "";
 
       const blueLead = document.createElement("span");
@@ -833,15 +870,7 @@
       crawlTrack.appendChild(epBlock);
 
       const storyBody = document.createElement("span");
-      if (unique.length === 0) {
-        storyBody.textContent =
-          `銀河の金融宙域は今、激動の渦中にある。${dateInfo.dateText}のマーケット航路では、日経平均・NYダウ・S&P500・ドル円の重力圏が交錯し、投資家たちの思惑がハイパースペースの波紋を広げている。\n\nフォースの波動と相場の真実を見極め、本日のバイオリズムと共鳴させよ。`;
-      } else {
-        const lead = `銀河の金融宙域は今、新たな局面に突入した。${dateInfo.dateText}のマーケット航路を揺るがす前日〜最新の動向は次の通りだ。\n\n`;
-        const itemsText = unique.map((h, i) => `【第${i + 1}報】${h}。`).join("\n\n");
-        const outro = `\n\n欲望と理性が交錯する星々の海で、相場の真実を見極め、己のバイオリズムとフォースを確かめよ。`;
-        storyBody.textContent = lead + itemsText + outro;
-      }
+      storyBody.textContent = buildDailyRollLines(headlines, dateInfo);
       crawlTrack.appendChild(storyBody);
 
       if (!hasStartedScrolling) {
@@ -849,7 +878,7 @@
       }
     }
 
-    function fetchWithAbortTimeout(url, ms = 2500) {
+    function fetchWithAbortTimeout(url, ms = 3500) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = setTimeout(() => {
         if (controller) controller.abort();
@@ -857,10 +886,6 @@
 
       return fetch(url, {
         cache: "no-store",
-        headers: {
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          Pragma: "no-cache"
-        },
         signal: controller ? controller.signal : undefined
       }).finally(() => clearTimeout(timer));
     }
@@ -872,79 +897,87 @@
     }
 
     function buildCacheBustedUrl(baseUrl, effKey) {
-      const bust = `${encodeURIComponent(effKey)}_${Date.now()}`;
+      const nonce = `${encodeURIComponent(effKey)}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const sep = baseUrl.includes("?") ? "&" : "?";
-      return `${baseUrl}${sep}_cb=${bust}`;
+      return `${baseUrl}${sep}_=${nonce}`;
+    }
+
+    async function fetchSingleFeedTitles(rssUrl, effKey) {
+      try {
+        const u = buildCacheBustedUrl(
+          `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`,
+          effKey
+        );
+        const res = await fetchWithAbortTimeout(u, 3500);
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.items) && data.items.length > 0) {
+            return { titles: data.items.map((it) => it.title || ""), source: "LIVE" };
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const u = buildCacheBustedUrl(
+          `https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`,
+          effKey
+        );
+        const res = await fetchWithAbortTimeout(u, 3500);
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && typeof data.contents === "string" && data.contents.length > 0) {
+            const titles = parseXmlTitles(data.contents);
+            if (titles.length > 0) {
+              return { titles, source: "RELAY" };
+            }
+          }
+        }
+      } catch (_) {}
+
+      const proxies = [
+        { label: "PROXY-A", url: `https://corsproxy.io/?${encodeURIComponent(rssUrl)}` },
+        { label: "PROXY-B", url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rssUrl)}` }
+      ];
+
+      for (const p of proxies) {
+        try {
+          const res = await fetchWithAbortTimeout(buildCacheBustedUrl(p.url, effKey), 3500);
+          if (res && res.ok) {
+            const xmlText = await res.text();
+            const titles = parseXmlTitles(xmlText);
+            if (titles.length > 0) {
+              return { titles, source: p.label };
+            }
+          }
+        } catch (_) {}
+      }
+
+      return { titles: [], source: "" };
     }
 
     async function fetchMarketNews() {
       const eff = getEffectiveJstDateKey();
       renderStarWarsCrawl([]);
       if (newsSourceStatus) newsSourceStatus.textContent = `SYNC ${eff.dateKey}`;
-      const rss2JsonUrl = buildCacheBustedUrl(
-        `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`,
-        eff.dateKey
-      );
-      try {
-        const res = await fetchWithAbortTimeout(rss2JsonUrl, 2500);
-        if (res && res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.items) && data.items.length > 0) {
-            renderStarWarsCrawl(data.items.map((it) => it.title || ""));
-            if (newsSourceStatus) newsSourceStatus.textContent = `LIVE // ${eff.dateKey}`;
-            return;
-          }
-        }
-      } catch (_) {}
 
-      const allOriginsUrl = buildCacheBustedUrl(
-        `https://api.allorigins.win/get?url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`,
-        eff.dateKey
-      );
-      try {
-        const res = await fetchWithAbortTimeout(allOriginsUrl, 2500);
-        if (res && res.ok) {
-          const data = await res.json();
-          if (data && typeof data.contents === "string" && data.contents.length > 0) {
-            const titles = parseXmlTitles(data.contents);
-            if (titles.length > 0) {
-              renderStarWarsCrawl(titles);
-              if (newsSourceStatus) newsSourceStatus.textContent = `RELAY // ${eff.dateKey}`;
-              return;
-            }
-          }
-        }
-      } catch (_) {}
+      let collected = [];
+      let activeSource = "";
 
-      const fallbackRawProxies = [
-        {
-          label: "PROXY-A",
-          url: buildCacheBustedUrl(`https://corsproxy.io/?${encodeURIComponent(GOOGLE_FINANCE_RSS)}`, eff.dateKey)
-        },
-        {
-          label: "PROXY-B",
-          url: buildCacheBustedUrl(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`, eff.dateKey)
+      for (const rssUrl of GOOGLE_FINANCE_RSS_LIST) {
+        const result = await fetchSingleFeedTitles(rssUrl, eff.dateKey);
+        if (result.titles.length > 0) {
+          collected = [...collected, ...result.titles];
+          if (!activeSource) activeSource = result.source;
+          if (new Set(collected.map(cleanHeadline).filter(Boolean)).size >= 5) break;
         }
-      ];
-
-      for (const p of fallbackRawProxies) {
-        try {
-          const res = await fetchWithAbortTimeout(p.url, 2500);
-          if (res && res.ok) {
-            const xmlText = await res.text();
-            if (xmlText && xmlText.length > 0) {
-              const titles = parseXmlTitles(xmlText);
-              if (titles.length > 0) {
-                renderStarWarsCrawl(titles);
-                if (newsSourceStatus) newsSourceStatus.textContent = `${p.label} // ${eff.dateKey}`;
-                return;
-              }
-            }
-          }
-        } catch (_) {}
       }
 
-      if (newsSourceStatus) newsSourceStatus.textContent = `STANDBY // ${eff.dateKey}`;
+      renderStarWarsCrawl(collected);
+      if (newsSourceStatus) {
+        newsSourceStatus.textContent = activeSource
+          ? `${activeSource} // ${eff.dateKey}`
+          : `JST-730 // ${eff.dateKey}`;
+      }
     }
 
     const speedSlowBtn = document.getElementById("speedSlowBtn");
@@ -1062,15 +1095,6 @@
 
     let latestStatuses = [];
     let lastRenderedDateKey = getEffectiveJstDateKey().dateKey;
-
-    function seededHash(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return (h >>> 0) / 4294967295;
-    }
 
     function computeFiveStatuses(birthStr) {
       const safeBirth = /^\d{4}-\d{2}-\d{2}$/.test(birthStr) ? birthStr : "1990-07-15";
