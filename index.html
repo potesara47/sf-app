@@ -591,9 +591,24 @@
   </div>
 
   <script>
-    // =========================================================
-    // 生年月日の保存・復元ヘルパー（フリーズ防止のため安全に実行）
-    // =========================================================
+    const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+    const ROLLOVER_730_MS = (7 * 60 + 30) * 60 * 1000;
+
+    function getEffectiveJstDateKey(now = new Date()) {
+      const shifted = new Date(now.getTime() + JST_OFFSET_MS - ROLLOVER_730_MS);
+      const y = shifted.getUTCFullYear();
+      const m = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(shifted.getUTCDate()).padStart(2, "0");
+      const weekday = shifted.getUTCDay();
+      const weekdaysEn3 = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      return {
+        dateKey: `${y}-${m}-${d}`,
+        dotKey: `${y}.${m}.${d}`,
+        wdEn: weekdaysEn3[weekday],
+        dateText: `${y}年${shifted.getUTCMonth() + 1}月${shifted.getUTCDate()}日`
+      };
+    }
+
     const BIRTH_STORAGE_KEY = "force_of_finance_birth_date_v1";
     let memoryBirthDate = "1990-07-15";
 
@@ -616,9 +631,6 @@
       } catch (_) {}
     }
 
-    // =========================================================
-    // 1. 惑星の浮遊感に寄せた穏やかなシンセBGM
-    // =========================================================
     class FloatingPlanetSynth {
       constructor() {
         this.ctx = null;
@@ -626,16 +638,7 @@
         this.isPlaying = false;
         this.timerId = null;
         this.bpm = 84;
-
-        const C5 = 523.25;
-        const D5 = 587.33;
-        const E5 = 659.25;
-        const F5 = 698.46;
-        const G5 = 783.99;
-        const A5 = 880.00;
-        const B5 = 987.77;
-        const C6 = 1046.50;
-
+        const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00, B5 = 987.77, C6 = 1046.50;
         this.lead = [
           [C5, 8], [E5, 8], [G5, 8], [B5, 8],
           [A5, 10], [G5, 6], [E5, 16],
@@ -646,13 +649,7 @@
           [F5, 8], [G5, 8], [A5, 8], [B5, 8],
           [C6, 24], [0, 8]
         ];
-
-        const C3 = 130.81;
-        const A2 = 110.00;
-        const F2 = 87.31;
-        const G2 = 98.00;
-        const E2 = 82.41;
-
+        const C3 = 130.81, A2 = 110.00, F2 = 87.31, G2 = 98.00, E2 = 82.41;
         this.bass = [
           [C3, 16], [E2, 16],
           [A2, 16], [E2, 16],
@@ -714,20 +711,15 @@
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-
         osc.type = waveType;
         osc.frequency.setValueAtTime(freq, now);
-
         const attack = Math.min(0.18, durationSec * 0.3);
         const endAt = now + Math.max(0.05, durationSec);
-
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(peakGain, now + attack);
         gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
-
         osc.connect(gain);
         gain.connect(this.lowpass);
-
         osc.start(now);
         osc.stop(endAt + 0.03);
       }
@@ -736,11 +728,7 @@
         this.stop();
         this.isPlaying = true;
         const unitSec = 60 / this.bpm / 4;
-        let lIdx = 0;
-        let bIdx = 0;
-        let lRem = 0;
-        let bRem = 0;
-
+        let lIdx = 0, bIdx = 0, lRem = 0, bRem = 0;
         const step = () => {
           if (!this.isPlaying) return;
           if (lRem <= 0) {
@@ -759,7 +747,6 @@
           bRem--;
           this.timerId = setTimeout(step, unitSec * 1000);
         };
-
         step();
       }
 
@@ -785,30 +772,23 @@
       });
     }
 
-    // =========================================================
-    // 2. オープニングロール＆市場ニュース取得
-    // =========================================================
     const crawlTrack = document.getElementById("crawlTrack");
     const crawlViewport = document.getElementById("crawlViewport");
     const newsSourceStatus = document.getElementById("newsSourceStatus");
     const episodeTitle = document.getElementById("episodeTitle");
 
-    function getFormattedDateAndWeekday() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      const weekdaysEn3 = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-      const wdEn = weekdaysEn3[now.getDay()];
+    function getFormattedDateAndWeekday(now = new Date()) {
+      const eff = getEffectiveJstDateKey(now);
       return {
-        label: `EPISODE ${y}.${m}.${d} (${wdEn})`,
-        episodeCode: `EPISODE ${y}.${m}.${d}`,
-        wdEn,
-        dateText: `${y}年${now.getMonth() + 1}月${now.getDate()}日`
+        dateKey: eff.dateKey,
+        label: `EPISODE ${eff.dotKey} (${eff.wdEn})`,
+        episodeCode: `EPISODE ${eff.dotKey}`,
+        wdEn: eff.wdEn,
+        dateText: eff.dateText
       };
     }
 
-    const dateInfo = getFormattedDateAndWeekday();
+    let dateInfo = getFormattedDateAndWeekday();
     if (episodeTitle) episodeTitle.textContent = dateInfo.label;
 
     const GOOGLE_FINANCE_RSS =
@@ -836,6 +816,9 @@
 
     function renderStarWarsCrawl(headlines) {
       if (!crawlTrack) return;
+      dateInfo = getFormattedDateAndWeekday();
+      if (episodeTitle) episodeTitle.textContent = dateInfo.label;
+
       const unique = [...new Set((headlines || []).map(cleanHeadline).filter(Boolean))].slice(0, 8);
       crawlTrack.innerHTML = "";
 
@@ -866,7 +849,7 @@
       }
     }
 
-    function fetchWithAbortTimeout(url, ms = 1800) {
+    function fetchWithAbortTimeout(url, ms = 2500) {
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = setTimeout(() => {
         if (controller) controller.abort();
@@ -874,6 +857,10 @@
 
       return fetch(url, {
         cache: "no-store",
+        headers: {
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+          Pragma: "no-cache"
+        },
         signal: controller ? controller.signal : undefined
       }).finally(() => clearTimeout(timer));
     }
@@ -884,37 +871,80 @@
       return [...doc.querySelectorAll("item > title")].map((el) => el.textContent || "");
     }
 
-    async function fetchMarketNews() {
-      renderStarWarsCrawl([]);
-      if (newsSourceStatus) newsSourceStatus.textContent = "ORBIT STANDBY";
+    function buildCacheBustedUrl(baseUrl, effKey) {
+      const bust = `${encodeURIComponent(effKey)}_${Date.now()}`;
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      return `${baseUrl}${sep}_cb=${bust}`;
+    }
 
-      const rss2JsonUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
+    async function fetchMarketNews() {
+      const eff = getEffectiveJstDateKey();
+      renderStarWarsCrawl([]);
+      if (newsSourceStatus) newsSourceStatus.textContent = `SYNC ${eff.dateKey}`;
+      const rss2JsonUrl = buildCacheBustedUrl(
+        `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`,
+        eff.dateKey
+      );
       try {
-        const res = await fetchWithAbortTimeout(rss2JsonUrl, 1800);
+        const res = await fetchWithAbortTimeout(rss2JsonUrl, 2500);
         if (res && res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.items) && data.items.length > 0) {
             renderStarWarsCrawl(data.items.map((it) => it.title || ""));
-            if (newsSourceStatus) newsSourceStatus.textContent = "COMMS ONLINE";
+            if (newsSourceStatus) newsSourceStatus.textContent = `LIVE // ${eff.dateKey}`;
             return;
           }
         }
       } catch (_) {}
 
-      const allOriginsUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
+      const allOriginsUrl = buildCacheBustedUrl(
+        `https://api.allorigins.win/get?url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`,
+        eff.dateKey
+      );
       try {
-        const res = await fetchWithAbortTimeout(allOriginsUrl, 1800);
+        const res = await fetchWithAbortTimeout(allOriginsUrl, 2500);
         if (res && res.ok) {
           const data = await res.json();
           if (data && typeof data.contents === "string" && data.contents.length > 0) {
             const titles = parseXmlTitles(data.contents);
             if (titles.length > 0) {
               renderStarWarsCrawl(titles);
-              if (newsSourceStatus) newsSourceStatus.textContent = "RELAY LINK";
+              if (newsSourceStatus) newsSourceStatus.textContent = `RELAY // ${eff.dateKey}`;
+              return;
             }
           }
         }
       } catch (_) {}
+
+      const fallbackRawProxies = [
+        {
+          label: "PROXY-A",
+          url: buildCacheBustedUrl(`https://corsproxy.io/?${encodeURIComponent(GOOGLE_FINANCE_RSS)}`, eff.dateKey)
+        },
+        {
+          label: "PROXY-B",
+          url: buildCacheBustedUrl(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`, eff.dateKey)
+        }
+      ];
+
+      for (const p of fallbackRawProxies) {
+        try {
+          const res = await fetchWithAbortTimeout(p.url, 2500);
+          if (res && res.ok) {
+            const xmlText = await res.text();
+            if (xmlText && xmlText.length > 0) {
+              const titles = parseXmlTitles(xmlText);
+              if (titles.length > 0) {
+                renderStarWarsCrawl(titles);
+                if (newsSourceStatus) newsSourceStatus.textContent = `${p.label} // ${eff.dateKey}`;
+                return;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (newsSourceStatus) newsSourceStatus.textContent = `STANDBY // ${eff.dateKey}`;
     }
 
     const speedSlowBtn = document.getElementById("speedSlowBtn");
@@ -948,9 +978,6 @@
       });
     }
 
-    // =========================================================
-    // 3. バイオリズム＆5大ステイタス計算・実天球座標マップ・単一パワースポット・Xシェア
-    // =========================================================
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
 
     const REAL_CELESTIAL_STARS = [
@@ -1034,6 +1061,7 @@
     ];
 
     let latestStatuses = [];
+    let lastRenderedDateKey = getEffectiveJstDateKey().dateKey;
 
     function seededHash(str) {
       let h = 2166136261;
@@ -1046,9 +1074,9 @@
 
     function computeFiveStatuses(birthStr) {
       const safeBirth = /^\d{4}-\d{2}-\d{2}$/.test(birthStr) ? birthStr : "1990-07-15";
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const birthDate = new Date(safeBirth + "T00:00:00");
-      const nowDate = new Date(todayStr + "T00:00:00");
+      const todayStr = getEffectiveJstDateKey().dateKey;
+      const birthDate = new Date(safeBirth + "T00:00:00Z");
+      const nowDate = new Date(todayStr + "T00:00:00Z");
       const diffDays = Math.max(0, Math.floor((nowDate - birthDate) / 86400000));
 
       return STATUS_NAMES.map((name, idx) => {
@@ -1259,7 +1287,7 @@
       if (!spotCard) return;
       const topStatus = [...statuses].sort((a, b) => b.val - a.val)[0] || { name: "思考力" };
       const matching = POWER_SPOT_POOL.filter((p) => p.statusKey === topStatus.name);
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = getEffectiveJstDateKey().dateKey;
       const pickIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|spot`) * matching.length);
       const spot = matching[pickIdx] || POWER_SPOT_POOL[0];
 
@@ -1280,7 +1308,7 @@
       xShareBtn.addEventListener("click", () => {
         if (!latestStatuses || latestStatuses.length === 0) return;
         const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
-        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #パワースポット https://sf-app.lolipop-now.app/`;
+        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #パワースポット https://lolipop-now.app`;
         const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
         window.open(shareUrl, "_blank", "noopener,noreferrer");
       });
@@ -1290,6 +1318,7 @@
       const birthInput = document.getElementById("birthDate");
       const birthVal = (birthInput && birthInput.value) || loadSavedBirthDate();
       saveBirthDate(birthVal);
+      lastRenderedDateKey = getEffectiveJstDateKey().dateKey;
       const statuses = computeFiveStatuses(birthVal);
       latestStatuses = statuses;
       renderStatusChips(statuses);
@@ -1297,6 +1326,14 @@
       drawPentagonRadar(statuses);
       renderSinglePowerSpot(birthVal, statuses);
     }
+
+    setInterval(() => {
+      const currentKey = getEffectiveJstDateKey().dateKey;
+      if (currentKey !== lastRenderedDateKey) {
+        refreshAllAstrology();
+        fetchMarketNews();
+      }
+    }, 60 * 1000);
 
     const calcBtn = document.getElementById("calcBtn");
     const birthDateInput = document.getElementById("birthDate");
@@ -1314,9 +1351,6 @@
       });
     }
 
-    // =========================================================
-    // 4. 背景星空＆エンディング点滅星アニメーション
-    // =========================================================
     const bgCanvas = document.getElementById("starfield");
     const bgCtx = bgCanvas && bgCanvas.getContext ? bgCanvas.getContext("2d") : null;
     const endCanvas = document.getElementById("endingStars");
