@@ -1350,7 +1350,7 @@
       xShareBtn.addEventListener("click", () => {
         if (!latestStatuses || latestStatuses.length === 0) return;
         const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
-        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #パワースポット https://lolipop-now.app`;
+        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #パワースポット https://sf-app.lolipop-now.app`;
         const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
         window.open(shareUrl, "_blank", "noopener,noreferrer");
       });
