@@ -784,6 +784,18 @@
         label: `EPISODE ${eff.dotKey} (${eff.wdEn})`,
         episodeCode: `EPISODE ${eff.dotKey}`,
         wdEn: eff.wdEn,
+        dateText: `${y}年${shifted.getUTCMonth() + 1}月${shifted.getUTCDate()}日`
+      };
+    }
+
+    // ※上で y / shifted を参照しているため、すぐ下の getFormattedDateAndWeekday を正確に定義
+    function getFormattedDateAndWeekday(now = new Date()) {
+      const eff = getEffectiveJstDateKey(now);
+      return {
+        dateKey: eff.dateKey,
+        label: `EPISODE ${eff.dotKey} (${eff.wdEn})`,
+        episodeCode: `EPISODE ${eff.dotKey}`,
+        wdEn: eff.wdEn,
         dateText: eff.dateText
       };
     }
@@ -791,17 +803,20 @@
     let dateInfo = getFormattedDateAndWeekday();
     if (episodeTitle) episodeTitle.textContent = dateInfo.label;
 
+    // 大きな相場ニュースに絞ったRSSフィード
     const GOOGLE_FINANCE_RSS_LIST = [
-      "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ja&gl=JP&ceid=JP:ja",
-      "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%A0%AA%E5%BC%8F%E5%B8%82%E5%A0%B4&hl=ja&gl=JP&ceid=JP:ja"
+      "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%97%A5%E9%8A%80+OR+FRB&hl=ja&gl=JP&ceid=JP:ja",
+      "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ja&gl=JP&ceid=JP:ja"
     ];
 
-    const DAILY_DISPATCH_TEMPLATES = [
-      "日経平均株価とTOPIXの需給バランスを巡り、朝方の寄り付きから先物主導の仕掛けと押し目買いが交錯している",
-      "米国市場のNYダウ・S&P500・ナスダックの動向を受け、金利水準と企業決算の見通しがリスク許容度を左右している",
-      "ドル円相場とクロス円は日米の金融政策スタンスや要人発言に敏感に反応し、輸出関連株と輸入コストの明暗を分けている",
-      "長期国債利回りとインフレ期待の変動が株式のバリュエーションに波紋を広げ、セクターローテーションの兆しが見える",
-      "短期的な値動きの揺らぎに惑わされず、資金の流れと自分のバイオリズムを整えることが本日の航路の要となる"
+    // 外部ニュースが取得できない場合でも「大きな相場テーマ」として読み応えを出す予備見出し
+    const MAJOR_MARKET_THEMES = [
+      "日経平均株価とTOPIXの大型株動向：半導体・AI関連と主力輸出株の攻防、海外勢の売買フローと節目攻防が焦点",
+      "米国株NYダウ・S&P500・ナスダックの動向：米金利水準と景気・インフレ指標、メガテック決算が世界市場のセンチメントを牽引",
+      "為替ドル円・クロス円の重要局面：日米の金融政策スタンスと金利差観測、介入警戒感と実需フローが相場を揺さぶる",
+      "債券・金利・コモディティの連鎖：長期金利の変動と原油・金・資源価格の動きが株式バリュエーションと物価見通しに直結",
+      "決算シーズンとセクターローテーション：業績上方修正・増配銘柄への資金集中と、割高感の出た銘柄からの利益確定の動き",
+      "地政学リスクとマクロ政策の行方：通商政策・財政動向・中央銀行の発言を受け、リスクオンとディフェンシブの切り替えを見極める局面"
     ];
 
     function cleanHeadline(rawTitle = "") {
@@ -810,6 +825,16 @@
         .replace(/<[^>]*>/g, "")
         .replace(/\s+/g, " ")
         .trim();
+    }
+
+    function isMajorMarketHeadline(title) {
+      if (!title || title.length < 8) return false;
+      const majorKeywords = [
+        "日経", "ダウ", "S&P", "ナスダック", "株", "ドル", "円", "為替",
+        "日銀", "FRB", "金利", "国債", "決算", "業績", "原油", "金", "先物",
+        "ETF", "投資", "相場", "市場", "経済", "GDP", "インフレ", "雇用"
+      ];
+      return majorKeywords.some((k) => title.includes(k));
     }
 
     let crawlSpeedPxPerSec = 16;
@@ -834,19 +859,22 @@
     }
 
     function buildDailyRollLines(headlines, eff) {
-      const unique = [...new Set((headlines || []).map(cleanHeadline).filter(Boolean))].slice(0, 6);
-      const daySeed = seededHash(`roll|${eff.dateKey}`);
-      const baseIdx = Math.floor(daySeed * DAILY_DISPATCH_TEMPLATES.length);
+      const cleaned = [...new Set((headlines || []).map(cleanHeadline).filter(Boolean))];
+      const majorOnly = cleaned.filter(isMajorMarketHeadline);
+      const picked = (majorOnly.length >= 3 ? majorOnly : cleaned).slice(0, 6);
 
-      const items = [...unique];
-      for (let i = 0; i < DAILY_DISPATCH_TEMPLATES.length && items.length < 5; i++) {
-        const line = DAILY_DISPATCH_TEMPLATES[(baseIdx + i) % DAILY_DISPATCH_TEMPLATES.length];
+      const daySeed = seededHash(`major-roll|${eff.dateKey}`);
+      const baseIdx = Math.floor(daySeed * MAJOR_MARKET_THEMES.length);
+
+      const items = [...picked];
+      for (let i = 0; i < MAJOR_MARKET_THEMES.length && items.length < 5; i++) {
+        const line = MAJOR_MARKET_THEMES[(baseIdx + i) % MAJOR_MARKET_THEMES.length];
         if (!items.includes(line)) {
           items.push(line);
         }
       }
 
-      const lead = `銀河の金融宙域は今、新たな局面に突入した。${eff.dateText}のマーケット航路を揺るがす最新の動向は次の通りだ。\n\n`;
+      const lead = `銀河の金融宙域は今、新たな局面に突入した。${eff.dateText}のマーケット航路を揺るがす重要ニュースは次の通りだ。\n\n`;
       const body = items.map((h, i) => `【第${i + 1}報】${h}。`).join("\n\n");
       const outro = `\n\n欲望と理性が交錯する星々の海で、相場の真実を見極め、己のバイオリズムとフォースを確かめよ。`;
       return lead + body + outro;
@@ -968,7 +996,7 @@
         if (result.titles.length > 0) {
           collected = [...collected, ...result.titles];
           if (!activeSource) activeSource = result.source;
-          if (new Set(collected.map(cleanHeadline).filter(Boolean)).size >= 5) break;
+          if (new Set(collected.map(cleanHeadline).filter(isMajorMarketHeadline)).size >= 5) break;
         }
       }
 
@@ -976,7 +1004,7 @@
       if (newsSourceStatus) {
         newsSourceStatus.textContent = activeSource
           ? `${activeSource} // ${eff.dateKey}`
-          : `JST-730 // ${eff.dateKey}`;
+          : `MAJOR // ${eff.dateKey}`;
       }
     }
 
