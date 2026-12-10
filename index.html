@@ -784,18 +784,6 @@
         label: `EPISODE ${eff.dotKey} (${eff.wdEn})`,
         episodeCode: `EPISODE ${eff.dotKey}`,
         wdEn: eff.wdEn,
-        dateText: `${y}年${shifted.getUTCMonth() + 1}月${shifted.getUTCDate()}日`
-      };
-    }
-
-    // ※上で y / shifted を参照しているため、すぐ下の getFormattedDateAndWeekday を正確に定義
-    function getFormattedDateAndWeekday(now = new Date()) {
-      const eff = getEffectiveJstDateKey(now);
-      return {
-        dateKey: eff.dateKey,
-        label: `EPISODE ${eff.dotKey} (${eff.wdEn})`,
-        episodeCode: `EPISODE ${eff.dotKey}`,
-        wdEn: eff.wdEn,
         dateText: eff.dateText
       };
     }
@@ -803,20 +791,22 @@
     let dateInfo = getFormattedDateAndWeekday();
     if (episodeTitle) episodeTitle.textContent = dateInfo.label;
 
-    // 大きな相場ニュースに絞ったRSSフィード
     const GOOGLE_FINANCE_RSS_LIST = [
       "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%97%A5%E9%8A%80+OR+FRB&hl=ja&gl=JP&ceid=JP:ja",
       "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ja&gl=JP&ceid=JP:ja"
     ];
 
-    // 外部ニュースが取得できない場合でも「大きな相場テーマ」として読み応えを出す予備見出し
     const MAJOR_MARKET_THEMES = [
       "日経平均株価とTOPIXの大型株動向：半導体・AI関連と主力輸出株の攻防、海外勢の売買フローと節目攻防が焦点",
       "米国株NYダウ・S&P500・ナスダックの動向：米金利水準と景気・インフレ指標、メガテック決算が世界市場のセンチメントを牽引",
       "為替ドル円・クロス円の重要局面：日米の金融政策スタンスと金利差観測、介入警戒感と実需フローが相場を揺さぶる",
       "債券・金利・コモディティの連鎖：長期金利の変動と原油・金・資源価格の動きが株式バリュエーションと物価見通しに直結",
       "決算シーズンとセクターローテーション：業績上方修正・増配銘柄への資金集中と、割高感の出た銘柄からの利益確定の動き",
-      "地政学リスクとマクロ政策の行方：通商政策・財政動向・中央銀行の発言を受け、リスクオンとディフェンシブの切り替えを見極める局面"
+      "地政学リスクとマクロ政策の行方：通商政策・財政動向・中央銀行の発言を受け、リスクオンとディフェンシブの切り替えを見極める局面",
+      "新興国市場とグローバル資金循環：アジア株・欧州株の動向とドルインデックスの動きが、国際分散投資の資金配分に与える影響",
+      "ボラティリティと需給バランスの点検：VIX指数や先物・オプション建玉の偏りを踏まえ、過熱感と押し目水準を冷静に測る局面",
+      "産業トレンドと設備投資の波及：次世代インフラ・エネルギー・製造業の投資計画が中長期の業績期待に与えるインパクト",
+      "市場参加者の心理と資金余力：個人投資家の売買動向や信用残・キャッシュ比率の変化から、相場の地合いと転換点を探る局面"
     ];
 
     function cleanHeadline(rawTitle = "") {
@@ -861,13 +851,13 @@
     function buildDailyRollLines(headlines, eff) {
       const cleaned = [...new Set((headlines || []).map(cleanHeadline).filter(Boolean))];
       const majorOnly = cleaned.filter(isMajorMarketHeadline);
-      const picked = (majorOnly.length >= 3 ? majorOnly : cleaned).slice(0, 6);
+      const picked = (majorOnly.length >= 3 ? majorOnly : cleaned).slice(0, 10);
 
       const daySeed = seededHash(`major-roll|${eff.dateKey}`);
       const baseIdx = Math.floor(daySeed * MAJOR_MARKET_THEMES.length);
 
       const items = [...picked];
-      for (let i = 0; i < MAJOR_MARKET_THEMES.length && items.length < 5; i++) {
+      for (let i = 0; i < MAJOR_MARKET_THEMES.length && items.length < 10; i++) {
         const line = MAJOR_MARKET_THEMES[(baseIdx + i) % MAJOR_MARKET_THEMES.length];
         if (!items.includes(line)) {
           items.push(line);
@@ -996,7 +986,7 @@
         if (result.titles.length > 0) {
           collected = [...collected, ...result.titles];
           if (!activeSource) activeSource = result.source;
-          if (new Set(collected.map(cleanHeadline).filter(isMajorMarketHeadline)).size >= 5) break;
+          if (new Set(collected.map(cleanHeadline).filter(isMajorMarketHeadline)).size >= 10) break;
         }
       }
 
