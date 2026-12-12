@@ -15,7 +15,7 @@
       --accent2: #ffd166;
       --sw-yellow: #ffe81f;
       --sw-blue: #4bd5ee;
-      --shrine-gold: #f6c96b;
+      --force: #b388ff;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -206,42 +206,67 @@
     .status-name { font-size: 10px; color: var(--muted); display: block; }
     .status-val { font-size: 14px; font-weight: 700; color: var(--accent2); margin-top: 2px; display: block; }
 
-    .spot-header-row {
-      display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+    .lucky-header-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
     }
 
-    .shrine-badge {
+    .lucky-badge {
       display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-      color: var(--shrine-gold); border: 1px solid rgba(246, 201, 107, 0.45);
+      color: var(--accent2); border: 1px solid rgba(255, 209, 102, 0.45);
       border-radius: 6px; padding: 2px 9px;
     }
 
-    .rare-badge {
-      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
-      color: #fff; background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
-      border-radius: 6px; padding: 2px 8px;
+    .lucky-sub {
+      font-size: 11px; color: var(--muted);
     }
 
-    .shrine-single {
-      background: rgba(5, 8, 22, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px; overflow: hidden;
+    .lucky-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-    .spot-banner {
-      width: 100%; min-height: 112px; padding: 16px 14px;
-      display: flex; flex-direction: column; align-items: center;
-      justify-content: center; text-align: center; gap: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    @media (max-width: 380px) {
+      .lucky-grid { grid-template-columns: 1fr; }
     }
 
-    .spot-symbol { font-size: 32px; line-height: 1; }
-    .spot-cat-tag { font-size: 10px; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.82); }
+    .lucky-item {
+      background: rgba(5, 8, 22, 0.9);
+      border: 1px solid rgba(112, 165, 255, 0.2);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
 
-    .shrine-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
-    .shrine-name { margin: 0; font-size: 15.5px; font-weight: 700; color: #ffffff; }
-    .shrine-loc { font-size: 11px; color: var(--accent2); }
-    .shrine-desc { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+    .lucky-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .lucky-value {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+
+    .lucky-color-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lucky-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
 
     .share-row { margin-top: 12px; display: flex; justify-content: center; }
 
@@ -343,16 +368,17 @@
       </div>
     </section>
 
-    <section class="card" id="spotSection">
-      <div class="spot-header-row" id="spotHeaderRow">
-        <span class="shrine-badge">本日のパワースポット</span>
+    <section class="card" id="luckySection">
+      <div class="lucky-header-row">
+        <span class="lucky-badge">ラッキーコーナー</span>
+        <span class="lucky-sub" id="luckyDateLabel"></span>
       </div>
-      <div id="spotCard"></div>
+      <div class="lucky-grid" id="luckyGrid"></div>
     </section>
 
     <aside class="disclaimer">
       <strong>免責事項：</strong>
-      本アプリのバイオリズム数値、パワースポット案内、および市場ニュースの要約はエンターテインメントおよび情報提供を目的としており、投資助言・売買推奨・ご利益の保証を行うものではありません。最終的な判断はご自身の責任で行ってください。
+      本アプリのバイオリズム数値、ラッキー項目、および市場ニュースの要約はエンターテインメントおよび情報提供を目的としており、投資助言・売買推奨・保証を行うものではありません。最終的な判断はご自身の責任で行ってください。
     </aside>
 
     <section class="ending-stage" aria-label="エンディング演出">
@@ -655,37 +681,42 @@
       { starName: "アルタイル", meaning: "鋭い直感・閃き", raHours: 19.85, decDeg: 8.87, color: "#34d399" }
     ];
 
-    const STANDARD_POWER_SPOTS = [
-      { statusKey: "思考力", category: "JAPAN SHRINE // 伊勢", symbol: "⛩️", bg: "linear-gradient(135deg, #0b2239 0%, #164e63 100%)", region: "三重県伊勢市", name: "伊勢神宮（内宮・皇大神宮）", desc: "深い杉木立と五十鈴川の清流に包まれる神社。静けさの中で思考を整理したいときに。" },
-      { statusKey: "思考力", category: "JAPAN SHRINE // 戸隠", symbol: "🌲⛩️", bg: "linear-gradient(135deg, #052e16 0%, #14532d 100%)", region: "長野県長野市", name: "戸隠神社 奥社", desc: "樹齢400年を超える杉並木が続く霊場。澄んだ山の空気の中で冷静に物事を考えたい日に。" },
-      { statusKey: "思考力", category: "JAPAN TEMPLE // 永平寺", symbol: "🏯", bg: "linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)", region: "福井県永平寺町", name: "大本山 永平寺", desc: "深い山あいに佇む禅の修行道場。雑念を手放し、頭の中をクリアに整えたいときに。" },
-      { statusKey: "思考力", category: "LOCAL SANCTUARY // 深川路地裏", symbol: "🏮", bg: "linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%)", region: "東京都江東区・深川路地裏", name: "深川の小さな鎮守・水神の祠", desc: "地元の人だけが静かに手を合わせる下町の小規模な社。喧騒から離れて落ち着きたいときに。" },
-
-      { statusKey: "判断力", category: "JAPAN SHRINE // 出雲", symbol: "⛩️", bg: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%)", region: "島根県出雲市", name: "出雲大社", desc: "荘厳な拝殿と森の空気が印象的な古社。迷いを断ち切り、判断軸を定めたい日に。" },
-      { statusKey: "判断力", category: "JAPAN SHRINE // 鹿島", symbol: "⚔️⛩️", bg: "linear-gradient(135deg, #0c243c 0%, #1e40af 100%)", region: "茨城県鹿嶋市", name: "鹿島神宮", desc: "武甕槌大神を祀る東国三社のひとつ。決断力と行動の芯をまっすぐ通したいときに。" },
-      { statusKey: "判断力", category: "JAPAN SHRINE // 札幌", symbol: "❄️⛩️", bg: "linear-gradient(135deg, #082f49 0%, #0369a1 100%)", region: "北海道札幌市", name: "北海道神宮", desc: "円山の豊かな原生林に抱かれた開拓の守護社。広い視野で次の選択を見極めたい日に。" },
-      { statusKey: "判断力", category: "LOCAL SANCTUARY // 神流川源流", symbol: "💧🪨", bg: "linear-gradient(135deg, #064e3b 0%, #047857 100%)", region: "群馬県上野村・山あいの集落", name: "神流川源流の小さな石宮・山神社", desc: "渓流のほとりに地元住民が守り続ける小さな石宮。清流の音とともに心を定めたいときに。" },
-
-      { statusKey: "直感力", category: "JAPAN TEMPLE // 高野山", symbol: "☸️", bg: "linear-gradient(135deg, #2e1065 0%, #581c87 100%)", region: "和歌山県高野町", name: "高野山 金剛峯寺・奥之院", desc: "標高約800mの山上聖地。澄んだ空気と静寂の中で直感やインスピレーションを研ぎ澄ませたい日に。" },
-      { statusKey: "直感力", category: "JAPAN SHRINE // 高千穂", symbol: "🌄⛩️", bg: "linear-gradient(135deg, #134e4a 0%, #0f766e 100%)", region: "宮崎県高千穂町", name: "高千穂神社・天岩戸神社", desc: "神話の舞台として知られる渓谷の古社。自然の気配に感性を開きたいときに。" },
-      { statusKey: "直感力", category: "JAPAN SHRINE // 奥秩父", symbol: "🐺⛩️", bg: "linear-gradient(135deg, #172554 0%, #1d4ed8 100%)", region: "埼玉県秩父市", name: "三峯神社", desc: "雲海広がる奥秩父の霊峰に鎮座する神社。研ぎ澄まされた山の空気で感覚を切り替えたい日に。" },
-      { statusKey: "直感力", category: "LOCAL SANCTUARY // 鎌倉谷戸", symbol: "🌿⛩️", bg: "linear-gradient(135deg, #052e16 0%, #166534 100%)", region: "神奈川県鎌倉市・谷戸の奥", name: "苔むす岩窟の小さな弁天社", desc: "観光ルートを外れた谷戸の奥にひっそりと祀られる小社。静かな湧き水の前で閃きを待ちたいときに。" },
-
-      { statusKey: "幸運度", category: "JAPAN TEMPLE // 浅草", symbol: "🏮🏯", bg: "linear-gradient(135deg, #450a0a 0%, #991b1b 100%)", region: "東京都台東区", name: "浅草寺", desc: "長い歴史を持つ都内最古の寺院。活気ある境内で前向きなご縁と巡りを呼び込みたい日に。" },
-      { statusKey: "幸運度", category: "JAPAN SHRINE // 伏見稲荷", symbol: "🦊⛩️", bg: "linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)", region: "京都府京都市伏見区", name: "伏見稲荷大社", desc: "千本鳥居が連なる商売繁盛・五穀豊穣の総本宮。明るいエネルギーで一歩を踏み出したいときに。" },
-      { statusKey: "幸運度", category: "JAPAN SHRINE // 琴平", symbol: "⛵⛩️", bg: "linear-gradient(135deg, #713f12 0%, #b45309 100%)", region: "香川県琴平町", name: "金刀比羅宮", desc: "「こんぴらさん」の名で親しまれる海の守り神。長い石段を登るように着実な運気を掴みたい日に。" },
-      { statusKey: "幸運度", category: "LOCAL SANCTUARY // 能登の岬", symbol: "🌊⛩️", bg: "linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)", region: "石川県能登半島・漁港の岬", name: "潮風吹く小さな恵比須の祠", desc: "地元の漁師たちが大漁と無事を祈る小さな岬の祠。素朴で温かい福を招きたいときに。" },
-
-      { statusKey: "フォース", category: "JAPAN SHRINE // 熊野本宮", symbol: "🐦‍⬛⛩️", bg: "linear-gradient(135deg, #1f1135 0%, #512b58 100%)", region: "和歌山県田辺市", name: "熊野本宮大社", desc: "熊野古道の中心に鎮座する蘇りの聖地。内なるエネルギーを新たに再生させたいときに。" },
-      { statusKey: "フォース", category: "JAPAN SHRINE // 富士山本宮", symbol: "🗻⛩️", bg: "linear-gradient(135deg, #0f172a 0%, #2563eb 100%)", region: "静岡県富士宮市", name: "富士山本宮浅間大社", desc: "富士山の湧水が満ちる浅間神社の総本宮。揺るぎない大地の力を感じたい日に。" },
-      { statusKey: "フォース", category: "JAPAN SHRINE // 霧島", symbol: "🌋⛩️", bg: "linear-gradient(135deg, #4c0519 0%, #9f1239 100%)", region: "鹿児島県霧島市", name: "霧島神宮", desc: "天孫降臨の神話が息づく南九州の古社。朱塗りの社殿と深い森の力に背中を押されたいときに。" },
-      { statusKey: "フォース", category: "LOCAL SANCTUARY // 安曇野の辻", symbol: "🗿🏔️", bg: "linear-gradient(135deg, #1e293b 0%, #475569 100%)", region: "長野県安曇野市・田園の辻", name: "北アルプスを望む双体道祖神", desc: "地元の辻に何百年も立ち続ける小さな石の道祖神。大地に根差した静かな強さを思い出す日に。" }
+    const LUCKY_COLORS = [
+      { name: "コズミック・シアン", hex: "#38bdf8" },
+      { name: "スターダスト・ゴールド", hex: "#ffd166" },
+      { name: "ネビュラ・バイオレット", hex: "#a855f7" },
+      { name: "ルビー・フレア", hex: "#f43f5e" },
+      { name: "エメラルド・オーラ", hex: "#10b981" },
+      { name: "インディゴ・ディープ", hex: "#4f46e5" },
+      { name: "サンセット・アンバー", hex: "#f59e0b" },
+      { name: "ムーンライト・シルバー", hex: "#cbd5e1" }
     ];
 
-    const RARE_POWER_SPOTS = [
-      { statusKey: "レア", category: "RARE CHARM // 会津郷土玩具", symbol: "🐂✨", bg: "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)", region: "福島県会津地方（日本の縁起物）", name: "会津の縁起物「赤べこ」", desc: "【レア出現】災難除けと粘り強さの象徴として愛される郷土玩具。首をゆらゆら揺らしながら福を運ぶ縁起物。" },
-      { statusKey: "レア", category: "RARE WORLD // SEDONA", symbol: "🏜️✨", bg: "linear-gradient(135deg, #7c2d12 0%, #c2410c 100%)", region: "米国アリゾナ州（海外パワースポット）", name: "セドナ（レッドロック）", desc: "【レア出現】赤岩の大地が広がる世界の聖地。スケールの大きなエネルギーで視点を一気に広げたい日に。" },
-      { statusKey: "レア", category: "RARE CHARM // 招福縁起物", symbol: "🐈✨", bg: "linear-gradient(135deg, #581c87 0%, #9333ea 100%)", region: "日本の招福縁起物", name: "右手挙げの招き猫（金運・幸運招来）", desc: "【レア出現】右手で福と巡りを招き入れる日本の定番縁起物。思わぬ好機や嬉しい知らせを受け取りたい日に。" }
+    const LUCKY_WORDS = [
+      "複利", "余白", "冷静", "突破", "巡り", "整える", "仕込み", "本質", "選択", "軽やか"
+    ];
+
+    const LUCKY_GENRES = [
+      "SF・宇宙モノ", "ミステリー・推理", "ドキュメンタリー", "歴史・時代劇",
+      "コメディ・日常", "音楽・ライブ映像", "アート・建築", "グルメ・旅紀行"
+    ];
+
+    const LUCKY_UP_DOWN = ["上（ハイ・上段・上昇）", "下（ロー・下段・深掘り）"];
+    const LUCKY_LEFT_RIGHT = ["左（レフト・左側・先回り）", "右（ライト・右側・確認）"];
+
+    const LUCKY_FLAVORS = [
+      "ブラックペッパー", "柚子・シトラス", "抹茶・緑茶", "バニラ・キャラメル",
+      "ジンジャー・スパイス", "塩・ミネラル", "ミント・ハーブ", "シナモン・カカオ"
+    ];
+
+    const LUCKY_DRINKS = [
+      "炭酸水・トニック", "ブラックコーヒー", "ほうじ茶・緑茶", "クラフトコーラ",
+      "ハーブティー", "トマト・野菜ジュース", "カフェラテ", "白湯・ミネラルウォーター"
+    ];
+
+    const LUCKY_RAMENS = [
+      "醤油ラーメン", "味噌ラーメン", "塩ラーメン", "豚骨ラーメン",
+      "鶏白湯ラーメン", "魚介つけ麺", "担々麺", "中華そば"
     ];
 
     let latestStatuses = [];
@@ -826,44 +857,72 @@
       container.innerHTML = statuses.map((s) => `<div class="status-chip"><span class="status-name">${s.name}</span><span class="status-val">${s.val}</span></div>`).join("");
     }
 
-    function renderSinglePowerSpot(birthStr, statuses) {
-      const spotCard = document.getElementById("spotCard");
-      const spotHeaderRow = document.getElementById("spotHeaderRow");
-      if (!spotCard) return;
+    function pickBySeed(list, key) {
+      const idx = Math.floor(seededHash(key) * list.length);
+      return list[idx] || list[0];
+    }
 
-      const todayStr = getEffectiveJstDateKey().dateKey;
-      const isRare = seededHash(`${birthStr}|${todayStr}|rare-check`) < 0.14;
+    function renderLuckyCorner(birthStr) {
+      const gridEl = document.getElementById("luckyGrid");
+      const dateLabelEl = document.getElementById("luckyDateLabel");
+      if (!gridEl) return;
 
-      let spot;
-      if (isRare) {
-        const rareIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|rare-pick`) * RARE_POWER_SPOTS.length);
-        spot = RARE_POWER_SPOTS[rareIdx] || RARE_POWER_SPOTS[0];
-      } else {
-        const topStatus = [...statuses].sort((a, b) => b.val - a.val)[0] || { name: "思考力" };
-        const matching = STANDARD_POWER_SPOTS.filter((p) => p.statusKey === topStatus.name);
-        const pickIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|spot`) * matching.length);
-        spot = matching[pickIdx] || STANDARD_POWER_SPOTS[0];
-      }
+      const eff = getEffectiveJstDateKey();
+      if (dateLabelEl) dateLabelEl.textContent = eff.dateText;
 
-      if (spotHeaderRow) {
-        spotHeaderRow.innerHTML = isRare
-          ? `<span class="shrine-badge">本日のパワースポット</span><span class="rare-badge">RARE // 特別出現</span>`
-          : `<span class="shrine-badge">本日のパワースポット</span>`;
-      }
+      const base = `${birthStr}|${eff.dateKey}`;
+      const num1 = Math.floor(seededHash(`${base}|n1`) * 9) + 1;
+      const num2 = Math.floor(seededHash(`${base}|n2`) * 9) + 1;
+      const luckyNumber = `${num1} / ${num2}`;
 
-      spotCard.innerHTML = `
-        <article class="shrine-single">
-          <div class="spot-banner" style="background: ${spot.bg};">
-            <span class="spot-symbol" aria-hidden="true">${spot.symbol}</span>
-            <span class="spot-cat-tag">${spot.category}</span>
+      const luckyColor = pickBySeed(LUCKY_COLORS, `${base}|color`);
+
+      const h1 = String(Math.floor(seededHash(`${base}|th1`) * 12) + 8).padStart(2, "0");
+      const m1 = String(Math.floor(seededHash(`${base}|tm1`) * 60)).padStart(2, "0");
+      const h2 = String(Math.min(23, Number(h1) + 2 + Math.floor(seededHash(`${base}|th2`) * 3))).padStart(2, "0");
+      const m2 = String(Math.floor(seededHash(`${base}|tm2`) * 60)).padStart(2, "0");
+      const luckyTime = `${h1}:${m1} 〜 ${h2}:${m2}`;
+
+      const luckyWord = pickBySeed(LUCKY_WORDS, `${base}|word`);
+      const luckyGenre = pickBySeed(LUCKY_GENRES, `${base}|genre`);
+      const luckyUpDown = pickBySeed(LUCKY_UP_DOWN, `${base}|ud`);
+      const luckyLeftRight = pickBySeed(LUCKY_LEFT_RIGHT, `${base}|lr`);
+      const luckyFlavor = pickBySeed(LUCKY_FLAVORS, `${base}|flavor`);
+      const luckyDrink = pickBySeed(LUCKY_DRINKS, `${base}|drink`);
+      const luckyRamen = pickBySeed(LUCKY_RAMENS, `${base}|ramen`);
+
+      const items = [
+        { label: "① ラッキーナンバー", value: luckyNumber },
+        { label: "② ラッキーカラー", colorObj: luckyColor },
+        { label: "③ ラッキータイム", value: luckyTime },
+        { label: "④ ラッキーワード", value: luckyWord },
+        { label: "⑤ ラッキージャンル", value: luckyGenre },
+        { label: "⑥ ラッキー上下", value: luckyUpDown },
+        { label: "⑦ ラッキー左右", value: luckyLeftRight },
+        { label: "⑧ ラッキーフレーバー", value: luckyFlavor },
+        { label: "⑨ ラッキードリンク", value: luckyDrink },
+        { label: "⑩ ラッキーラーメン", value: luckyRamen }
+      ];
+
+      gridEl.innerHTML = items.map((it) => {
+        if (it.colorObj) {
+          return `
+            <div class="lucky-item">
+              <span class="lucky-label">${it.label}</span>
+              <span class="lucky-value lucky-color-row">
+                <span class="lucky-swatch" style="background:${it.colorObj.hex};"></span>
+                <span>${it.colorObj.name}</span>
+              </span>
+            </div>
+          `;
+        }
+        return `
+          <div class="lucky-item">
+            <span class="lucky-label">${it.label}</span>
+            <span class="lucky-value">${it.value}</span>
           </div>
-          <div class="shrine-body">
-            <h3 class="shrine-name">${spot.name}</h3>
-            <span class="shrine-loc">${spot.region}</span>
-            <p class="shrine-desc">${spot.desc}</p>
-          </div>
-        </article>
-      `;
+        `;
+      }).join("");
     }
 
     const xShareBtn = document.getElementById("xShareBtn");
@@ -871,7 +930,7 @@
       xShareBtn.addEventListener("click", () => {
         if (!latestStatuses || latestStatuses.length === 0) return;
         const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
-        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #パワースポット https://sf-app.lolipop-now.app`;
+        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム https://sf-app.lolipop-now.app`;
         window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`, "_blank", "noopener,noreferrer");
       });
     }
@@ -886,7 +945,7 @@
       renderStatusChips(statuses);
       drawAccurateCelestialMap(statuses);
       drawPentagonRadar(statuses);
-      renderSinglePowerSpot(birthVal, statuses);
+      renderLuckyCorner(birthVal);
     }
 
     setInterval(() => {
