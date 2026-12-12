@@ -15,512 +15,265 @@
       --accent2: #ffd166;
       --sw-yellow: #ffe81f;
       --sw-blue: #4bd5ee;
-      --force: #b388ff;
       --shrine-gold: #f6c96b;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
+      min-height: 100vh; overflow-x: hidden;
     }
 
     #starfield {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
     }
 
     .app {
-      position: relative;
-      z-index: 1;
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 16px 14px 48px;
+      position: relative; z-index: 1;
+      max-width: 540px; margin: 0 auto; padding: 16px 14px 48px;
     }
 
     header {
-      text-align: center;
-      padding: 10px 8px 14px;
+      text-align: center; padding: 10px 8px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       margin-bottom: 14px;
     }
 
     h1 {
-      margin: 0 0 10px;
-      font-size: 26px;
-      letter-spacing: 0.06em;
+      margin: 0 0 10px; font-size: 26px; letter-spacing: 0.06em;
       background: linear-gradient(90deg, #ffffff 0%, #5ce1ff 55%, #ffe81f 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
     .audio-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
       background: rgba(92, 225, 255, 0.12);
       border: 1px solid rgba(92, 225, 255, 0.35);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 12px;
-      color: var(--accent);
-      cursor: pointer;
+      border-radius: 999px; padding: 6px 14px;
+      font-size: 12px; color: var(--accent); cursor: pointer;
     }
 
     .crawl-box {
-      position: relative;
-      background: #02030a;
+      position: relative; background: #02030a;
       border: 1px solid rgba(255, 232, 31, 0.35);
-      border-radius: 14px;
-      padding: 12px 12px 10px;
-      margin-bottom: 12px;
-      overflow: hidden;
+      border-radius: 14px; padding: 12px 12px 10px;
+      margin-bottom: 12px; overflow: hidden;
     }
 
     .crawl-header {
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      font-size: 11px;
-      color: var(--sw-yellow);
-      letter-spacing: 0.08em;
-      margin-bottom: 6px;
-      position: relative;
-      z-index: 4;
+      display: flex; justify-content: flex-start; align-items: center;
+      font-size: 11px; color: var(--sw-yellow); letter-spacing: 0.08em;
+      margin-bottom: 6px; position: relative; z-index: 4;
     }
 
     .crawl-viewport {
-      position: relative;
-      height: 300px;
-      overflow: hidden;
-      perspective: 260px;
-      perspective-origin: 50% 24%;
-      background: #02030a;
+      position: relative; height: 300px; overflow: hidden;
+      perspective: 260px; perspective-origin: 50% 24%; background: #02030a;
     }
 
     .crawl-fade-top {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 92px;
+      position: absolute; top: 0; left: 0; right: 0; height: 92px;
       background: linear-gradient(to bottom, #02030a 18%, rgba(2, 3, 10, 0) 100%);
-      z-index: 3;
-      pointer-events: none;
+      z-index: 3; pointer-events: none;
     }
 
     .crawl-fade-bottom {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 24px;
+      position: absolute; bottom: 0; left: 0; right: 0; height: 24px;
       background: linear-gradient(to top, #02030a 10%, rgba(2, 3, 10, 0) 100%);
-      z-index: 3;
-      pointer-events: none;
+      z-index: 3; pointer-events: none;
     }
 
     .crawl-stage {
-      position: absolute;
-      left: 50%;
-      bottom: 0;
-      width: 92%;
-      height: 100%;
-      transform-origin: 50% 100%;
-      transform: translateX(-50%) rotateX(40deg);
+      position: absolute; left: 50%; bottom: 0; width: 92%; height: 100%;
+      transform-origin: 50% 100%; transform: translateX(-50%) rotateX(40deg);
     }
 
     .crawl-track {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      font-size: 15.5px;
-      font-weight: 700;
-      line-height: 1.9;
-      letter-spacing: 0.04em;
-      color: var(--sw-yellow);
-      text-align: justify;
-      white-space: pre-line;
-      will-change: transform;
+      position: absolute; left: 0; right: 0; top: 0;
+      font-size: 15.5px; font-weight: 700; line-height: 1.9;
+      letter-spacing: 0.04em; color: var(--sw-yellow);
+      text-align: justify; white-space: pre-line; will-change: transform;
     }
 
     .sw-intro-blue {
-      display: block;
-      text-align: center;
-      color: var(--sw-blue);
-      font-weight: 600;
-      font-size: 14.5px;
-      letter-spacing: 0.06em;
-      margin-bottom: 16px;
+      display: block; text-align: center; color: var(--sw-blue);
+      font-weight: 600; font-size: 14.5px; letter-spacing: 0.06em; margin-bottom: 16px;
     }
 
     .sw-episode-block {
-      display: block;
-      text-align: center;
-      margin-bottom: 16px;
-      line-height: 1.5;
+      display: block; text-align: center; margin-bottom: 16px; line-height: 1.5;
     }
 
-    .sw-episode-num {
-      display: block;
-      font-size: 14px;
-      letter-spacing: 0.12em;
-    }
-
-    .sw-episode-main {
-      display: block;
-      font-size: 19px;
-      letter-spacing: 0.1em;
-      margin-top: 2px;
-    }
+    .sw-episode-num { display: block; font-size: 14px; letter-spacing: 0.12em; }
+    .sw-episode-main { display: block; font-size: 19px; letter-spacing: 0.1em; margin-top: 2px; }
 
     .crawl-controls {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 8px;
-      position: relative;
-      z-index: 4;
+      display: flex; justify-content: flex-end; gap: 8px;
+      margin-top: 8px; position: relative; z-index: 4;
     }
 
     .mini-btn {
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 11px;
-      cursor: pointer;
+      color: var(--muted); border-radius: 8px; padding: 5px 10px;
+      font-size: 11px; cursor: pointer;
     }
 
-    .mini-btn.active {
-      color: var(--sw-yellow);
-      border-color: var(--sw-yellow);
-    }
+    .mini-btn.active { color: var(--sw-yellow); border-color: var(--sw-yellow); }
 
     .below-crawl-lead {
-      margin: 0 2px 10px;
-      font-size: 13px;
-      line-height: 1.65;
-      color: var(--text);
-      text-align: center;
+      margin: 0 2px 10px; font-size: 13px; line-height: 1.65;
+      color: var(--text); text-align: center;
     }
 
     .card {
-      background: var(--panel);
-      border: 1px solid var(--panel-border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 16px;
+      background: var(--panel); border: 1px solid var(--panel-border);
+      border-radius: 16px; padding: 14px; margin-bottom: 16px;
     }
 
-    .input-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .input-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
     input[type="date"] {
-      flex: 1 1 170px;
-      background: rgba(5, 8, 20, 0.95);
+      flex: 1 1 170px; background: rgba(5, 8, 20, 0.95);
       border: 1px solid rgba(92, 225, 255, 0.45);
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: #fff;
-      font-size: 15px;
+      border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 15px;
     }
 
     .primary-btn {
       background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
-      border: none;
-      border-radius: 10px;
-      padding: 11px 18px;
-      color: #060916;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      white-space: nowrap;
+      border: none; border-radius: 10px; padding: 11px 18px;
+      color: #060916; font-weight: 700; font-size: 14px;
+      cursor: pointer; white-space: nowrap;
     }
 
-    .save-note {
-      margin: 8px 2px 0;
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .save-note { margin: 8px 2px 0; font-size: 11px; color: var(--muted); }
 
     .astro-heading {
-      text-align: center;
-      margin: 0 0 4px;
-      font-size: 18px;
-      line-height: 1.45;
-      color: var(--accent);
-      white-space: pre-line;
-      letter-spacing: 0.05em;
+      text-align: center; margin: 0 0 4px; font-size: 18px; line-height: 1.45;
+      color: var(--accent); white-space: pre-line; letter-spacing: 0.05em;
     }
 
     .astro-sub {
-      text-align: center;
-      margin: 0 0 12px;
-      font-size: 11.5px;
-      color: var(--muted);
+      text-align: center; margin: 0 0 12px; font-size: 11.5px; color: var(--muted);
     }
 
     .astro-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      align-items: stretch;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch;
     }
 
-    @media (max-width: 410px) {
-      .astro-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 410px) { .astro-grid { grid-template-columns: 1fr; } }
 
     .viz-box {
       background: rgba(4, 7, 19, 0.92);
       border: 1px solid rgba(112, 165, 255, 0.2);
-      border-radius: 12px;
-      padding: 8px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
+      border-radius: 12px; padding: 8px 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     }
 
     .viz-label {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 4px;
-      text-align: center;
-      line-height: 1.45;
+      font-size: 10px; color: var(--muted); margin-top: 4px;
+      text-align: center; line-height: 1.45;
     }
 
     .star-legend {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(5, 8, 22, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 10.5px;
-      line-height: 1.6;
-      color: var(--muted);
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+      background: rgba(5, 8, 22, 0.72); border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10.5px; line-height: 1.6; color: var(--muted);
     }
 
-    .star-legend-item {
-      display: inline-block;
-      margin-right: 10px;
-    }
+    .star-legend-item { display: inline-block; margin-right: 10px; }
+    .star-legend-name { color: var(--accent); font-weight: 700; }
 
-    .star-legend-name {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    canvas.astro-canvas {
-      width: 100%;
-      max-width: 230px;
-      height: auto;
-      display: block;
-    }
+    canvas.astro-canvas { width: 100%; max-width: 230px; height: auto; display: block; }
 
     .status-list {
-      margin-top: 10px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      text-align: center;
+      margin-top: 10px; display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 6px; text-align: center;
     }
 
-    @media (max-width: 400px) {
-      .status-list {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
+    @media (max-width: 400px) { .status-list { grid-template-columns: repeat(3, 1fr); } }
 
     .status-chip {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 9px;
-      padding: 6px 4px;
+      border-radius: 9px; padding: 6px 4px;
     }
 
-    .status-name {
-      font-size: 10px;
-      color: var(--muted);
-      display: block;
-    }
-
-    .status-val {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--accent2);
-      margin-top: 2px;
-      display: block;
-    }
+    .status-name { font-size: 10px; color: var(--muted); display: block; }
+    .status-val { font-size: 14px; font-weight: 700; color: var(--accent2); margin-top: 2px; display: block; }
 
     .spot-header-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
     }
 
     .shrine-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--shrine-gold);
-      border: 1px solid rgba(246, 201, 107, 0.45);
-      border-radius: 6px;
-      padding: 2px 9px;
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--shrine-gold); border: 1px solid rgba(246, 201, 107, 0.45);
+      border-radius: 6px; padding: 2px 9px;
     }
 
     .rare-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #fff;
-      background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
-      border-radius: 6px;
-      padding: 2px 8px;
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      color: #fff; background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+      border-radius: 6px; padding: 2px 8px;
     }
 
     .shrine-single {
       background: rgba(5, 8, 22, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      overflow: hidden;
+      border-radius: 12px; overflow: hidden;
     }
 
-    .spot-photo {
-      width: 100%;
-      height: 175px;
-      object-fit: cover;
-      display: block;
-      background: #0b1226;
+    .spot-banner {
+      width: 100%; min-height: 112px; padding: 16px 14px;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; gap: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .shrine-body {
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .spot-symbol { font-size: 32px; line-height: 1; }
+    .spot-cat-tag { font-size: 10px; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.82); }
 
-    .shrine-name {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffffff;
-    }
+    .shrine-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .shrine-name { margin: 0; font-size: 15.5px; font-weight: 700; color: #ffffff; }
+    .shrine-loc { font-size: 11px; color: var(--accent2); }
+    .shrine-desc { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
 
-    .shrine-loc {
-      font-size: 11px;
-      color: var(--accent2);
-    }
-
-    .shrine-desc {
-      margin: 3px 0 0;
-      font-size: 12px;
-      line-height: 1.6;
-      color: var(--muted);
-    }
-
-    .share-row {
-      margin-top: 12px;
-      display: flex;
-      justify-content: center;
-    }
+    .share-row { margin-top: 12px; display: flex; justify-content: center; }
 
     .x-share-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      max-width: 320px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(92, 225, 255, 0.5);
-      color: #ffffff;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; max-width: 320px; background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(92, 225, 255, 0.5); color: #ffffff;
+      border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
 
     .disclaimer {
-      font-size: 11px;
-      line-height: 1.65;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 18px;
+      font-size: 11px; line-height: 1.65; color: var(--muted);
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px; padding: 12px; margin-bottom: 18px;
     }
 
     .ending-stage {
-      position: relative;
-      overflow: visible;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      height: 160px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
+      position: relative; height: 160px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
     }
 
-    #endingStars {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
+    #endingStars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
     .force-phrase {
-      position: relative;
-      z-index: 2;
-      font-size: 19px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      color: #fff;
-      padding: 0 12px;
+      position: relative; z-index: 2; font-size: 19px; font-weight: 600;
+      letter-spacing: 0.12em; color: #fff; padding: 0 12px;
       animation: forceBlink 3.2s infinite ease-in-out;
     }
 
     @keyframes forceBlink {
-      0%, 100% {
-        opacity: 0.25;
-        transform: scale(0.98);
-      }
-      50% {
-        opacity: 1;
-        transform: scale(1.02);
-      }
+      0%, 100% { opacity: 0.25; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.02); }
     }
   </style>
 </head>
@@ -581,7 +334,6 @@
       </div>
 
       <div class="star-legend" id="starLegend"></div>
-
       <div class="status-list" id="statusChips"></div>
 
       <div class="share-row">
@@ -618,12 +370,11 @@
       const y = shifted.getUTCFullYear();
       const m = String(shifted.getUTCMonth() + 1).padStart(2, "0");
       const d = String(shifted.getUTCDate()).padStart(2, "0");
-      const weekday = shifted.getUTCDay();
       const weekdaysEn3 = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
       return {
         dateKey: `${y}-${m}-${d}`,
         dotKey: `${y}.${m}.${d}`,
-        wdEn: weekdaysEn3[weekday],
+        wdEn: weekdaysEn3[shifted.getUTCDay()],
         dateText: `${y}年${shifted.getUTCMonth() + 1}月${shifted.getUTCDate()}日`
       };
     }
@@ -645,9 +396,7 @@
     function saveBirthDate(val) {
       if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
       memoryBirthDate = val;
-      try {
-        window.localStorage.setItem(BIRTH_STORAGE_KEY, val);
-      } catch (_) {}
+      try { window.localStorage.setItem(BIRTH_STORAGE_KEY, val); } catch (_) {}
     }
 
     class FloatingPlanetSynth {
@@ -659,25 +408,17 @@
         this.bpm = 84;
         const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00, B5 = 987.77, C6 = 1046.50;
         this.lead = [
-          [C5, 8], [E5, 8], [G5, 8], [B5, 8],
-          [A5, 10], [G5, 6], [E5, 16],
-          [F5, 8], [A5, 8], [C6, 8], [B5, 8],
-          [G5, 10], [E5, 6], [D5, 16],
-          [E5, 8], [G5, 8], [B5, 8], [C6, 8],
-          [A5, 10], [G5, 6], [E5, 16],
-          [F5, 8], [G5, 8], [A5, 8], [B5, 8],
-          [C6, 24], [0, 8]
+          [C5, 8], [E5, 8], [G5, 8], [B5, 8], [A5, 10], [G5, 6], [E5, 16],
+          [F5, 8], [A5, 8], [C6, 8], [B5, 8], [G5, 10], [E5, 6], [D5, 16],
+          [E5, 8], [G5, 8], [B5, 8], [C6, 8], [A5, 10], [G5, 6], [E5, 16],
+          [F5, 8], [G5, 8], [A5, 8], [B5, 8], [C6, 24], [0, 8]
         ];
         const C3 = 130.81, A2 = 110.00, F2 = 87.31, G2 = 98.00, E2 = 82.41;
         this.bass = [
-          [C3, 16], [E2, 16],
-          [A2, 16], [E2, 16],
-          [F2, 16], [C3, 16],
-          [G2, 16], [G2, 16],
-          [C3, 16], [E2, 16],
-          [A2, 16], [E2, 16],
-          [F2, 16], [G2, 16],
-          [C3, 32]
+          [C3, 16], [E2, 16], [A2, 16], [E2, 16],
+          [F2, 16], [C3, 16], [G2, 16], [G2, 16],
+          [C3, 16], [E2, 16], [A2, 16], [E2, 16],
+          [F2, 16], [G2, 16], [C3, 32]
         ];
       }
 
@@ -687,42 +428,16 @@
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return false;
             this.ctx = new AudioCtx();
-
             this.lowpass = this.ctx.createBiquadFilter();
             this.lowpass.type = "lowpass";
             this.lowpass.frequency.setValueAtTime(1180, this.ctx.currentTime);
-            this.lowpass.Q.setValueAtTime(0.45, this.ctx.currentTime);
-
-            const delayNode = this.ctx.createDelay(0.45);
-            delayNode.delayTime.setValueAtTime(0.18, this.ctx.currentTime);
-
-            const echoGain = this.ctx.createGain();
-            echoGain.gain.setValueAtTime(0.08, this.ctx.currentTime);
-
-            const feedback = this.ctx.createGain();
-            feedback.gain.setValueAtTime(0.05, this.ctx.currentTime);
-
             this.lowpass.connect(this.ctx.destination);
-            this.lowpass.connect(delayNode);
-            delayNode.connect(echoGain);
-            echoGain.connect(this.ctx.destination);
-            echoGain.connect(feedback);
-            feedback.connect(delayNode);
           }
-
-          if (this.ctx.state === "suspended" && typeof this.ctx.resume === "function") {
-            this.ctx.resume().catch(() => {});
-          }
-
-          if (this.isPlaying) {
-            this.stop();
-          } else {
-            this.start();
-          }
+          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          if (this.isPlaying) this.stop();
+          else this.start();
           return this.isPlaying;
-        } catch (_) {
-          return false;
-        }
+        } catch (_) { return false; }
       }
 
       playFloatNote(freq, durationSec, peakGain, waveType) {
@@ -732,10 +447,9 @@
         const gain = this.ctx.createGain();
         osc.type = waveType;
         osc.frequency.setValueAtTime(freq, now);
-        const attack = Math.min(0.18, durationSec * 0.3);
         const endAt = now + Math.max(0.05, durationSec);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(peakGain, now + attack);
+        gain.gain.linearRampToValueAtTime(peakGain, now + Math.min(0.18, durationSec * 0.3));
         gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
         osc.connect(gain);
         gain.connect(this.lowpass);
@@ -753,17 +467,14 @@
           if (lRem <= 0) {
             const [freq, len] = this.lead[lIdx % this.lead.length];
             this.playFloatNote(freq, len * unitSec * 1.15, 0.2, "sine");
-            lRem = len;
-            lIdx++;
+            lRem = len; lIdx++;
           }
           if (bRem <= 0) {
             const [bFreq, bLen] = this.bass[bIdx % this.bass.length];
             this.playFloatNote(bFreq, bLen * unitSec * 1.1, 0.16, "triangle");
-            bRem = bLen;
-            bIdx++;
+            bRem = bLen; bIdx++;
           }
-          lRem--;
-          bRem--;
+          lRem--; bRem--;
           this.timerId = setTimeout(step, unitSec * 1000);
         };
         step();
@@ -771,23 +482,17 @@
 
       stop() {
         this.isPlaying = false;
-        if (this.timerId) {
-          clearTimeout(this.timerId);
-          this.timerId = null;
-        }
+        if (this.timerId) { clearTimeout(this.timerId); this.timerId = null; }
       }
     }
 
     const planetBgm = new FloatingPlanetSynth();
     const bgmBtn = document.getElementById("bgmToggle");
-    const bgmLabel = document.getElementById("bgmLabel");
-    const bgmIcon = document.getElementById("bgmIcon");
-
     if (bgmBtn) {
       bgmBtn.addEventListener("click", () => {
         const playing = planetBgm.toggle();
-        if (bgmIcon) bgmIcon.textContent = playing ? "■" : "♪";
-        if (bgmLabel) bgmLabel.textContent = playing ? "BGM：再生中（タップで停止）" : "BGM：タップで再生";
+        document.getElementById("bgmIcon").textContent = playing ? "■" : "♪";
+        document.getElementById("bgmLabel").textContent = playing ? "BGM：再生中（タップで停止）" : "BGM：タップで再生";
       });
     }
 
@@ -809,10 +514,8 @@
     let dateInfo = getFormattedDateAndWeekday();
     if (episodeTitle) episodeTitle.textContent = dateInfo.label;
 
-    const GOOGLE_FINANCE_RSS_LIST = [
-      "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%97%A5%E9%8A%80+OR+FRB&hl=ja&gl=JP&ceid=JP:ja",
-      "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ja&gl=JP&ceid=JP:ja"
-    ];
+    const GOOGLE_FINANCE_RSS =
+      "https://news.google.com/rss/search?q=%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%97%A5%E9%8A%80+OR+FRB&hl=ja&gl=JP&ceid=JP:ja";
 
     const MAJOR_MARKET_THEMES = [
       "日経平均株価とTOPIXの大型株動向：半導体・AI関連と主力輸出株の攻防、海外勢の売買フローと節目攻防が焦点",
@@ -828,21 +531,13 @@
     ];
 
     function cleanHeadline(rawTitle = "") {
-      return String(rawTitle)
-        .replace(/\s*-\s*[^-]+$/, "")
-        .replace(/<[^>]*>/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
+      return String(rawTitle).replace(/\s*-\s*[^-]+$/, "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
     }
 
     function isMajorMarketHeadline(title) {
       if (!title || title.length < 8) return false;
-      const majorKeywords = [
-        "日経", "ダウ", "S&P", "ナスダック", "株", "ドル", "円", "為替",
-        "日銀", "FRB", "金利", "国債", "決算", "業績", "原油", "金", "先物",
-        "ETF", "投資", "相場", "市場", "経済", "GDP", "インフレ", "雇用"
-      ];
-      return majorKeywords.some((k) => title.includes(k));
+      const keys = ["日経", "ダウ", "S&P", "ナスダック", "株", "ドル", "円", "為替", "日銀", "FRB", "金利", "国債", "決算", "業績", "原油", "金", "先物", "ETF", "投資", "相場", "市場", "経済", "GDP", "インフレ", "雇用"];
+      return keys.some((k) => title.includes(k));
     }
 
     let crawlSpeedPxPerSec = 16;
@@ -852,8 +547,7 @@
 
     function setInitialCrawlPosition() {
       if (!crawlTrack || !crawlViewport) return;
-      const vpH = crawlViewport.clientHeight || 300;
-      crawlY = vpH;
+      crawlY = crawlViewport.clientHeight || 300;
       crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
     }
 
@@ -870,16 +564,13 @@
       const cleaned = [...new Set((headlines || []).map(cleanHeadline).filter(Boolean))];
       const majorOnly = cleaned.filter(isMajorMarketHeadline);
       const picked = (majorOnly.length >= 3 ? majorOnly : cleaned).slice(0, 10);
-
       const daySeed = seededHash(`major-roll|${eff.dateKey}`);
       const baseIdx = Math.floor(daySeed * MAJOR_MARKET_THEMES.length);
 
       const items = [...picked];
       for (let i = 0; i < MAJOR_MARKET_THEMES.length && items.length < 10; i++) {
         const line = MAJOR_MARKET_THEMES[(baseIdx + i) % MAJOR_MARKET_THEMES.length];
-        if (!items.includes(line)) {
-          items.push(line);
-        }
+        if (!items.includes(line)) items.push(line);
       }
 
       const lead = `銀河の金融宙域は今、新たな局面に突入した。${eff.dateText}のマーケット航路を揺るがす重要ニュースは次の通りだ。\n\n`;
@@ -894,7 +585,6 @@
       if (episodeTitle) episodeTitle.textContent = dateInfo.label;
 
       crawlTrack.innerHTML = "";
-
       const blueLead = document.createElement("span");
       blueLead.className = "sw-intro-blue";
       blueLead.textContent = "A long time ago in a market far,\nfar away....";
@@ -909,103 +599,24 @@
       storyBody.textContent = buildDailyRollLines(headlines, dateInfo);
       crawlTrack.appendChild(storyBody);
 
-      if (!hasStartedScrolling) {
-        setInitialCrawlPosition();
-      }
-    }
-
-    function fetchWithAbortTimeout(url, ms = 3500) {
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = setTimeout(() => {
-        if (controller) controller.abort();
-      }, ms);
-
-      return fetch(url, {
-        cache: "no-store",
-        signal: controller ? controller.signal : undefined
-      }).finally(() => clearTimeout(timer));
-    }
-
-    function parseXmlTitles(xmlString) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(xmlString, "text/xml");
-      return [...doc.querySelectorAll("item > title")].map((el) => el.textContent || "");
-    }
-
-    function buildCacheBustedUrl(baseUrl, effKey) {
-      const nonce = `${encodeURIComponent(effKey)}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const sep = baseUrl.includes("?") ? "&" : "?";
-      return `${baseUrl}${sep}_=${nonce}`;
-    }
-
-    async function fetchSingleFeedTitles(rssUrl, effKey) {
-      try {
-        const u = buildCacheBustedUrl(
-          `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`,
-          effKey
-        );
-        const res = await fetchWithAbortTimeout(u, 3500);
-        if (res && res.ok) {
-          const data = await res.json();
-          if (data && Array.isArray(data.items) && data.items.length > 0) {
-            return data.items.map((it) => it.title || "");
-          }
-        }
-      } catch (_) {}
-
-      try {
-        const u = buildCacheBustedUrl(
-          `https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`,
-          effKey
-        );
-        const res = await fetchWithAbortTimeout(u, 3500);
-        if (res && res.ok) {
-          const data = await res.json();
-          if (data && typeof data.contents === "string" && data.contents.length > 0) {
-            const titles = parseXmlTitles(data.contents);
-            if (titles.length > 0) {
-              return titles;
-            }
-          }
-        }
-      } catch (_) {}
-
-      const proxies = [
-        `https://corsproxy.io/?${encodeURIComponent(rssUrl)}`,
-        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rssUrl)}`
-      ];
-
-      for (const proxyUrl of proxies) {
-        try {
-          const res = await fetchWithAbortTimeout(buildCacheBustedUrl(proxyUrl, effKey), 3500);
-          if (res && res.ok) {
-            const xmlText = await res.text();
-            const titles = parseXmlTitles(xmlText);
-            if (titles.length > 0) {
-              return titles;
-            }
-          }
-        } catch (_) {}
-      }
-
-      return [];
+      if (!hasStartedScrolling) setInitialCrawlPosition();
     }
 
     async function fetchMarketNews() {
-      const eff = getEffectiveJstDateKey();
       renderStarWarsCrawl([]);
-
-      let collected = [];
-
-      for (const rssUrl of GOOGLE_FINANCE_RSS_LIST) {
-        const titles = await fetchSingleFeedTitles(rssUrl, eff.dateKey);
-        if (titles.length > 0) {
-          collected = [...collected, ...titles];
-          if (new Set(collected.map(cleanHeadline).filter(isMajorMarketHeadline)).size >= 10) break;
+      try {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = setTimeout(() => { if (controller) controller.abort(); }, 3000);
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(GOOGLE_FINANCE_RSS)}`;
+        const res = await fetch(apiUrl, { cache: "no-store", signal: controller ? controller.signal : undefined });
+        clearTimeout(timer);
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.items) && data.items.length > 0) {
+            renderStarWarsCrawl(data.items.map((it) => it.title || ""));
+          }
         }
-      }
-
-      renderStarWarsCrawl(collected);
+      } catch (_) {}
     }
 
     const speedSlowBtn = document.getElementById("speedSlowBtn");
@@ -1014,24 +625,20 @@
 
     if (speedSlowBtn) {
       speedSlowBtn.addEventListener("click", () => {
-        crawlSpeedPxPerSec = 16;
-        crawlPaused = false;
+        crawlSpeedPxPerSec = 16; crawlPaused = false;
         speedSlowBtn.classList.add("active");
-        if (speedVerySlowBtn) speedVerySlowBtn.classList.remove("active");
-        if (pauseCrawlBtn) pauseCrawlBtn.classList.remove("active");
+        speedVerySlowBtn.classList.remove("active");
+        pauseCrawlBtn.classList.remove("active");
       });
     }
-
     if (speedVerySlowBtn) {
       speedVerySlowBtn.addEventListener("click", () => {
-        crawlSpeedPxPerSec = 9;
-        crawlPaused = false;
+        crawlSpeedPxPerSec = 9; crawlPaused = false;
         speedVerySlowBtn.classList.add("active");
-        if (speedSlowBtn) speedSlowBtn.classList.remove("active");
-        if (pauseCrawlBtn) pauseCrawlBtn.classList.remove("active");
+        speedSlowBtn.classList.remove("active");
+        pauseCrawlBtn.classList.remove("active");
       });
     }
-
     if (pauseCrawlBtn) {
       pauseCrawlBtn.addEventListener("click", () => {
         crawlPaused = !crawlPaused;
@@ -1040,7 +647,6 @@
     }
 
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
-
     const REAL_CELESTIAL_STARS = [
       { starName: "ポラリス", meaning: "軸となるフォース", raHours: 2.53, decDeg: 89.26, color: "#e879f9" },
       { starName: "アルデバラン", meaning: "冷静な分析・思考", raHours: 4.60, decDeg: 16.51, color: "#5ce1ff" },
@@ -1049,57 +655,328 @@
       { starName: "アルタイル", meaning: "鋭い直感・閃き", raHours: 19.85, decDeg: 8.87, color: "#34d399" }
     ];
 
-    const ERROR_FALLBACK_SVG =
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180" viewBox="0 0 600 180"><defs><linearGradient id="errBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1329"/><stop offset="100%" stop-color="#1b1438"/></linearGradient></defs><rect width="600" height="180" fill="url(#errBg)"/><text x="300" y="96" fill="#ffd166" font-family="sans-serif" font-size="14" text-anchor="middle">PHOTO LOAD ERROR</text></svg>`
-      );
-
-    // 通常枠：全国各地の神社仏閣 ＋ 地元の人しか知らない小規模スポット（すべて異なる写真）
     const STANDARD_POWER_SPOTS = [
-      {
-        statusKey: "思考力",
-        region: "三重県伊勢市",
-        name: "伊勢神宮（内宮・皇大神宮）",
-        photo: "https://images.pexels.com/photos/35073294/pexels-photo-35073294.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "深い杉木立と五十鈴川の清流に包まれる神社。静けさの中で思考を整理したいときに。"
-      },
-      {
-        statusKey: "思考力",
-        region: "長野県長野市",
-        name: "戸隠神社 奥社",
-        photo: "https://images.pexels.com/photos/3408354/pexels-photo-3408354.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "樹齢400年を超える杉並木が続く霊場。澄んだ山の空気の中で冷静に物事を考えたい日に。"
-      },
-      {
-        statusKey: "思考力",
-        region: "福井県永平寺町",
-        name: "大本山 永平寺",
-        photo: "https://images.pexels.com/photos/2187605/pexels-photo-2187605.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "深い山あいに佇む禅の修行道場。雑念を手放し、頭の中をクリアに整えたいときに。"
-      },
-      {
-        statusKey: "思考力",
-        region: "東京都江東区・深川路地裏",
-        name: "深川の小さな鎮守・水神の祠",
-        photo: "https://images.pexels.com/photos/590478/pexels-photo-590478.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "地元の人だけが静かに手を合わせる下町の小規模な社。喧騒から離れて落ち着きたいときに。"
-      },
-      {
-        statusKey: "判断力",
-        region: "島根県出雲市",
-        name: "出雲大社",
-        photo: "https://images.pexels.com/photos/10463587/pexels-photo-10463587.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "荘厳な拝殿と森の空気が印象的な古社。迷いを断ち切り、判断軸を定めたい日に。"
-      },
-      {
-        statusKey: "判断力",
-        region: "茨城県鹿嶋市",
-        name: "鹿島神宮",
-        photo: "https://images.pexels.com/photos/26348109/pexels-photo-26348109.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "武甕槌大神を祀る東国三社のひとつ。決断力と行動の芯をまっすぐ通したいときに。"
-      },
-      {
-        statusKey: "判断力",
-        region: "北海道札幌市",
-        name
+      { statusKey: "思考力", category: "JAPAN SHRINE // 伊勢", symbol: "⛩️", bg: "linear-gradient(135deg, #0b2239 0%, #164e63 100%)", region: "三重県伊勢市", name: "伊勢神宮（内宮・皇大神宮）", desc: "深い杉木立と五十鈴川の清流に包まれる神社。静けさの中で思考を整理したいときに。" },
+      { statusKey: "思考力", category: "JAPAN SHRINE // 戸隠", symbol: "🌲⛩️", bg: "linear-gradient(135deg, #052e16 0%, #14532d 100%)", region: "長野県長野市", name: "戸隠神社 奥社", desc: "樹齢400年を超える杉並木が続く霊場。澄んだ山の空気の中で冷静に物事を考えたい日に。" },
+      { statusKey: "思考力", category: "JAPAN TEMPLE // 永平寺", symbol: "🏯", bg: "linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)", region: "福井県永平寺町", name: "大本山 永平寺", desc: "深い山あいに佇む禅の修行道場。雑念を手放し、頭の中をクリアに整えたいときに。" },
+      { statusKey: "思考力", category: "LOCAL SANCTUARY // 深川路地裏", symbol: "🏮", bg: "linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%)", region: "東京都江東区・深川路地裏", name: "深川の小さな鎮守・水神の祠", desc: "地元の人だけが静かに手を合わせる下町の小規模な社。喧騒から離れて落ち着きたいときに。" },
+
+      { statusKey: "判断力", category: "JAPAN SHRINE // 出雲", symbol: "⛩️", bg: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%)", region: "島根県出雲市", name: "出雲大社", desc: "荘厳な拝殿と森の空気が印象的な古社。迷いを断ち切り、判断軸を定めたい日に。" },
+      { statusKey: "判断力", category: "JAPAN SHRINE // 鹿島", symbol: "⚔️⛩️", bg: "linear-gradient(135deg, #0c243c 0%, #1e40af 100%)", region: "茨城県鹿嶋市", name: "鹿島神宮", desc: "武甕槌大神を祀る東国三社のひとつ。決断力と行動の芯をまっすぐ通したいときに。" },
+      { statusKey: "判断力", category: "JAPAN SHRINE // 札幌", symbol: "❄️⛩️", bg: "linear-gradient(135deg, #082f49 0%, #0369a1 100%)", region: "北海道札幌市", name: "北海道神宮", desc: "円山の豊かな原生林に抱かれた開拓の守護社。広い視野で次の選択を見極めたい日に。" },
+      { statusKey: "判断力", category: "LOCAL SANCTUARY // 神流川源流", symbol: "💧🪨", bg: "linear-gradient(135deg, #064e3b 0%, #047857 100%)", region: "群馬県上野村・山あいの集落", name: "神流川源流の小さな石宮・山神社", desc: "渓流のほとりに地元住民が守り続ける小さな石宮。清流の音とともに心を定めたいときに。" },
+
+      { statusKey: "直感力", category: "JAPAN TEMPLE // 高野山", symbol: "☸️", bg: "linear-gradient(135deg, #2e1065 0%, #581c87 100%)", region: "和歌山県高野町", name: "高野山 金剛峯寺・奥之院", desc: "標高約800mの山上聖地。澄んだ空気と静寂の中で直感やインスピレーションを研ぎ澄ませたい日に。" },
+      { statusKey: "直感力", category: "JAPAN SHRINE // 高千穂", symbol: "🌄⛩️", bg: "linear-gradient(135deg, #134e4a 0%, #0f766e 100%)", region: "宮崎県高千穂町", name: "高千穂神社・天岩戸神社", desc: "神話の舞台として知られる渓谷の古社。自然の気配に感性を開きたいときに。" },
+      { statusKey: "直感力", category: "JAPAN SHRINE // 奥秩父", symbol: "🐺⛩️", bg: "linear-gradient(135deg, #172554 0%, #1d4ed8 100%)", region: "埼玉県秩父市", name: "三峯神社", desc: "雲海広がる奥秩父の霊峰に鎮座する神社。研ぎ澄まされた山の空気で感覚を切り替えたい日に。" },
+      { statusKey: "直感力", category: "LOCAL SANCTUARY // 鎌倉谷戸", symbol: "🌿⛩️", bg: "linear-gradient(135deg, #052e16 0%, #166534 100%)", region: "神奈川県鎌倉市・谷戸の奥", name: "苔むす岩窟の小さな弁天社", desc: "観光ルートを外れた谷戸の奥にひっそりと祀られる小社。静かな湧き水の前で閃きを待ちたいときに。" },
+
+      { statusKey: "幸運度", category: "JAPAN TEMPLE // 浅草", symbol: "🏮🏯", bg: "linear-gradient(135deg, #450a0a 0%, #991b1b 100%)", region: "東京都台東区", name: "浅草寺", desc: "長い歴史を持つ都内最古の寺院。活気ある境内で前向きなご縁と巡りを呼び込みたい日に。" },
+      { statusKey: "幸運度", category: "JAPAN SHRINE // 伏見稲荷", symbol: "🦊⛩️", bg: "linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)", region: "京都府京都市伏見区", name: "伏見稲荷大社", desc: "千本鳥居が連なる商売繁盛・五穀豊穣の総本宮。明るいエネルギーで一歩を踏み出したいときに。" },
+      { statusKey: "幸運度", category: "JAPAN SHRINE // 琴平", symbol: "⛵⛩️", bg: "linear-gradient(135deg, #713f12 0%, #b45309 100%)", region: "香川県琴平町", name: "金刀比羅宮", desc: "「こんぴらさん」の名で親しまれる海の守り神。長い石段を登るように着実な運気を掴みたい日に。" },
+      { statusKey: "幸運度", category: "LOCAL SANCTUARY // 能登の岬", symbol: "🌊⛩️", bg: "linear-gradient(135deg, #0c4a6e 0%, #0284c7 100%)", region: "石川県能登半島・漁港の岬", name: "潮風吹く小さな恵比須の祠", desc: "地元の漁師たちが大漁と無事を祈る小さな岬の祠。素朴で温かい福を招きたいときに。" },
+
+      { statusKey: "フォース", category: "JAPAN SHRINE // 熊野本宮", symbol: "🐦‍⬛⛩️", bg: "linear-gradient(135deg, #1f1135 0%, #512b58 100%)", region: "和歌山県田辺市", name: "熊野本宮大社", desc: "熊野古道の中心に鎮座する蘇りの聖地。内なるエネルギーを新たに再生させたいときに。" },
+      { statusKey: "フォース", category: "JAPAN SHRINE // 富士山本宮", symbol: "🗻⛩️", bg: "linear-gradient(135deg, #0f172a 0%, #2563eb 100%)", region: "静岡県富士宮市", name: "富士山本宮浅間大社", desc: "富士山の湧水が満ちる浅間神社の総本宮。揺るぎない大地の力を感じたい日に。" },
+      { statusKey: "フォース", category: "JAPAN SHRINE // 霧島", symbol: "🌋⛩️", bg: "linear-gradient(135deg, #4c0519 0%, #9f1239 100%)", region: "鹿児島県霧島市", name: "霧島神宮", desc: "天孫降臨の神話が息づく南九州の古社。朱塗りの社殿と深い森の力に背中を押されたいときに。" },
+      { statusKey: "フォース", category: "LOCAL SANCTUARY // 安曇野の辻", symbol: "🗿🏔️", bg: "linear-gradient(135deg, #1e293b 0%, #475569 100%)", region: "長野県安曇野市・田園の辻", name: "北アルプスを望む双体道祖神", desc: "地元の辻に何百年も立ち続ける小さな石の道祖神。大地に根差した静かな強さを思い出す日に。" }
+    ];
+
+    const RARE_POWER_SPOTS = [
+      { statusKey: "レア", category: "RARE CHARM // 会津郷土玩具", symbol: "🐂✨", bg: "linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%)", region: "福島県会津地方（日本の縁起物）", name: "会津の縁起物「赤べこ」", desc: "【レア出現】災難除けと粘り強さの象徴として愛される郷土玩具。首をゆらゆら揺らしながら福を運ぶ縁起物。" },
+      { statusKey: "レア", category: "RARE WORLD // SEDONA", symbol: "🏜️✨", bg: "linear-gradient(135deg, #7c2d12 0%, #c2410c 100%)", region: "米国アリゾナ州（海外パワースポット）", name: "セドナ（レッドロック）", desc: "【レア出現】赤岩の大地が広がる世界の聖地。スケールの大きなエネルギーで視点を一気に広げたい日に。" },
+      { statusKey: "レア", category: "RARE CHARM // 招福縁起物", symbol: "🐈✨", bg: "linear-gradient(135deg, #581c87 0%, #9333ea 100%)", region: "日本の招福縁起物", name: "右手挙げの招き猫（金運・幸運招来）", desc: "【レア出現】右手で福と巡りを招き入れる日本の定番縁起物。思わぬ好機や嬉しい知らせを受け取りたい日に。" }
+    ];
+
+    let latestStatuses = [];
+    let lastRenderedDateKey = getEffectiveJstDateKey().dateKey;
+
+    function computeFiveStatuses(birthStr) {
+      const safeBirth = /^\d{4}-\d{2}-\d{2}$/.test(birthStr) ? birthStr : "1990-07-15";
+      const todayStr = getEffectiveJstDateKey().dateKey;
+      const birthDate = new Date(safeBirth + "T00:00:00Z");
+      const nowDate = new Date(todayStr + "T00:00:00Z");
+      const diffDays = Math.max(0, Math.floor((nowDate - birthDate) / 86400000));
+
+      return STATUS_NAMES.map((name, idx) => {
+        const bioWave = Math.sin((2 * Math.PI * diffDays) / (23 + idx * 4));
+        const cosmicWave = Math.cos((2 * Math.PI * (diffDays + idx * 7)) / 29);
+        const seed = seededHash(`${safeBirth}|${todayStr}|${name}`);
+        const raw = 62 + bioWave * 16 + cosmicWave * 10 + (seed - 0.5) * 14;
+        return { name, val: Math.max(25, Math.min(99, Math.round(raw))) };
+      });
+    }
+
+    function drawAccurateCelestialMap(statuses) {
+      const canvas = document.getElementById("horoscopeCanvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2 + 2, maxR = 94;
+
+      ctx.clearRect(0, 0, w, h);
+      const spaceGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, maxR + 6);
+      spaceGrad.addColorStop(0, "rgba(179, 136, 255, 0.22)");
+      spaceGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.11)");
+      spaceGrad.addColorStop(1, "rgba(3, 6, 16, 0.99)");
+      ctx.fillStyle = spaceGrad;
+      ctx.beginPath(); ctx.arc(cx, cy, maxR, 0, Math.PI * 2); ctx.fill();
+
+      [{ r: maxR * 0.25, dash: [2, 3], alpha: 0.18 }, { r: maxR * 0.55, dash: [], alpha: 0.34 }, { r: maxR, dash: [], alpha: 0.45 }].forEach((ring) => {
+        ctx.strokeStyle = `rgba(92, 225, 255, ${ring.alpha})`;
+        ctx.lineWidth = 1; ctx.setLineDash(ring.dash);
+        ctx.beginPath(); ctx.arc(cx, cy, ring.r, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      for (let hIdx = 0; hIdx < 4; hIdx++) {
+        const ang = (Math.PI * 2 * hIdx) / 4 - Math.PI / 2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.13)";
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR); ctx.stroke();
+      }
+
+      const positioned = REAL_CELESTIAL_STARS.map((star, idx) => {
+        const normDec = Math.max(0, Math.min(1, (90 - star.decDeg) / 120));
+        const r = 10 + normDec * (maxR - 22);
+        const theta = (star.raHours / 24) * Math.PI * 2 - Math.PI / 2;
+        return { ...star, x: cx + Math.cos(theta) * r, y: cy + Math.sin(theta) * r, val: (statuses[idx] || { val: 60 }).val };
+      });
+
+      ctx.strokeStyle = "rgba(179, 136, 255, 0.36)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      positioned.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath(); ctx.stroke();
+
+      ctx.fillStyle = "#ffe81f";
+      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+
+      positioned.forEach((p) => {
+        const glowR = 8 + ((p.val - 25) / 74) * 7;
+        const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, glowR);
+        glow.addColorStop(0, p.color); glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2); ctx.fill();
+
+        ctx.font = "bold 8.5px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.strokeStyle = "rgba(2, 4, 12, 0.96)"; ctx.lineWidth = 2.8;
+        ctx.strokeText(p.starName, p.x, p.y - 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(p.starName, p.x, p.y - 10);
+      });
+
+      const legendEl = document.getElementById("starLegend");
+      if (legendEl) {
+        legendEl.innerHTML = REAL_CELESTIAL_STARS.map((s) => `<span class="star-legend-item"><span class="star-legend-name">${s.starName}</span>：${s.meaning}</span>`).join("");
+      }
+    }
+
+    function drawPentagonRadar(statuses) {
+      const canvas = document.getElementById("radarCanvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2 + 6, maxR = 64, sides = 5;
+
+      ctx.clearRect(0, 0, w, h);
+      [0.33, 0.66, 1].forEach((ratio) => {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)"; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+          const x = cx + Math.cos(ang) * maxR * ratio, y = cy + Math.sin(ang) * maxR * ratio;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.stroke();
+      });
+
+      for (let i = 0; i < sides; i++) {
+        const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+        ctx.strokeStyle = "rgba(92, 225, 255, 0.22)";
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR); ctx.stroke();
+      }
+
+      ctx.beginPath();
+      statuses.forEach((st, i) => {
+        const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+        const r = (st.val / 100) * maxR;
+        const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(92, 225, 255, 0.28)"; ctx.fill();
+      ctx.strokeStyle = "#5ce1ff"; ctx.lineWidth = 1.8; ctx.stroke();
+
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      statuses.forEach((st, i) => {
+        const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+        const r = (st.val / 100) * maxR;
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "bold 10px sans-serif"; ctx.fillStyle = "#eef4ff";
+        ctx.fillText(st.name, cx + Math.cos(ang) * (maxR + 17), cy + Math.sin(ang) * (maxR + 14));
+      });
+    }
+
+    function renderStatusChips(statuses) {
+      const container = document.getElementById("statusChips");
+      if (!container) return;
+      container.innerHTML = statuses.map((s) => `<div class="status-chip"><span class="status-name">${s.name}</span><span class="status-val">${s.val}</span></div>`).join("");
+    }
+
+    function renderSinglePowerSpot(birthStr, statuses) {
+      const spotCard = document.getElementById("spotCard");
+      const spotHeaderRow = document.getElementById("spotHeaderRow");
+      if (!spotCard) return;
+
+      const todayStr = getEffectiveJstDateKey().dateKey;
+      const isRare = seededHash(`${birthStr}|${todayStr}|rare-check`) < 0.14;
+
+      let spot;
+      if (isRare) {
+        const rareIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|rare-pick`) * RARE_POWER_SPOTS.length);
+        spot = RARE_POWER_SPOTS[rareIdx] || RARE_POWER_SPOTS[0];
+      } else {
+        const topStatus = [...statuses].sort((a, b) => b.val - a.val)[0] || { name: "思考力" };
+        const matching = STANDARD_POWER_SPOTS.filter((p) => p.statusKey === topStatus.name);
+        const pickIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|spot`) * matching.length);
+        spot = matching[pickIdx] || STANDARD_POWER_SPOTS[0];
+      }
+
+      if (spotHeaderRow) {
+        spotHeaderRow.innerHTML = isRare
+          ? `<span class="shrine-badge">本日のパワースポット</span><span class="rare-badge">RARE // 特別出現</span>`
+          : `<span class="shrine-badge">本日のパワースポット</span>`;
+      }
+
+      spotCard.innerHTML = `
+        <article class="shrine-single">
+          <div class="spot-banner" style="background: ${spot.bg};">
+            <span class="spot-symbol" aria-hidden="true">${spot.symbol}</span>
+            <span class="spot-cat-tag">${spot.category}</span>
+          </div>
+          <div class="shrine-body">
+            <h3 class="shrine-name">${spot.name}</h3>
+            <span class="shrine-loc">${spot.region}</span>
+            <p class="shrine-desc">${spot.desc}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    const xShareBtn = document.getElementById("xShareBtn");
+    if (xShareBtn) {
+      xShareBtn.addEventListener("click", () => {
+        if (!latestStatuses || latestStatuses.length === 0) return;
+        const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
+        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #パワースポット https://sf-app.lolipop-now.app`;
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`, "_blank", "noopener,noreferrer");
+      });
+    }
+
+    function refreshAllAstrology() {
+      const birthInput = document.getElementById("birthDate");
+      const birthVal = (birthInput && birthInput.value) || loadSavedBirthDate();
+      saveBirthDate(birthVal);
+      lastRenderedDateKey = getEffectiveJstDateKey().dateKey;
+      const statuses = computeFiveStatuses(birthVal);
+      latestStatuses = statuses;
+      renderStatusChips(statuses);
+      drawAccurateCelestialMap(statuses);
+      drawPentagonRadar(statuses);
+      renderSinglePowerSpot(birthVal, statuses);
+    }
+
+    setInterval(() => {
+      if (getEffectiveJstDateKey().dateKey !== lastRenderedDateKey) {
+        refreshAllAstrology();
+        fetchMarketNews();
+      }
+    }, 60 * 1000);
+
+    const calcBtn = document.getElementById("calcBtn");
+    const birthDateInput = document.getElementById("birthDate");
+    if (birthDateInput) {
+      birthDateInput.value = loadSavedBirthDate();
+      birthDateInput.addEventListener("change", () => { saveBirthDate(birthDateInput.value); refreshAllAstrology(); });
+    }
+    if (calcBtn) {
+      calcBtn.addEventListener("click", () => { if (birthDateInput) saveBirthDate(birthDateInput.value); refreshAllAstrology(); });
+    }
+
+    const bgCanvas = document.getElementById("starfield");
+    const bgCtx = bgCanvas && bgCanvas.getContext ? bgCanvas.getContext("2d") : null;
+    const endCanvas = document.getElementById("endingStars");
+    const endCtx = endCanvas && endCanvas.getContext ? endCanvas.getContext("2d") : null;
+    let bgStars = [], endStars = [];
+
+    function resizeCanvases() {
+      if (bgCanvas) {
+        bgCanvas.width = window.innerWidth || 360;
+        bgCanvas.height = window.innerHeight || 640;
+        bgStars = Array.from({ length: 65 }, () => ({
+          x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
+          r: Math.random() * 1.4 + 0.4, phase: Math.random() * Math.PI * 2, speed: 0.015 + Math.random() * 0.025
+        }));
+      }
+      if (endCanvas && endCanvas.parentElement) {
+        const rect = endCanvas.parentElement.getBoundingClientRect();
+        endCanvas.width = Math.max(260, Math.floor(rect.width || 300));
+        endCanvas.height = Math.max(150, Math.floor(rect.height || 160));
+        endStars = Array.from({ length: 50 }, () => ({
+          x: Math.random() * endCanvas.width, y: Math.random() * endCanvas.height,
+          r: Math.random() * 1.8 + 0.5, phase: Math.random() * Math.PI * 2, speed: 0.03 + Math.random() * 0.05
+        }));
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvases);
+
+    let lastTime = performance.now();
+    function animateLoop(now) {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (bgCtx && bgCanvas) {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        for (const s of bgStars) {
+          s.phase += s.speed;
+          const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+          bgCtx.fillStyle = `rgba(220, 236, 255, ${alpha.toFixed(2)})`;
+          bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
+        }
+      }
+
+      if (endCtx && endCanvas) {
+        endCtx.clearRect(0, 0, endCanvas.width, endCanvas.height);
+        for (const es of endStars) {
+          es.phase += es.speed;
+          const blink = Math.max(0, Math.sin(es.phase));
+          endCtx.fillStyle = `rgba(180, 225, 255, ${blink.toFixed(2)})`;
+          endCtx.beginPath(); endCtx.arc(es.x, es.y, es.r, 0, Math.PI * 2); endCtx.fill();
+        }
+      }
+
+      if (!crawlPaused && crawlTrack && crawlViewport) {
+        hasStartedScrolling = true;
+        crawlY -= crawlSpeedPxPerSec * dt;
+        const vpH = crawlViewport.clientHeight || 300;
+        const trackH = crawlTrack.offsetHeight || 380;
+        if (crawlY < -(trackH + 40)) crawlY = vpH;
+        crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    try {
+      resizeCanvases();
+      refreshAllAstrology();
+      setTimeout(() => { fetchMarketNews(); }, 400);
+    } catch (_) {}
+    requestAnimationFrame(animateLoop);
+  </script>
+</body>
+</html>
