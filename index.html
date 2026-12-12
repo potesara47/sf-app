@@ -866,7 +866,7 @@
       const base = `${birthStr}|${eff.dateKey}`;
       const num1 = Math.floor(seededHash(`${base}|n1`) * 9) + 1;
       const num2 = Math.floor(seededHash(`${base}|n2`) * 9) + 1;
-      const luckyNumber = `${num1} / ${num2}`;
+      const luckyNumber = `${num1}、${num2}`;
 
       const luckyColor = pickBySeed(LUCKY_COLORS, `${base}|color`);
 
@@ -967,4 +967,68 @@
     function resizeCanvases() {
       if (bgCanvas) {
         bgCanvas.width = window.innerWidth || 360;
-        bgCanvas
+        bgCanvas.height = window.innerHeight || 640;
+        bgStars = Array.from({ length: 65 }, () => ({
+          x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
+          r: Math.random() * 1.4 + 0.4, phase: Math.random() * Math.PI * 2, speed: 0.015 + Math.random() * 0.025
+        }));
+      }
+      if (endCanvas && endCanvas.parentElement) {
+        const rect = endCanvas.parentElement.getBoundingClientRect();
+        endCanvas.width = Math.max(260, Math.floor(rect.width || 300));
+        endCanvas.height = Math.max(150, Math.floor(rect.height || 160));
+        endStars = Array.from({ length: 50 }, () => ({
+          x: Math.random() * endCanvas.width, y: Math.random() * endCanvas.height,
+          r: Math.random() * 1.8 + 0.5, phase: Math.random() * Math.PI * 2, speed: 0.03 + Math.random() * 0.05
+        }));
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvases);
+
+    let lastTime = performance.now();
+    function animateLoop(now) {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (bgCtx && bgCanvas) {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        for (const s of bgStars) {
+          s.phase += s.speed;
+          const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+          bgCtx.fillStyle = `rgba(220, 236, 255, ${alpha.toFixed(2)})`;
+          bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
+        }
+      }
+
+      if (endCtx && endCanvas) {
+        endCtx.clearRect(0, 0, endCanvas.width, endCanvas.height);
+        for (const es of endStars) {
+          es.phase += es.speed;
+          const blink = Math.max(0, Math.sin(es.phase));
+          endCtx.fillStyle = `rgba(180, 225, 255, ${blink.toFixed(2)})`;
+          endCtx.beginPath(); endCtx.arc(es.x, es.y, es.r, 0, Math.PI * 2); endCtx.fill();
+        }
+      }
+
+      if (!crawlPaused && crawlTrack && crawlViewport) {
+        hasStartedScrolling = true;
+        crawlY -= crawlSpeedPxPerSec * dt;
+        const vpH = crawlViewport.clientHeight || 300;
+        const trackH = crawlTrack.offsetHeight || 380;
+        if (crawlY < -(trackH + 40)) crawlY = vpH;
+        crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    try {
+      resizeCanvases();
+      refreshAllAstrology();
+      setTimeout(() => { fetchMarketNews(); }, 400);
+    } catch (_) {}
+    requestAnimationFrame(animateLoop);
+  </script>
+</body>
+</html>
