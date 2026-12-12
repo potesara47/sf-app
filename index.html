@@ -371,7 +371,6 @@
     <section class="card" id="luckySection">
       <div class="lucky-header-row">
         <span class="lucky-badge">ラッキーコーナー</span>
-        <span class="lucky-sub" id="luckyDateLabel"></span>
       </div>
       <div class="lucky-grid" id="luckyGrid"></div>
     </section>
@@ -599,7 +598,7 @@
         if (!items.includes(line)) items.push(line);
       }
 
-      const lead = `銀河の金融宙域は今、新たな局面に突入した。${eff.dateText}のマーケット航路を揺るがす重要ニュースは次の通りだ。\n\n`;
+      const lead = `銀河の金融宙域は今、新たな局面に突入した。マーケットを揺るがす重要ニュースは次の通り。\n\n`;
       const body = items.map((h, i) => `【第${i + 1}報】${h}。`).join("\n\n");
       const outro = `\n\n欲望と理性が交錯する星々の海で、相場の真実を見極め、己のバイオリズムとフォースを確かめよ。`;
       return lead + body + outro;
@@ -714,9 +713,10 @@
       "ハーブティー", "トマト・野菜ジュース", "カフェラテ", "白湯・ミネラルウォーター"
     ];
 
-    const LUCKY_RAMENS = [
+    const LUCKY_NOODLES = [
       "醤油ラーメン", "味噌ラーメン", "塩ラーメン", "豚骨ラーメン",
-      "鶏白湯ラーメン", "魚介つけ麺", "担々麺", "中華そば"
+      "かけそば・もりそば", "かけうどん・ぶっかけうどん", "ペペロンチーノ・トマトパスタ", "カルボナーラ・クリームパスタ",
+      "魚介つけ麺", "担々麺"
     ];
 
     let latestStatuses = [];
@@ -864,12 +864,9 @@
 
     function renderLuckyCorner(birthStr) {
       const gridEl = document.getElementById("luckyGrid");
-      const dateLabelEl = document.getElementById("luckyDateLabel");
       if (!gridEl) return;
 
       const eff = getEffectiveJstDateKey();
-      if (dateLabelEl) dateLabelEl.textContent = eff.dateText;
-
       const base = `${birthStr}|${eff.dateKey}`;
       const num1 = Math.floor(seededHash(`${base}|n1`) * 9) + 1;
       const num2 = Math.floor(seededHash(`${base}|n2`) * 9) + 1;
@@ -889,7 +886,7 @@
       const luckyLeftRight = pickBySeed(LUCKY_LEFT_RIGHT, `${base}|lr`);
       const luckyFlavor = pickBySeed(LUCKY_FLAVORS, `${base}|flavor`);
       const luckyDrink = pickBySeed(LUCKY_DRINKS, `${base}|drink`);
-      const luckyRamen = pickBySeed(LUCKY_RAMENS, `${base}|ramen`);
+      const luckyNoodle = pickBySeed(LUCKY_NOODLES, `${base}|noodle`);
 
       const items = [
         { label: "① ラッキーナンバー", value: luckyNumber },
@@ -901,7 +898,7 @@
         { label: "⑦ ラッキー左右", value: luckyLeftRight },
         { label: "⑧ ラッキーフレーバー", value: luckyFlavor },
         { label: "⑨ ラッキードリンク", value: luckyDrink },
-        { label: "⑩ ラッキーラーメン", value: luckyRamen }
+        { label: "⑩ ラッキー麺類", value: luckyNoodle }
       ];
 
       gridEl.innerHTML = items.map((it) => {
@@ -930,7 +927,7 @@
       xShareBtn.addEventListener("click", () => {
         if (!latestStatuses || latestStatuses.length === 0) return;
         const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
-        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム https://sf-app.lolipop-now.app`;
+        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #SF #バイオリズム #ラッキーアイテム https://sf-app.lolipop-now.app`;
         window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`, "_blank", "noopener,noreferrer");
       });
     }
