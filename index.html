@@ -92,7 +92,7 @@
 
     .crawl-header {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
       font-size: 11px;
       color: var(--sw-yellow);
@@ -375,6 +375,14 @@
       display: block;
     }
 
+    .spot-header-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
     .shrine-badge {
       display: inline-block;
       font-size: 11px;
@@ -384,7 +392,17 @@
       border: 1px solid rgba(246, 201, 107, 0.45);
       border-radius: 6px;
       padding: 2px 9px;
-      margin-bottom: 10px;
+    }
+
+    .rare-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+      border-radius: 6px;
+      padding: 2px 8px;
     }
 
     .shrine-single {
@@ -396,7 +414,7 @@
 
     .spot-photo {
       width: 100%;
-      height: 170px;
+      height: 175px;
       object-fit: cover;
       display: block;
       background: #0b1226;
@@ -521,7 +539,6 @@
     <section class="crawl-box" aria-label="マーケットニュースロール">
       <div class="crawl-header">
         <span id="episodeTitle">EPISODE // LOADING</span>
-        <span id="newsSourceStatus">通信確認中...</span>
       </div>
       <div class="crawl-viewport" id="crawlViewport">
         <div class="crawl-fade-top"></div>
@@ -575,7 +592,9 @@
     </section>
 
     <section class="card" id="spotSection">
-      <div class="shrine-badge">本日のパワースポット</div>
+      <div class="spot-header-row" id="spotHeaderRow">
+        <span class="shrine-badge">本日のパワースポット</span>
+      </div>
       <div id="spotCard"></div>
     </section>
 
@@ -774,7 +793,6 @@
 
     const crawlTrack = document.getElementById("crawlTrack");
     const crawlViewport = document.getElementById("crawlViewport");
-    const newsSourceStatus = document.getElementById("newsSourceStatus");
     const episodeTitle = document.getElementById("episodeTitle");
 
     function getFormattedDateAndWeekday(now = new Date()) {
@@ -930,7 +948,7 @@
         if (res && res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.items) && data.items.length > 0) {
-            return { titles: data.items.map((it) => it.title || ""), source: "LIVE" };
+            return data.items.map((it) => it.title || "");
           }
         }
       } catch (_) {}
@@ -946,56 +964,48 @@
           if (data && typeof data.contents === "string" && data.contents.length > 0) {
             const titles = parseXmlTitles(data.contents);
             if (titles.length > 0) {
-              return { titles, source: "RELAY" };
+              return titles;
             }
           }
         }
       } catch (_) {}
 
       const proxies = [
-        { label: "PROXY-A", url: `https://corsproxy.io/?${encodeURIComponent(rssUrl)}` },
-        { label: "PROXY-B", url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rssUrl)}` }
+        `https://corsproxy.io/?${encodeURIComponent(rssUrl)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(rssUrl)}`
       ];
 
-      for (const p of proxies) {
+      for (const proxyUrl of proxies) {
         try {
-          const res = await fetchWithAbortTimeout(buildCacheBustedUrl(p.url, effKey), 3500);
+          const res = await fetchWithAbortTimeout(buildCacheBustedUrl(proxyUrl, effKey), 3500);
           if (res && res.ok) {
             const xmlText = await res.text();
             const titles = parseXmlTitles(xmlText);
             if (titles.length > 0) {
-              return { titles, source: p.label };
+              return titles;
             }
           }
         } catch (_) {}
       }
 
-      return { titles: [], source: "" };
+      return [];
     }
 
     async function fetchMarketNews() {
       const eff = getEffectiveJstDateKey();
       renderStarWarsCrawl([]);
-      if (newsSourceStatus) newsSourceStatus.textContent = `SYNC ${eff.dateKey}`;
 
       let collected = [];
-      let activeSource = "";
 
       for (const rssUrl of GOOGLE_FINANCE_RSS_LIST) {
-        const result = await fetchSingleFeedTitles(rssUrl, eff.dateKey);
-        if (result.titles.length > 0) {
-          collected = [...collected, ...result.titles];
-          if (!activeSource) activeSource = result.source;
+        const titles = await fetchSingleFeedTitles(rssUrl, eff.dateKey);
+        if (titles.length > 0) {
+          collected = [...collected, ...titles];
           if (new Set(collected.map(cleanHeadline).filter(isMajorMarketHeadline)).size >= 10) break;
         }
       }
 
       renderStarWarsCrawl(collected);
-      if (newsSourceStatus) {
-        newsSourceStatus.textContent = activeSource
-          ? `${activeSource} // ${eff.dateKey}`
-          : `MAJOR // ${eff.dateKey}`;
-      }
     }
 
     const speedSlowBtn = document.getElementById("speedSlowBtn");
@@ -1039,13 +1049,34 @@
       { starName: "アルタイル", meaning: "鋭い直感・閃き", raHours: 19.85, decDeg: 8.87, color: "#34d399" }
     ];
 
-    const ERROR_FALLBACK_SVG =
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180" viewBox="0 0 600 180"><defs><linearGradient id="errBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a1329"/><stop offset="100%" stop-color="#1b1438"/></linearGradient></defs><rect width="600" height="180" fill="url(#errBg)"/><circle cx="300" cy="76" r="24" fill="none" stroke="#ffd166" stroke-width="2.5"/><line x1="300" y1="64" x2="300" y2="80" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/><circle cx="300" cy="87" r="2" fill="#ffd166"/><text x="300" y="126" fill="#eef4ff" font-family="sans-serif" font-size="14" text-anchor="middle">PHOTO LOAD ERROR</text></svg>`
-      );
+    function buildSpotFallbackSvg(spot) {
+      const paletteMap = {
+        "思考力": ["#0a1931", "#185adb", "#5ce1ff"],
+        "判断力": ["#141e30", "#243b55", "#818cf8"],
+        "直感力": ["#0f2027", "#203a43", "#34d399"],
+        "幸運度": ["#2c1654", "#6a3093", "#ffd166"],
+        "フォース": ["#1f1135", "#512b58", "#e879f9"]
+      };
+      const [c1, c2, accent] = paletteMap[spot.statusKey] || ["#0a1329", "#1b1438", "#ffd166"];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="200" fill="url(#bg)"/>
+        <circle cx="320" cy="86" r="44" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.55"/>
+        <path d="M278 68 H362 M286 80 H354 M298 68 V114 M342 68 V114" stroke="${accent}" stroke-width="3.2" stroke-linecap="round"/>
+        <text x="320" y="150" fill="#ffffff" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">${spot.name}</text>
+        <text x="320" y="172" fill="${accent}" font-family="sans-serif" font-size="12" text-anchor="middle">${spot.region}</text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
 
-    const POWER_SPOT_POOL = [
+    // 通常枠：全国各地の神社仏閣 ＋ 地元の人しか知らない小規模スポット
+    const STANDARD_POWER_SPOTS = [
+      // 思考力
       {
         statusKey: "思考力",
         region: "三重県伊勢市",
@@ -1055,59 +1086,218 @@
       },
       {
         statusKey: "思考力",
-        region: "東京都江東区",
-        name: "路地裏の小さな鎮守の祠",
-        photo: "https://images.pexels.com/photos/35073294/pexels-photo-35073294.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "街角の静かな一角にひっそり佇む小規模な祠。喧騒から一歩離れて頭を冷やしたいときに。"
+        region: "長野県長野市",
+        name: "戸隠神社 奥社",
+        photo: "https://images.pexels.com/photos/3408354/pexels-photo-3408354.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "樹齢400年を超える杉並木が続く霊場。澄んだ山の空気の中で冷静に物事を考えたい日に。"
       },
+      {
+        statusKey: "思考力",
+        region: "福井県永平寺町",
+        name: "大本山 永平寺",
+        photo: "https://images.pexels.com/photos/2187605/pexels-photo-2187605.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "深い山あいに佇む禅の修行道場。雑念を手放し、頭の中をクリアに整えたいときに。"
+      },
+      {
+        statusKey: "思考力",
+        region: "東京都江東区・深川路地裏",
+        name: "深川の小さな鎮守・水神の祠",
+        photo: "https://images.pexels.com/photos/590478/pexels-photo-590478.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "地元の人だけが静かに手を合わせる下町の小規模な社。喧騒から離れて落ち着きたいときに。"
+      },
+      {
+        statusKey: "思考力",
+        region: "山形県鶴岡市",
+        name: "出羽三山 羽黒山・五重塔",
+        photo: "https://images.pexels.com/photos/161401/fushimi-inari-taisha-shrine-kyoto-japan-161401.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "老杉の森にひっそりと佇む国宝の五重塔。深い森の静寂で思考を深めたい日に。"
+      },
+
+      // 判断力
       {
         statusKey: "判断力",
         region: "島根県出雲市",
         name: "出雲大社",
         photo: "https://images.pexels.com/photos/10463587/pexels-photo-10463587.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "荘厳な拝殿と森の空気が印象的な神社。落ち着いて判断軸を定めたい日に訪れたい場所。"
+        desc: "荘厳な拝殿と森の空気が印象的な古社。迷いを断ち切り、判断軸を定めたい日に。"
       },
       {
         statusKey: "判断力",
-        region: "京都府京都市",
-        name: "住宅街の小さな地蔵堂",
-        photo: "https://images.pexels.com/photos/10463587/pexels-photo-10463587.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "地域に根ざした小規模なお堂。気負わず立ち寄り、自分の選択を静かに見つめ直したいときに。"
+        region: "茨城県鹿嶋市",
+        name: "鹿島神宮",
+        photo: "https://images.pexels.com/photos/26348109/pexels-photo-26348109.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "武甕槌大神を祀る東国三社のひとつ。決断力と行動の芯をまっすぐ通したいときに。"
       },
+      {
+        statusKey: "判断力",
+        region: "北海道札幌市",
+        name: "北海道神宮",
+        photo: "https://images.pexels.com/photos/41403326/pexels-photo-41403326.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "円山の豊かな原生林に抱かれた開拓の守護社。広い視野で次の選択を見極めたい日に。"
+      },
+      {
+        statusKey: "判断力",
+        region: "群馬県上野村・山あいの集落",
+        name: "神流川源流の小さな石宮・山神社",
+        photo: "https://images.pexels.com/photos/3225517/pexels-photo-3225517.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "渓流のほとりに地元住民が守り続ける小さな石宮。清流の音とともに心を定めたいときに。"
+      },
+      {
+        statusKey: "判断力",
+        region: "滋賀県大津市",
+        name: "比叡山 延暦寺",
+        photo: "https://images.pexels.com/photos/2387873/pexels-photo-2387873.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "琵琶湖を見下ろす霊峰の寺院。高い視点から全体の流れを見渡したいときに。"
+      },
+
+      // 直感力
       {
         statusKey: "直感力",
         region: "和歌山県高野町",
-        name: "高野山 金剛峯寺",
-        photo: "https://images.pexels.com/photos/26348109/pexels-photo-26348109.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "山上の霊場に広がる寺院。澄んだ空気と静寂の中で感覚や直感を研ぎ澄ませたいときに。"
+        name: "高野山 金剛峯寺・奥之院",
+        photo: "https://images.pexels.com/photos/2087391/pexels-photo-2087391.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "標高約800mの山上聖地。澄んだ空気と静寂の中で直感やインスピレーションを研ぎ澄ませたい日に。"
       },
       {
         statusKey: "直感力",
-        region: "鎌倉市山あい",
-        name: "苔むす小さな山神の社",
-        photo: "https://images.pexels.com/photos/26348109/pexels-photo-26348109.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "木立の中にたたずむ小規模な社。自然の気配に触れて感覚をリフレッシュしたいときに。"
+        region: "宮崎県高千穂町",
+        name: "高千穂神社・天岩戸神社",
+        photo: "https://images.pexels.com/photos/1440476/pexels-photo-1440476.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "神話の舞台として知られる渓谷の古社。自然の気配に感性を開きたいときに。"
       },
+      {
+        statusKey: "直感力",
+        region: "埼玉県秩父市",
+        name: "三峯神社",
+        photo: "https://images.pexels.com/photos/1671325/pexels-photo-1671325.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "雲海広がる奥秩父の霊峰に鎮座する神社。研ぎ澄まされた山の空気で感覚を切り替えたい日に。"
+      },
+      {
+        statusKey: "直感力",
+        region: "神奈川県鎌倉市・谷戸の奥",
+        name: "苔むす岩窟の小さな弁天社",
+        photo: "https://images.pexels.com/photos/15286/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=640",
+        desc: "観光ルートを外れた谷戸の奥にひっそりと祀られる小社。静かな湧き水の前で閃きを待ちたいときに。"
+      },
+      {
+        statusKey: "直感力",
+        region: "広島県廿日市市",
+        name: "厳島神社",
+        photo: "https://images.pexels.com/photos/302769/pexels-photo-302769.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "瀬戸内の潮の満ち引きとともに佇む海上の社。変化のリズムを肌で感じ取りたいときに。"
+      },
+
+      // 幸運度
       {
         statusKey: "幸運度",
         region: "東京都台東区",
         name: "浅草寺",
-        photo: "https://images.pexels.com/photos/41403326/pexels-photo-41403326.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "多くの参拝者が集まる都内の古刹。招き猫などの縁起物とあわせて前向きな巡りを意識したい日に。"
+        photo: "https://images.pexels.com/photos/2187603/pexels-photo-2187603.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "長い歴史を持つ都内最古の寺院。活気ある境内で前向きなご縁と巡りを呼び込みたい日に。"
       },
       {
         statusKey: "幸運度",
-        region: "各地の小さな恵比須社",
-        name: "街角の小さな恵比須社",
-        photo: "https://images.pexels.com/photos/41403326/pexels-photo-41403326.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "身近な地域に祀られる小規模な社。日々の小さなご縁や感謝を意識したいときに。"
+        region: "京都府京都市伏見区",
+        name: "伏見稲荷大社",
+        photo: "https://images.pexels.com/photos/402028/pexels-photo-402028.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "千本鳥居が連なる商売繁盛・五穀豊穣の総本宮。明るいエネルギーで一歩を踏み出したいときに。"
+      },
+      {
+        statusKey: "幸運度",
+        region: "香川県琴平町",
+        name: "金刀比羅宮",
+        photo: "https://images.pexels.com/photos/2506923/pexels-photo-2506923.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "「こんぴらさん」の名で親しまれる海の守り神。長い石段を登るように着実な運気を掴みたい日に。"
+      },
+      {
+        statusKey: "幸運度",
+        region: "石川県能登半島・漁港の岬",
+        name: "潮風吹く小さな恵比須の祠",
+        photo: "https://images.pexels.com/photos/1032650/pexels-photo-1032650.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "地元の漁師たちが大漁と無事を祈る小さな岬の祠。素朴で温かい福を招きたいときに。"
+      },
+      {
+        statusKey: "幸運度",
+        region: "福岡県太宰府市",
+        name: "太宰府天満宮",
+        photo: "https://images.pexels.com/photos/1829980/pexels-photo-1829980.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "学問・至誠の神様を祀る古社。日々の積み重ねが実を結ぶよう願いを込めたい日に。"
+      },
+
+      // フォース
+      {
+        statusKey: "フォース",
+        region: "和歌山県田辺市",
+        name: "熊野本宮大社",
+        photo: "https://images.pexels.com/photos/1108701/pexels-photo-1108701.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "熊野古道の中心に鎮座する蘇りの聖地。内なるエネルギーを新たに再生させたいときに。"
       },
       {
         statusKey: "フォース",
-        region: "米国アリゾナ州",
-        name: "セドナ（米国）",
-        photo: "https://images.pexels.com/photos/35073294/pexels-photo-35073294.jpeg?auto=compress&cs=tinysrgb&w=640",
-        desc: "赤岩の大地が広がる海外の景勝地。スケールの大きな自然の中で心の軸を整えたいときに。"
+        region: "静岡県富士宮市",
+        name: "富士山本宮浅間大社",
+        photo: "https://images.pexels.com/photos/3408353/pexels-photo-3408353.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "富士山の湧水が満ちる浅間神社の総本宮。揺るぎない大地の力を感じたい日に。"
+      },
+      {
+        statusKey: "フォース",
+        region: "鹿児島県霧島市",
+        name: "霧島神宮",
+        photo: "https://images.pexels.com/photos/2387418/pexels-photo-2387418.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "天孫降臨の神話が息づく南九州の古社。朱塗りの社殿と深い森の力に背中を押されたいときに。"
+      },
+      {
+        statusKey: "フォース",
+        region: "長野県安曇野市・田園の辻",
+        name: "北アルプスを望む双体道祖神",
+        photo: "https://images.pexels.com/photos/2132126/pexels-photo-2132126.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "地元の辻に何百年も立ち続ける小さな石の道祖神。大地に根差した静かな強さを思い出す日に。"
+      },
+      {
+        statusKey: "フォース",
+        region: "沖縄県那覇市",
+        name: "波上宮",
+        photo: "https://images.pexels.com/photos/1450353/pexels-photo-1450353.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "珊瑚礁の断崖の上に建つ琉球八社の一の宮。海と空の広がりの中で心の軸を整えたいときに。"
+      }
+    ];
+
+    // レア枠（極たまに出現）：海外パワースポット・赤べこ等の縁起物
+    const RARE_POWER_SPOTS = [
+      {
+        statusKey: "レア",
+        region: "福島県会津地方（日本の縁起物）",
+        name: "会津の縁起物「赤べこ」",
+        photo: "https://images.pexels.com/photos/2832034/pexels-photo-2832034.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "【レア出現】災難除けと粘り強さの象徴として愛される郷土玩具。首をゆらゆら揺らしながら福を運ぶ縁起物。"
+      },
+      {
+        statusKey: "レア",
+        region: "米国アリゾナ州（海外パワースポット）",
+        name: "セドナ（レッドロック）",
+        photo: "https://images.pexels.com/photos/2422461/pexels-photo-2422461.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "【レア出現】赤岩の大地が広がる世界の聖地。スケールの大きなエネルギーで視点を一気に広げたい日に。"
+      },
+      {
+        statusKey: "レア",
+        region: "群馬県高崎市（日本の縁起物）",
+        name: "福だるま（七転び八起きの縁起物）",
+        photo: "https://images.pexels.com/photos/3184183/pexels-photo-3184183.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "【レア出現】何度転んでも起き上がる不屈と目標達成の縁起物。大きな節目に願いを込めて片目を描きたい日に。"
+      },
+      {
+        statusKey: "レア",
+        region: "フランス・ノルマンディー（海外パワースポット）",
+        name: "モン・サン＝ミシェル",
+        photo: "https://images.pexels.com/photos/2363/france-landmark-lights-night.jpg?auto=compress&cs=tinysrgb&w=640",
+        desc: "【レア出現】干満差の激しい海に浮かぶ神秘の修道院。潮の流れを読み、静かな信念を貫きたいときに。"
+      },
+      {
+        statusKey: "レア",
+        region: "日本の招福縁起物",
+        name: "右手挙げの招き猫（金運・幸運招来）",
+        photo: "https://images.pexels.com/photos/1170986/pexels-photo-1170986.jpeg?auto=compress&cs=tinysrgb&w=640",
+        desc: "【レア出現】右手で福と巡りを招き入れる日本の定番縁起物。思わぬ好機や嬉しい知らせを受け取りたい日に。"
       }
     ];
 
@@ -1326,23 +1516,57 @@
 
     function renderSinglePowerSpot(birthStr, statuses) {
       const spotCard = document.getElementById("spotCard");
+      const spotHeaderRow = document.getElementById("spotHeaderRow");
       if (!spotCard) return;
-      const topStatus = [...statuses].sort((a, b) => b.val - a.val)[0] || { name: "思考力" };
-      const matching = POWER_SPOT_POOL.filter((p) => p.statusKey === topStatus.name);
-      const todayStr = getEffectiveJstDateKey().dateKey;
-      const pickIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|spot`) * matching.length);
-      const spot = matching[pickIdx] || POWER_SPOT_POOL[0];
 
-      spotCard.innerHTML = `
-        <article class="shrine-single">
-          <img class="spot-photo" src="${spot.photo}" alt="${spot.name}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.objectFit='contain';this.src='${ERROR_FALLBACK_SVG}';" />
-          <div class="shrine-body">
-            <h3 class="shrine-name">${spot.name}</h3>
-            <span class="shrine-loc">${spot.region}</span>
-            <p class="shrine-desc">${spot.desc}</p>
-          </div>
-        </article>
+      const todayStr = getEffectiveJstDateKey().dateKey;
+      const rareRoll = seededHash(`${birthStr}|${todayStr}|rare-check`);
+      const isRare = rareRoll < 0.14; // 約14%の確率でレア枠（海外・縁起物）が出現
+
+      let spot;
+      if (isRare) {
+        const rareIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|rare-pick`) * RARE_POWER_SPOTS.length);
+        spot = RARE_POWER_SPOTS[rareIdx] || RARE_POWER_SPOTS[0];
+      } else {
+        const topStatus = [...statuses].sort((a, b) => b.val - a.val)[0] || { name: "思考力" };
+        const matching = STANDARD_POWER_SPOTS.filter((p) => p.statusKey === topStatus.name);
+        const pickIdx = Math.floor(seededHash(`${birthStr}|${todayStr}|spot`) * matching.length);
+        spot = matching[pickIdx] || STANDARD_POWER_SPOTS[0];
+      }
+
+      if (spotHeaderRow) {
+        spotHeaderRow.innerHTML = isRare
+          ? `<span class="shrine-badge">本日のパワースポット</span><span class="rare-badge">RARE // 特別出現</span>`
+          : `<span class="shrine-badge">本日のパワースポット</span>`;
+      }
+
+      const fallbackSvg = buildSpotFallbackSvg(spot);
+
+      spotCard.innerHTML = "";
+      const article = document.createElement("article");
+      article.className = "shrine-single";
+
+      const img = document.createElement("img");
+      img.className = "spot-photo";
+      img.alt = spot.name;
+      img.referrerPolicy = "no-referrer";
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = fallbackSvg;
+      };
+      img.src = spot.photo;
+
+      const body = document.createElement("div");
+      body.className = "shrine-body";
+      body.innerHTML = `
+        <h3 class="shrine-name">${spot.name}</h3>
+        <span class="shrine-loc">${spot.region}</span>
+        <p class="shrine-desc">${spot.desc}</p>
       `;
+
+      article.appendChild(img);
+      article.appendChild(body);
+      spotCard.appendChild(article);
     }
 
     const xShareBtn = document.getElementById("xShareBtn");
