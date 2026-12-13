@@ -245,15 +245,6 @@
     .hud-chg.down { color: var(--down); }
     .hud-chg.flat { color: var(--muted); }
 
-    .cockpit-foot {
-      position: relative;
-      z-index: 1;
-      margin-top: 8px;
-      font-size: 10px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
     .below-crawl-lead {
       margin: 0 2px 10px; font-size: 13px; line-height: 1.65;
       color: var(--text); text-align: center;
@@ -442,7 +433,7 @@
     <section class="crawl-box" aria-label="マーケットニュースロール">
       <div class="crawl-header">
         <span id="episodeTitle">EPISODE // LOADING</span>
-        <span class="crawl-meta" id="briefingMeta">BRIEFING // ~2.5 MIN</span>
+        <span class="crawl-meta" id="briefingMeta">BRIEFING // ~2 MIN</span>
       </div>
       <div class="crawl-viewport" id="crawlViewport">
         <div class="crawl-fade-top"></div>
@@ -464,9 +455,6 @@
         <span class="cockpit-stamp" id="hudStamp">REF // 07:30 JST</span>
       </div>
       <div class="cockpit-grid" id="cockpitGrid"></div>
-      <div class="cockpit-foot" id="cockpitFoot">
-        主要指数・為替・金・原油・米金利・BTCを表示中。無料ブラウザ取得のため、外部通信状況により日次スナップショット／基準値を表示します。
-      </div>
     </section>
 
     <p class="below-crawl-lead">生年月日を入力して、本日のバイオリズムとフォースを確認。</p>
@@ -667,7 +655,6 @@
       });
     }
 
-    /* ==================== 5市場カテゴリ並列取得＆スペースオペラ調ブリーフィング ==================== */
     const crawlTrack = document.getElementById("crawlTrack");
     const crawlViewport = document.getElementById("crawlViewport");
     const episodeTitle = document.getElementById("episodeTitle");
@@ -675,27 +662,22 @@
     const MARKET_FEEDS = [
       {
         cat: "日本市場",
-        sector: "極東第3宙域・東証セクター",
         q: "%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+TOPIX+OR+%E6%9D%B1%E8%A8%BC+OR+%E5%8D%8A%E5%B0%8E%E4%BD%93%E6%A0%AA"
       },
       {
         cat: "米国・海外市場",
-        sector: "西半球連邦・ウォール街軌道",
         q: "NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%8A%E3%82%B9%E3%83%80%E3%83%83%E3%82%AF+OR+%E6%AC%A7%E5%B7%9E%E6%A0%AA"
       },
       {
         cat: "為替・金利",
-        sector: "通貨重力波・中央銀行宙域",
         q: "%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%97%A5%E9%8A%80+OR+FRB+OR+%E9%95%B7%E6%9C%9F%E9%87%91%E5%88%A9+OR+%E5%9B%BD%E5%82%B5"
       },
       {
         cat: "コモディティ・暗号資産",
-        sector: "資源小惑星帯・デジタル星系",
         q: "%E5%8E%9F%E6%B2%B9%E4%BE%A1%E6%A0%BC+OR+%E9%87%91%E7%9B%B8%E5%A0%B4+OR+%E3%83%93%E3%83%83%E3%83%88%E3%82%B3%E3%82%A4%E3%83%B3+OR+%E5%8E%9F%E6%B2%B9"
       },
       {
         cat: "重要イベント・指標",
-        sector: "航路警報・マクロ観測点",
         q: "CPI+OR+%E9%9B%87%E7%94%A8%E7%B5%B1%E8%A8%88+OR+GDP+OR+%E6%B1%BA%E7%AE%97+OR+%E9%96%A2%E7%A8%8E"
       }
     ];
@@ -703,6 +685,23 @@
     const PREFERRED_MEDIA = [
       "ロイター", "ブルームバーグ", "日本経済新聞", "日経", "時事通信", "共同通信",
       "東洋経済", "ダイヤモンド", "モーニングスター", "Reuters", "Bloomberg"
+    ];
+
+    const SF_FAMOUS_LINES = [
+      "「まだ慌てるような時間じゃない」——朝一番はまず深呼吸して地合いを見極めよう。",
+      "「見せてもらおうか、今日の相場の実力とやらを」——数字の裏にある熱量に注目。",
+      "「パニックになるな」——揺れる相場ほど、冷静な視点が武器になる。",
+      "「重力に魂を引かれた」ように動く資金の向かう先を、静かに追う朝。",
+      "「新たな希望」か、それとも「逆襲」か——朝の空気感が今日の流れを語る。",
+      "「ワープ航法、準備よし」——無理に飛び乗らず、自分のペースで航路を選ぼう。"
+    ];
+
+    const MOOD_TAGS = [
+      "【ムード：追い風航路】",
+      "【ムード：警戒レーダー点灯】",
+      "【ムード：様子見宙域】",
+      "【ムード：熱気上昇中】",
+      "【ムード：静観と仕込み】"
     ];
 
     function buildGoogleRssUrl(query) {
@@ -727,94 +726,72 @@
       return PREFERRED_MEDIA.some((m) => combined.includes(m)) ? 1 : 0;
     }
 
-    function spaceOperaTransform(text) {
+    function lightSfFlavor(text) {
       return text
-        .replace(/日経平均株価|日経平均/g, "極東基幹指数・日経航路")
-        .replace(/NYダウ|ダウ平均/g, "連邦重工業指数・NYダウ")
-        .replace(/S&P500/g, "広域500星系指数・S&P500")
-        .replace(/ナスダック/g, "電脳先端宙域・ナスダック")
-        .replace(/ドル円/g, "基軸通貨レート・ドル円")
-        .replace(/日銀/g, "極東中央評議会（日銀）")
-        .replace(/FRB/g, "連邦準備星団（FRB）")
-        .replace(/長期金利|金利/g, "資本重力場（金利）")
-        .replace(/原油/g, "黒曜エネルギー鉱脈（原油）")
-        .replace(/金相場|金先物|金価格/g, "恒星黄金帯（金）")
-        .replace(/ビットコイン/g, "分散量子台帳（ビットコイン）")
-        .replace(/決算/g, "航宙収支報告（決算）")
-        .replace(/インフレ/g, "通貨膨張圧（インフレ）")
-        .replace(/上昇|急騰|高値/g, "光速の軌道上昇")
-        .replace(/下落|急落|安値/g, "重力圏への沈降");
+        .replace(/日経平均株価|日経平均/g, "日経（東証の主力航路）")
+        .replace(/NYダウ|ダウ平均/g, "NYダウ（米国市場の重鎮）")
+        .replace(/S&P500/g, "S&P500（米国広域指数）")
+        .replace(/ナスダック/g, "ナスダック（ハイテク星系）")
+        .replace(/ドル円/g, "ドル円（為替の要）")
+        .replace(/日銀/g, "日銀")
+        .replace(/FRB/g, "FRB")
+        .replace(/原油/g, "原油")
+        .replace(/ビットコイン/g, "ビットコイン");
     }
 
     function buildSpaceOperaBriefing(categoryArticlesMap, eff) {
-      const daySeed = seededHash(`space-opera-briefing|${eff.dateKey}`);
-      const chapters = [];
+      const seed = seededHash(`morning-sf-briefing|${eff.dateKey}`);
+      const mood = MOOD_TAGS[Math.floor(seed * MOOD_TAGS.length)];
+      const quote1 = SF_FAMOUS_LINES[Math.floor(seededHash(`q1|${eff.dateKey}`) * SF_FAMOUS_LINES.length)];
+      const quote2 = SF_FAMOUS_LINES[Math.floor(seededHash(`q2|${eff.dateKey}`) * SF_FAMOUS_LINES.length)];
 
-      const chapterTemplates = {
-        "日本市場": (items, idx) => {
-          const picked = items.slice(0, 2);
-          const detail = picked.length
-            ? picked.map((a) => `${spaceOperaTransform(a.title)}${a.snippet ? "。観測記録によれば、" + spaceOperaTransform(a.snippet.slice(0, 72)) : ""}`).join("。さらに、")
-            : "極東東証セクターでは大型主力艦隊と半導体・輸出関連の推進力が交錯し、海外資本艦の航路選択と節目水準の攻防が星系全体の空気を測る鍵となっている";
-          return `【第${idx + 1}章：極東東証セクターの航跡】\n東の宙域を照らす日本市場では、${detail}。大艦隊の進路変更と出来高のうねりが、朝のブリーフィングにおける最初の要衝となる。`;
-        },
-        "米国・海外市場": (items, idx) => {
-          const picked = items.slice(0, 2);
-          const detail = picked.length
-            ? picked.map((a) => `${spaceOperaTransform(a.title)}${a.snippet ? "（" + spaceOperaTransform(a.snippet.slice(0, 68)) + "）" : ""}`).join("。加えて、")
-            : "西半球の巨大市場では主要指数が景気・業績の航法データと電脳セクターの推進力を秤にかけ、欧州・アジアの各宙域へとリスク選好の波紋を広げている";
-          return `【第${idx + 1}章：西半球連邦と外縁星系の潮流】\n銀河の心臓部とも呼ぶべき米国・海外市場では、${detail}。指数ごとの温度差は、次なる資金跳躍の方向性を静かに告げている。`;
-        },
-        "為替・金利": (items, idx) => {
-          const picked = items.slice(0, 2);
-          const detail = picked.length
-            ? picked.map((a) => `${spaceOperaTransform(a.title)}${a.snippet ? "。航法士は" + spaceOperaTransform(a.snippet.slice(0, 65)) + "と報じる" : ""}`).join("。また、")
-            : "通貨間の重力バランスを司る為替と金利の宙域では、日米の金融政策スタンスや国債利回りの揺らぎが、あらゆる資産の跳躍コストと防衛線を塗り替えつつある";
-          return `【第${idx + 1}章：通貨重力波と中央評議会の針路】\n星間交易の基準となる為替と金利の領域では、${detail}。わずかな引力の変化が、市場全体の潮目を一瞬で反転させる力を秘めている。`;
-        },
-        "コモディティ・暗号資産": (items, idx) => {
-          const picked = items.slice(0, 2);
-          const detail = picked.length
-            ? picked.map((a) => `${spaceOperaTransform(a.title)}${a.snippet ? "—" + spaceOperaTransform(a.snippet.slice(0, 62)) : ""}`).join("。さらに、")
-            : "恒星黄金帯の金、黒曜エネルギー鉱脈の原油、そして分散量子台帳のビットコインは、地政学の摩擦や流動性の波を受けてそれぞれの独自軌道を描いている";
-          return `【第${idx + 1}章：黄金・黒曜鉱脈・量子台帳の共鳴】\n実物資源とデジタル資産のフロンティアでは、${detail}。伝統的な安全資産と新世代の流動性資産のせめぎ合いが、警戒心と冒険心の双方を映し出す。`;
-        },
-        "重要イベント・指標": (items, idx) => {
-          const picked = items.slice(0, 2);
-          const detail = picked.length
-            ? picked.map((a) => `${spaceOperaTransform(a.title)}${a.snippet ? "。" + spaceOperaTransform(a.snippet.slice(0, 62)) : ""}`).join("。加えて、")
-            : "経済指標の発表や政策会合、主要企業の決算スケジュールといった航路イベントが控えており、予想との乖離が次のトレンドの点火装置となる見通しだ";
-          return `【第${idx + 1}章：航路イベントと観測点の警戒警報】\nこれからの航行を左右する重要イベント群として、${detail}。数字が閃光を放つその瞬間まで、冷静なセンサー監視と余力の確保が求められる。`;
-        }
+      const pickSummary = (catName, fallback) => {
+        const list = categoryArticlesMap[catName] || [];
+        if (!list.length) return fallback;
+        const top = list[0];
+        const shortSnip = top.snippet && !top.snippet.includes(top.title.slice(0, 12))
+          ? `。${lightSfFlavor(top.snippet.slice(0, 52))}`
+          : "";
+        return `${lightSfFlavor(top.title)}${shortSnip}`;
       };
 
-      const order = [...MARKET_FEEDS];
-      const shift = Math.floor(daySeed * order.length);
-      const rotated = [...order.slice(shift), ...order.slice(0, shift)];
+      const jpText = pickSummary(
+        "日本市場",
+        "日経平均や主力株の動向と海外勢の売買が焦点。朝の寄り付き前後で地合いを確認したい。"
+      );
+      const usText = pickSummary(
+        "米国・海外市場",
+        "NYダウ・S&P500・ナスダックの動きと米景気・ハイテク株の反応が世界の空気を左右。"
+      );
+      const fxRateText = pickSummary(
+        "為替・金利",
+        "ドル円や金利・日銀とFRBの思惑が交錯。急な振れ幅には落ち着いて対応したい。"
+      );
+      const commoText = pickSummary(
+        "コモディティ・暗号資産",
+        "金・原油・ビットコインはリスク選好やインフレ・金利観測を映して独自に反応。"
+      );
+      const eventText = pickSummary(
+        "重要イベント・指標",
+        "経済指標や決算・要人発言などの重要イベントが控えており、結果次第で流れが変わりやすい。"
+      );
 
-      rotated.forEach((feed, idx) => {
-        const list = categoryArticlesMap[feed.cat] || [];
-        const fn = chapterTemplates[feed.cat];
-        if (fn) chapters.push(fn(list, idx));
-      });
-
-      const opening = `星暦 ${eff.dotKey}（${eff.wdEn}）——。\n広大な金融銀河の彼方より、本日の航宙ブリーフィングを発信する。市場という名の深宇宙では、希望と警戒、流動性と重力が絶えず衝突し、新たな航路を切り拓いている。`;
-      const closing = `【最終航法メモ】\nいかなる星雲の嵐にあっても、己のバイオリズムとフォースを見失うな。数字のきらめきに惑わされず、冷静な羅針盤と準備をもって今日の航行へ発進せよ。`;
-
-      let fullText = `${opening}\n\n${chapters.join("\n\n")}\n\n${closing}`;
-
-      // 2〜3分で読める分量（約850〜1,200字）に調整
-      if (fullText.length > 1250) {
-        fullText = fullText.slice(0, 1220).replace(/[、。！？」）\s]+$/, "") + "……。\n\n" + closing;
-      }
-      return fullText;
+      return [
+        `${eff.dotKey}（${eff.wdEn}）朝の宇宙ブリーフィング ${mood}`,
+        quote1,
+        `【日本市場】${jpText}`,
+        `【米国・海外】${usText}`,
+        `【為替・金利】${fxRateText}`,
+        `【金・原油・BTC】${commoText}`,
+        `【注目イベント】${eventText}`,
+        `${quote2} 今日も無理せず、自分のバイオリズムとフォースを信じていこう。`
+      ].join("\n\n");
     }
 
     let crawlSpeedPxPerSec = 15;
     let crawlPaused = false;
     let crawlY = 300;
     let hasStartedScrolling = false;
-    let latestBriefingText = "";
 
     function setInitialCrawlPosition() {
       if (!crawlTrack || !crawlViewport) return;
@@ -828,11 +805,10 @@
       if (episodeTitle) episodeTitle.textContent = `EPISODE ${eff.dotKey} (${eff.wdEn})`;
 
       const bodyText = buildSpaceOperaBriefing(categoryArticlesMap, eff);
-      latestBriefingText = bodyText;
 
       const metaEl = document.getElementById("briefingMeta");
       if (metaEl) {
-        const estMin = Math.max(2, Math.min(3, Math.round((bodyText.length / 420) * 10) / 10));
+        const estMin = Math.max(1.5, Math.min(3, Math.round((bodyText.length / 360) * 10) / 10));
         metaEl.textContent = `BRIEFING // ~${estMin} MIN (${bodyText.length}字)`;
       }
 
@@ -958,7 +934,6 @@
       });
     }
 
-    /* ==================== 宇宙船コクピット風インデックスHUD（金・原油・金利・BTC含む10指標） ==================== */
     const COCKPIT_ASSETS = [
       { id: "nk225", label: "日経平均", base: 39450, step: 420, decimals: 0, unit: "" },
       { id: "topix", label: "TOPIX", base: 2765, step: 26, decimals: 2, unit: "" },
@@ -989,15 +964,14 @@
       return COCKPIT_ASSETS.map((asset) => {
         const sVal = seededHash(`hud-val|${dateKey}|${asset.id}`);
         const sChg = seededHash(`hud-chg|${dateKey}|${asset.id}`);
-        const deltaRatio = (sVal - 0.48) * 2; // -0.96 〜 +1.04
+        const deltaRatio = (sVal - 0.48) * 2;
         const value = Math.max(0.01, asset.base + deltaRatio * asset.step);
         const pct = Number(((sChg - 0.47) * 3.4).toFixed(2));
         return {
           id: asset.id,
           label: asset.label,
           formattedVal: formatAssetValue(asset, value),
-          pct,
-          sourceTag: "07:30 REF"
+          pct
         };
       });
     }
@@ -1026,7 +1000,6 @@
     }
 
     async function enrichHudWithLivePublicApis(snap) {
-      // ブラウザからCORS許可で取得しやすい公開レート（為替・BTC）を補助取得して反映
       try {
         const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 3000);
@@ -1045,7 +1018,6 @@
             const target = snap.rows.find((r) => r.id === "usdjpy");
             if (target) {
               target.formattedVal = `${jpyRate.toFixed(2)}円`;
-              target.sourceTag = "FX LIVE";
               updated = true;
             }
           }
@@ -1060,7 +1032,6 @@
             if (target) {
               target.formattedVal = `$${Math.round(btcUsd).toLocaleString("en-US")}`;
               if (Number.isFinite(btcChg)) target.pct = Number(btcChg.toFixed(2));
-              target.sourceTag = "BTC LIVE";
               updated = true;
             }
           }
@@ -1104,7 +1075,6 @@
       enrichHudWithLivePublicApis(snap);
     }
 
-    /* ==================== バイオリズム＆天球座標マップ ==================== */
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
     const REAL_CELESTIAL_STARS = [
       { starName: "ポラリス", meaning: "軸となるフォース", raHours: 2.53, decDeg: 89.26, color: "#e879f9" },
@@ -1115,23 +1085,37 @@
     ];
 
     const LUCKY_COLORS = [
-      { name: "コズミック、シアン", hex: "#38bdf8" },
-      { name: "スターダスト、ゴールド", hex: "#ffd166" },
-      { name: "ネビュラ、バイオレット", hex: "#a855f7" },
-      { name: "ルビー、フレア", hex: "#f43f5e" },
-      { name: "エメラルド、オーラ", hex: "#10b981" },
-      { name: "インディゴ、ディープ", hex: "#4f46e5" },
-      { name: "サンセット、アンバー", hex: "#f59e0b" },
-      { name: "ムーンライト、シルバー", hex: "#cbd5e1" }
+      { name: "コズミック・シアン", hex: "#38bdf8" },
+      { name: "スターダスト・ゴールド", hex: "#ffd166" },
+      { name: "ネビュラ・バイオレット", hex: "#a855f7" },
+      { name: "ルビー・フレア", hex: "#f43f5e" },
+      { name: "エメラルド・オーラ", hex: "#10b981" },
+      { name: "インディゴ・ディープ", hex: "#4f46e5" },
+      { name: "サンセット・アンバー", hex: "#f59e0b" },
+      { name: "ムーンライト・シルバー", hex: "#cbd5e1" },
+      { name: "オーロラ・ミント", hex: "#2dd4bf" },
+      { name: "プラズマ・ピンク", hex: "#ec4899" },
+      { name: "ソーラー・オレンジ", hex: "#fb923c" },
+      { name: "ギャラクシー・ネイビー", hex: "#1e3a8a" },
+      { name: "クリスタル・アイス", hex: "#bae6fd" },
+      { name: "マゼンタ・パルス", hex: "#d946ef" },
+      { name: "フォレスト・モス", hex: "#65a30d" },
+      { name: "ブロンズ・コッパー", hex: "#b45309" },
+      { name: "パール・アイボリー", hex: "#f8fafc" },
+      { name: "スーパーノヴァ・レッド", hex: "#ef4444" }
     ];
 
     const LUCKY_WORDS = [
-      "複利", "余白", "冷静", "突破", "巡り", "整える", "仕込み", "本質", "選択", "軽やか"
+      "複利", "余白", "冷静", "突破", "巡り", "整える", "仕込み", "本質", "選択", "軽やか",
+      "観察", "分散", "好機", "集中", "柔軟", "継続", "閃き", "信頼", "着実", "跳躍"
     ];
 
     const LUCKY_GENRES = [
       "SF、宇宙モノ", "ミステリー、推理", "ドキュメンタリー", "歴史、時代劇",
-      "コメディ、日常", "音楽、ライブ映像", "アート、建築", "グルメ、旅紀行"
+      "コメディ、日常", "音楽、ライブ映像", "アート、建築", "グルメ、旅紀行",
+      "サイエンス、天文学", "ファンタジー、神話", "スポーツ、挑戦", "経済、ビジネス",
+      "アニメーション", "サスペンス、心理戦", "自然、野生動物", "デザイン、写真",
+      "クラシック、映画音楽", "レトロ、名作選"
     ];
 
     const LUCKY_UP_DOWN = ["上（ハイ、上段、上昇）", "下（ロー、下段、深掘り）"];
@@ -1139,18 +1123,27 @@
 
     const LUCKY_FLAVORS = [
       "ブラックペッパー", "柚子、シトラス", "抹茶、緑茶", "バニラ、キャラメル",
-      "ジンジャー、スパイス", "塩、ミネラル", "ミント、ハーブ", "シナモン、カカオ"
+      "ジンジャー、スパイス", "塩、ミネラル", "ミント、ハーブ", "シナモン、カカオ",
+      "レモン、ライム", "山椒、和スパイス", "ローズマリー、タイム", "ベルガモット、紅茶",
+      "ガーリック、オニオン", "黒ごま、きなこ", "ココナッツ、トロピカル", "ラベンダー、フローラル",
+      "燻製、スモーキー", "ハニー、メープル"
     ];
 
     const LUCKY_DRINKS = [
       "炭酸水、トニック", "ブラックコーヒー", "ほうじ茶、緑茶", "クラフトコーラ",
-      "ハーブティー", "トマト、野菜ジュース", "カフェラテ", "白湯、ミネラルウォーター"
+      "ハーブティー", "トマト、野菜ジュース", "カフェラテ", "白湯、ミネラルウォーター",
+      "アールグレイ、紅茶", "ジンジャーエール", "リンゴ、柑橘ジュース", "ココア、ホットミルク",
+      "玄米茶、ジャスミン茶", "甘酒、発酵ドリンク", "エスプレッソ、アメリカーノ", "レモネード、スカッシュ",
+      "豆乳、オーツミルク", "スポーツ、電解質飲料"
     ];
 
     const LUCKY_NOODLES = [
       "醤油ラーメン", "味噌ラーメン", "塩ラーメン", "豚骨ラーメン",
       "かけそば、もりそば", "かけうどん、ぶっかけうどん", "ペペロンチーノ、トマトパスタ", "カルボナーラ、クリームパスタ",
-      "魚介つけ麺", "担々麺"
+      "魚介つけ麺", "担々麺",
+      "鶏白湯ラーメン", "煮干しラーメン", "カレーうどん、カレー南蛮", "天ぷらそば、天ぷらうどん",
+      "冷やし中華、ごまだれ麺", "ナポリタン、ミートソース", "ボンゴレ、海鮮パスタ", "フォー、ビーフン",
+      "焼きそば、あんかけ焼きそば", "まぜそば、油そば"
     ];
 
     let latestStatuses = [];
