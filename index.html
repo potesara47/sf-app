@@ -131,7 +131,6 @@
 
     .mini-btn.active { color: var(--sw-yellow); border-color: var(--sw-yellow); }
 
-    /* Cockpit Market HUD */
     .cockpit-card {
       position: relative;
       background:
@@ -452,7 +451,7 @@
     <section class="cockpit-card" aria-label="宇宙船コクピット市場インデックスHUD">
       <div class="cockpit-top">
         <span class="cockpit-title">COCKPIT HUD // MARKET TELEMETRY</span>
-        <span class="cockpit-stamp" id="hudStamp">REF // 07:30 JST</span>
+        <span class="cockpit-stamp" id="hudStamp">TELEMETRY // LIVE CHECK</span>
       </div>
       <div class="cockpit-grid" id="cockpitGrid"></div>
     </section>
@@ -655,36 +654,16 @@
       });
     }
 
+    /* ==================== 見出し羅列をやめた「1本の読み物」オープニングロール ==================== */
     const crawlTrack = document.getElementById("crawlTrack");
     const crawlViewport = document.getElementById("crawlViewport");
     const episodeTitle = document.getElementById("episodeTitle");
 
     const MARKET_FEEDS = [
-      {
-        cat: "日本市場",
-        q: "%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+TOPIX+OR+%E6%9D%B1%E8%A8%BC+OR+%E5%8D%8A%E5%B0%8E%E4%BD%93%E6%A0%AA"
-      },
-      {
-        cat: "米国・海外市場",
-        q: "NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%8A%E3%82%B9%E3%83%80%E3%83%83%E3%82%AF+OR+%E6%AC%A7%E5%B7%9E%E6%A0%AA"
-      },
-      {
-        cat: "為替・金利",
-        q: "%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%97%A5%E9%8A%80+OR+FRB+OR+%E9%95%B7%E6%9C%9F%E9%87%91%E5%88%A9+OR+%E5%9B%BD%E5%82%B5"
-      },
-      {
-        cat: "コモディティ・暗号資産",
-        q: "%E5%8E%9F%E6%B2%B9%E4%BE%A1%E6%A0%BC+OR+%E9%87%91%E7%9B%B8%E5%A0%B4+OR+%E3%83%93%E3%83%83%E3%83%88%E3%82%B3%E3%82%A4%E3%83%B3+OR+%E5%8E%9F%E6%B2%B9"
-      },
-      {
-        cat: "重要イベント・指標",
-        q: "CPI+OR+%E9%9B%87%E7%94%A8%E7%B5%B1%E8%A8%88+OR+GDP+OR+%E6%B1%BA%E7%AE%97+OR+%E9%96%A2%E7%A8%8E"
-      }
-    ];
-
-    const PREFERRED_MEDIA = [
-      "ロイター", "ブルームバーグ", "日本経済新聞", "日経", "時事通信", "共同通信",
-      "東洋経済", "ダイヤモンド", "モーニングスター", "Reuters", "Bloomberg"
+      { cat: "jp", q: "%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+TOPIX+OR+%E6%9D%B1%E8%A8%BC" },
+      { cat: "us", q: "NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%8A%E3%82%B9%E3%83%80%E3%83%83%E3%82%AF" },
+      { cat: "fx", q: "%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%97%A5%E9%8A%80+OR+FRB+OR+%E9%95%B7%E6%9C%9F%E9%87%91%E5%88%A9" },
+      { cat: "cm", q: "%E5%8E%9F%E6%B2%B9+OR+%E9%87%91%E7%9B%B8%E5%A0%B4+OR+%E3%83%93%E3%83%83%E3%83%88%E3%82%B3%E3%82%A4%E3%83%B3" }
     ];
 
     const SF_FAMOUS_LINES = [
@@ -696,12 +675,11 @@
       "「ワープ航法、準備よし」——無理に飛び乗らず、自分のペースで航路を選ぼう。"
     ];
 
-    const MOOD_TAGS = [
-      "【ムード：追い風航路】",
-      "【ムード：警戒レーダー点灯】",
-      "【ムード：様子見宙域】",
-      "【ムード：熱気上昇中】",
-      "【ムード：静観と仕込み】"
+    const MOOD_LINES = [
+      "追い風が吹く朝。流れに乗るか、一呼吸おいて待つかを決めるのは自分だ。",
+      "センサーにざわつきが見える朝。焦って舵を切るより、足場を確かめたい。",
+      "静かな宙域から次のうねりが生まれる朝。小さな変化を見逃さずいこう。",
+      "熱量と警戒がぶつかり合う朝。派手な動きに飲まれず、軸をぶらさずにいきたい。"
     ];
 
     function buildGoogleRssUrl(query) {
@@ -714,77 +692,26 @@
         .replace(/&amp;/g, "&")
         .replace(/&quot;/g, "\"")
         .replace(/&#39;/g, "'")
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
         .replace(/\s*-\s*[^-\s]{2,24}$/, "")
         .replace(/\s+/g, " ")
         .trim();
     }
 
-    function mediaPriorityScore(title, source = "") {
-      const combined = `${title} ${source}`;
-      return PREFERRED_MEDIA.some((m) => combined.includes(m)) ? 1 : 0;
-    }
+    function buildNarrativeStory(collectedTitles, eff) {
+      const seed = seededHash(`story-flow|${eff.dateKey}`);
+      const quoteA = SF_FAMOUS_LINES[Math.floor(seed * SF_FAMOUS_LINES.length)];
+      const quoteB = SF_FAMOUS_LINES[Math.floor(seededHash(`qb|${eff.dateKey}`) * SF_FAMOUS_LINES.length)];
+      const mood = MOOD_LINES[Math.floor(seededHash(`mood|${eff.dateKey}`) * MOOD_LINES.length)];
 
-    function lightSfFlavor(text) {
-      return text
-        .replace(/日経平均株価|日経平均/g, "日経（東証の主力航路）")
-        .replace(/NYダウ|ダウ平均/g, "NYダウ（米国市場の重鎮）")
-        .replace(/S&P500/g, "S&P500（米国広域指数）")
-        .replace(/ナスダック/g, "ナスダック（ハイテク星系）")
-        .replace(/ドル円/g, "ドル円（為替の要）")
-        .replace(/日銀/g, "日銀")
-        .replace(/FRB/g, "FRB")
-        .replace(/原油/g, "原油")
-        .replace(/ビットコイン/g, "ビットコイン");
-    }
-
-    function buildSpaceOperaBriefing(categoryArticlesMap, eff) {
-      const seed = seededHash(`morning-sf-briefing|${eff.dateKey}`);
-      const mood = MOOD_TAGS[Math.floor(seed * MOOD_TAGS.length)];
-      const quote1 = SF_FAMOUS_LINES[Math.floor(seededHash(`q1|${eff.dateKey}`) * SF_FAMOUS_LINES.length)];
-      const quote2 = SF_FAMOUS_LINES[Math.floor(seededHash(`q2|${eff.dateKey}`) * SF_FAMOUS_LINES.length)];
-
-      const pickSummary = (catName, fallback) => {
-        const list = categoryArticlesMap[catName] || [];
-        if (!list.length) return fallback;
-        const top = list[0];
-        const shortSnip = top.snippet && !top.snippet.includes(top.title.slice(0, 12))
-          ? `。${lightSfFlavor(top.snippet.slice(0, 52))}`
-          : "";
-        return `${lightSfFlavor(top.title)}${shortSnip}`;
-      };
-
-      const jpText = pickSummary(
-        "日本市場",
-        "日経平均や主力株の動向と海外勢の売買が焦点。朝の寄り付き前後で地合いを確認したい。"
-      );
-      const usText = pickSummary(
-        "米国・海外市場",
-        "NYダウ・S&P500・ナスダックの動きと米景気・ハイテク株の反応が世界の空気を左右。"
-      );
-      const fxRateText = pickSummary(
-        "為替・金利",
-        "ドル円や金利・日銀とFRBの思惑が交錯。急な振れ幅には落ち着いて対応したい。"
-      );
-      const commoText = pickSummary(
-        "コモディティ・暗号資産",
-        "金・原油・ビットコインはリスク選好やインフレ・金利観測を映して独自に反応。"
-      );
-      const eventText = pickSummary(
-        "重要イベント・指標",
-        "経済指標や決算・要人発言などの重要イベントが控えており、結果次第で流れが変わりやすい。"
-      );
+      const joinedKeywords = collectedTitles.slice(0, 4).join("、");
+      const marketThread = joinedKeywords
+        ? `今朝の市場では「${joinedKeywords}」といった話題が交錯し、日本株や米国株、為替・金利や資源・暗号資産それぞれの温度感が少しずつ形を作り始めている。`
+        : `日本株や米国株、為替と金利、そして金・原油やビットコインといった各市場の空気感が交差し、次なる値動きのきっかけを探る朝となっている。`;
 
       return [
-        `${eff.dotKey}（${eff.wdEn}）朝の宇宙ブリーフィング ${mood}`,
-        quote1,
-        `【日本市場】${jpText}`,
-        `【米国・海外】${usText}`,
-        `【為替・金利】${fxRateText}`,
-        `【金・原油・BTC】${commoText}`,
-        `【注目イベント】${eventText}`,
-        `${quote2} 今日も無理せず、自分のバイオリズムとフォースを信じていこう。`
+        `${eff.dotKey}（${eff.wdEn}）の朝。${quoteA}`,
+        `${marketThread}${mood}`,
+        `${quoteB} 今日のバイオリズムとフォースを確かめながら、落ち着いて一歩を踏み出そう。`
       ].join("\n\n");
     }
 
@@ -799,17 +726,16 @@
       crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
     }
 
-    function renderStarWarsCrawl(categoryArticlesMap = {}) {
+    function renderStarWarsCrawl(titles = []) {
       if (!crawlTrack) return;
       const eff = getEffectiveJstDateKey();
       if (episodeTitle) episodeTitle.textContent = `EPISODE ${eff.dotKey} (${eff.wdEn})`;
 
-      const bodyText = buildSpaceOperaBriefing(categoryArticlesMap, eff);
-
+      const storyText = buildNarrativeStory(titles, eff);
       const metaEl = document.getElementById("briefingMeta");
       if (metaEl) {
-        const estMin = Math.max(1.5, Math.min(3, Math.round((bodyText.length / 360) * 10) / 10));
-        metaEl.textContent = `BRIEFING // ~${estMin} MIN (${bodyText.length}字)`;
+        const estMin = Math.max(1, Math.min(2, Math.round((storyText.length / 280) * 10) / 10));
+        metaEl.textContent = `STORY // ~${estMin} MIN`;
       }
 
       crawlTrack.innerHTML = "";
@@ -824,83 +750,54 @@
       crawlTrack.appendChild(epBlock);
 
       const storyBody = document.createElement("span");
-      storyBody.textContent = bodyText;
+      storyBody.textContent = storyText;
       crawlTrack.appendChild(storyBody);
 
       if (!hasStartedScrolling) setInitialCrawlPosition();
     }
 
-    async function fetchSingleFeedViaProxies(rssUrl, signal) {
-      const proxies = [
-        `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`
-      ];
-
-      for (const url of proxies) {
-        try {
-          const res = await fetch(url, { cache: "no-store", signal });
-          if (!res || !res.ok) continue;
-
-          if (url.includes("rss2json.com")) {
-            const data = await res.json();
-            if (data && Array.isArray(data.items) && data.items.length > 0) {
-              return data.items.map((it) => ({
-                title: cleanText(it.title || ""),
-                snippet: cleanText(it.description || ""),
-                source: cleanText(it.author || "")
-              })).filter((x) => x.title.length >= 6);
-            }
-          } else {
-            const xmlText = await res.text();
-            if (xmlText && typeof DOMParser !== "undefined") {
-              const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-              const nodes = Array.from(doc.querySelectorAll("item"));
-              if (nodes.length > 0) {
-                return nodes.map((node) => {
-                  const title = cleanText(node.querySelector("title")?.textContent || "");
-                  const desc = cleanText(node.querySelector("description")?.textContent || "");
-                  const src = cleanText(node.querySelector("source")?.textContent || "");
-                  return { title, snippet: desc, source: src };
-                }).filter((x) => x.title.length >= 6);
-              }
-            }
-          }
-        } catch (_) {}
+    async function fetchFeedTitles(rssUrl, signal) {
+      try {
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+        const res = await fetch(apiUrl, { cache: "no-store", signal });
+        if (!res || !res.ok) return [];
+        const data = await res.json();
+        if (!data || !Array.isArray(data.items)) return [];
+        return data.items
+          .map((it) => cleanText(it.title || ""))
+          .filter((t) => t.length >= 6)
+          .slice(0, 2);
+      } catch (_) {
+        return [];
       }
-      return [];
     }
 
     async function fetchMarketNews() {
-      renderStarWarsCrawl({});
+      renderStarWarsCrawl([]);
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = setTimeout(() => { if (controller) controller.abort(); }, 4500);
+      const timer = setTimeout(() => { if (controller) controller.abort(); }, 4000);
 
       try {
-        const seenTitles = new Set();
-        const resultMap = {};
-
-        const tasks = MARKET_FEEDS.map(async (feed) => {
-          const items = await fetchSingleFeedViaProxies(buildGoogleRssUrl(feed.q), controller ? controller.signal : undefined);
-          const sorted = items
-            .sort((a, b) => mediaPriorityScore(b.title, b.source) - mediaPriorityScore(a.title, a.source));
-
-          const uniqueForCat = [];
-          for (const item of sorted) {
-            const normKey = item.title.slice(0, 18);
-            if (seenTitles.has(normKey)) continue;
-            seenTitles.add(normKey);
-            uniqueForCat.push(item);
-            if (uniqueForCat.length >= 3) break;
-          }
-          resultMap[feed.cat] = uniqueForCat;
-        });
-
-        await Promise.allSettled(tasks);
+        const results = await Promise.allSettled(
+          MARKET_FEEDS.map((f) => fetchFeedTitles(buildGoogleRssUrl(f.q), controller ? controller.signal : undefined))
+        );
         clearTimeout(timer);
 
-        const hasAny = Object.values(resultMap).some((arr) => Array.isArray(arr) && arr.length > 0);
-        if (hasAny) {
-          renderStarWarsCrawl(resultMap);
+        const merged = [];
+        const seen = new Set();
+        for (const r of results) {
+          if (r.status === "fulfilled" && Array.isArray(r.value)) {
+            for (const title of r.value) {
+              const key = title.slice(0, 14);
+              if (!seen.has(key)) {
+                seen.add(key);
+                merged.push(title);
+              }
+            }
+          }
+        }
+        if (merged.length > 0) {
+          renderStarWarsCrawl(merged);
         }
       } catch (_) {
         clearTimeout(timer);
@@ -934,145 +831,104 @@
       });
     }
 
-    const COCKPIT_ASSETS = [
-      { id: "nk225", label: "日経平均", base: 39450, step: 420, decimals: 0, unit: "" },
-      { id: "topix", label: "TOPIX", base: 2765, step: 26, decimals: 2, unit: "" },
-      { id: "dji", label: "NYダウ", base: 43850, step: 380, decimals: 0, unit: "" },
-      { id: "sp500", label: "S&P500", base: 6040, step: 55, decimals: 2, unit: "" },
-      { id: "ndx", label: "ナスダック", base: 21420, step: 240, decimals: 2, unit: "" },
-      { id: "usdjpy", label: "ドル/円", base: 152.40, step: 1.8, decimals: 2, unit: "円" },
-      { id: "gold", label: "金(GOLD)", base: 2685, step: 45, decimals: 1, unit: "$" },
-      { id: "wti", label: "原油(WTI)", base: 70.8, step: 2.4, decimals: 2, unit: "$" },
-      { id: "us10y", label: "米10年金利", base: 4.32, step: 0.14, decimals: 2, unit: "%" },
-      { id: "btc", label: "ビットコイン", base: 98500, step: 3800, decimals: 0, unit: "$" }
+    /* ==================== ダミー乱数なし：取得できた実値のみ表示、未取得は --- ==================== */
+    const HUD_SLOTS = [
+      { id: "nk225", label: "日経平均" },
+      { id: "topix", label: "TOPIX" },
+      { id: "dji", label: "NYダウ" },
+      { id: "sp500", label: "S&P500" },
+      { id: "ndx", label: "ナスダック" },
+      { id: "usdjpy", label: "ドル/円" },
+      { id: "gold", label: "金(GOLD)" },
+      { id: "wti", label: "原油(WTI)" },
+      { id: "us10y", label: "米10年金利" },
+      { id: "btc", label: "ビットコイン" }
     ];
 
-    const HUD_CACHE_KEY = "force_of_finance_hud_snapshot_v1";
-
-    function formatAssetValue(asset, val) {
-      const numStr = Number(val).toLocaleString("en-US", {
-        minimumFractionDigits: asset.decimals,
-        maximumFractionDigits: asset.decimals
-      });
-      if (asset.unit === "$") return `$${numStr}`;
-      if (asset.unit === "%") return `${numStr}%`;
-      if (asset.unit === "円") return `${numStr}円`;
-      return numStr;
+    function buildEmptyHudRows() {
+      return HUD_SLOTS.map((s) => ({
+        id: s.id,
+        label: s.label,
+        valText: "---",
+        chgText: "NO FEED",
+        dir: "flat"
+      }));
     }
 
-    function generateDailyTelemetry(dateKey) {
-      return COCKPIT_ASSETS.map((asset) => {
-        const sVal = seededHash(`hud-val|${dateKey}|${asset.id}`);
-        const sChg = seededHash(`hud-chg|${dateKey}|${asset.id}`);
-        const deltaRatio = (sVal - 0.48) * 2;
-        const value = Math.max(0.01, asset.base + deltaRatio * asset.step);
-        const pct = Number(((sChg - 0.47) * 3.4).toFixed(2));
-        return {
-          id: asset.id,
-          label: asset.label,
-          formattedVal: formatAssetValue(asset, value),
-          pct
-        };
-      });
-    }
-
-    function loadOrCreateHudSnapshot(eff) {
-      try {
-        const raw = window.localStorage.getItem(HUD_CACHE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.dateKey === eff.dateKey && Array.isArray(parsed.rows) && parsed.rows.length === COCKPIT_ASSETS.length) {
-            return parsed;
-          }
-        }
-      } catch (_) {}
-
-      const snap = {
-        dateKey: eff.dateKey,
-        stamp: `REF // ${eff.dotKey} 07:30 JST`,
-        rows: generateDailyTelemetry(eff.dateKey)
-      };
-
-      try {
-        window.localStorage.setItem(HUD_CACHE_KEY, JSON.stringify(snap));
-      } catch (_) {}
-      return snap;
-    }
-
-    async function enrichHudWithLivePublicApis(snap) {
-      try {
-        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 3000);
-
-        const [fxRes, btcRes] = await Promise.allSettled([
-          fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined }),
-          fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
-        ]);
-        clearTimeout(timer);
-
-        let updated = false;
-        if (fxRes.status === "fulfilled" && fxRes.value.ok) {
-          const fxJson = await fxRes.value.json();
-          const jpyRate = fxJson && fxJson.rates && Number(fxJson.rates.JPY);
-          if (jpyRate && Number.isFinite(jpyRate)) {
-            const target = snap.rows.find((r) => r.id === "usdjpy");
-            if (target) {
-              target.formattedVal = `${jpyRate.toFixed(2)}円`;
-              updated = true;
-            }
-          }
-        }
-
-        if (btcRes.status === "fulfilled" && btcRes.value.ok) {
-          const btcJson = await btcRes.value.json();
-          const btcUsd = btcJson && btcJson.bitcoin && Number(btcJson.bitcoin.usd);
-          const btcChg = btcJson && btcJson.bitcoin && Number(btcJson.bitcoin.usd_24h_change);
-          if (btcUsd && Number.isFinite(btcUsd)) {
-            const target = snap.rows.find((r) => r.id === "btc");
-            if (target) {
-              target.formattedVal = `$${Math.round(btcUsd).toLocaleString("en-US")}`;
-              if (Number.isFinite(btcChg)) target.pct = Number(btcChg.toFixed(2));
-              updated = true;
-            }
-          }
-        }
-
-        if (updated) {
-          try { window.localStorage.setItem(HUD_CACHE_KEY, JSON.stringify(snap)); } catch (_) {}
-          renderCockpitHud(snap);
-        }
-      } catch (_) {}
-    }
-
-    function renderCockpitHud(snap) {
+    function renderCockpitHud(rows, stampText = "TELEMETRY // LIVE") {
       const grid = document.getElementById("cockpitGrid");
       const stampEl = document.getElementById("hudStamp");
-      if (!grid || !snap) return;
+      if (!grid) return;
+      if (stampEl) stampEl.textContent = stampText;
 
-      if (stampEl) stampEl.textContent = snap.stamp || "REF // 07:30 JST";
-
-      grid.innerHTML = snap.rows.map((row) => {
-        const isUp = row.pct > 0;
-        const isDown = row.pct < 0;
-        const cellClass = isUp ? "hud-cell is-up" : isDown ? "hud-cell is-down" : "hud-cell";
-        const chgClass = isUp ? "hud-chg up" : isDown ? "hud-chg down" : "hud-chg flat";
-        const sign = isUp ? "+" : "";
-        const arrow = isUp ? "▲" : isDown ? "▼" : "■";
+      grid.innerHTML = rows.map((r) => {
+        const cellClass = r.dir === "up" ? "hud-cell is-up" : r.dir === "down" ? "hud-cell is-down" : "hud-cell";
+        const chgClass = r.dir === "up" ? "hud-chg up" : r.dir === "down" ? "hud-chg down" : "hud-chg flat";
         return `
           <div class="${cellClass}">
-            <span class="hud-sym">${row.label}</span>
-            <span class="hud-val">${row.formattedVal}</span>
-            <span class="${chgClass}">${arrow} ${sign}${row.pct.toFixed(2)}%</span>
+            <span class="hud-sym">${r.label}</span>
+            <span class="hud-val">${r.valText}</span>
+            <span class="${chgClass}">${r.chgText}</span>
           </div>
         `;
       }).join("");
     }
 
-    function refreshCockpitHud() {
-      const eff = getEffectiveJstDateKey();
-      const snap = loadOrCreateHudSnapshot(eff);
-      renderCockpitHud(snap);
-      enrichHudWithLivePublicApis(snap);
+    async function refreshCockpitHud() {
+      const rows = buildEmptyHudRows();
+      renderCockpitHud(rows, "TELEMETRY // SYNCING");
+
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 3500);
+
+      const [fxRes, btcRes] = await Promise.allSettled([
+        fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined }),
+        fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,jpy&include_24hr_change=true", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      ]);
+      clearTimeout(timer);
+
+      let liveCount = 0;
+
+      if (fxRes.status === "fulfilled" && fxRes.value.ok) {
+        try {
+          const fxJson = await fxRes.value.json();
+          const jpyRate = fxJson && fxJson.rates && Number(fxJson.rates.JPY);
+          if (jpyRate && Number.isFinite(jpyRate)) {
+            const target = rows.find((x) => x.id === "usdjpy");
+            if (target) {
+              target.valText = `${jpyRate.toFixed(2)}円`;
+              target.chgText = "LIVE FX";
+              target.dir = "up";
+              liveCount++;
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (btcRes.status === "fulfilled" && btcRes.value.ok) {
+        try {
+          const btcJson = await btcRes.value.json();
+          const btcJpy = btcJson && btcJson.bitcoin && Number(btcJson.bitcoin.jpy);
+          const btcChg = btcJson && btcJson.bitcoin && Number(btcJson.bitcoin.usd_24h_change);
+          if (btcJpy && Number.isFinite(btcJpy)) {
+            const target = rows.find((x) => x.id === "btc");
+            if (target) {
+              target.valText = `¥${Math.round(btcJpy).toLocaleString("ja-JP")}`;
+              if (Number.isFinite(btcChg)) {
+                const sign = btcChg > 0 ? "+" : "";
+                target.chgText = `${btcChg >= 0 ? "▲" : "▼"} ${sign}${btcChg.toFixed(2)}%`;
+                target.dir = btcChg > 0 ? "up" : btcChg < 0 ? "down" : "flat";
+              } else {
+                target.chgText = "LIVE";
+                target.dir = "up";
+              }
+              liveCount++;
+            }
+          }
+        } catch (_) {}
+      }
+
+      renderCockpitHud(rows, `TELEMETRY // LIVE ${liveCount}/10`);
     }
 
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
