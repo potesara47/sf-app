@@ -77,18 +77,18 @@
     }
 
     .crawl-viewport {
-      position: relative; height: 300px; overflow: hidden;
+      position: relative; height: 260px; overflow: hidden;
       perspective: 260px; perspective-origin: 50% 24%; background: #02030a;
     }
 
     .crawl-fade-top {
-      position: absolute; top: 0; left: 0; right: 0; height: 92px;
+      position: absolute; top: 0; left: 0; right: 0; height: 78px;
       background: linear-gradient(to bottom, #02030a 18%, rgba(2, 3, 10, 0) 100%);
       z-index: 3; pointer-events: none;
     }
 
     .crawl-fade-bottom {
-      position: absolute; bottom: 0; left: 0; right: 0; height: 24px;
+      position: absolute; bottom: 0; left: 0; right: 0; height: 22px;
       background: linear-gradient(to top, #02030a 10%, rgba(2, 3, 10, 0) 100%);
       z-index: 3; pointer-events: none;
     }
@@ -100,18 +100,18 @@
 
     .crawl-track {
       position: absolute; left: 0; right: 0; top: 0;
-      font-size: 15.5px; font-weight: 700; line-height: 1.9;
+      font-size: 15.5px; font-weight: 700; line-height: 1.85;
       letter-spacing: 0.04em; color: var(--sw-yellow);
       text-align: justify; white-space: pre-line; will-change: transform;
     }
 
     .sw-intro-blue {
       display: block; text-align: center; color: var(--sw-blue);
-      font-weight: 600; font-size: 14.5px; letter-spacing: 0.06em; margin-bottom: 16px;
+      font-weight: 600; font-size: 14.5px; letter-spacing: 0.06em; margin-bottom: 14px;
     }
 
     .sw-episode-block {
-      display: block; text-align: center; margin-bottom: 16px; line-height: 1.5;
+      display: block; text-align: center; margin-bottom: 14px; line-height: 1.5;
     }
 
     .sw-episode-num { display: block; font-size: 14px; letter-spacing: 0.12em; }
@@ -432,7 +432,7 @@
     <section class="crawl-box" aria-label="マーケットニュースロール">
       <div class="crawl-header">
         <span id="episodeTitle">EPISODE // LOADING</span>
-        <span class="crawl-meta" id="briefingMeta">BRIEFING // ~2 MIN</span>
+        <span class="crawl-meta" id="briefingMeta">ROLL // ~20 SEC</span>
       </div>
       <div class="crawl-viewport" id="crawlViewport">
         <div class="crawl-fade-top"></div>
@@ -451,7 +451,7 @@
     <section class="cockpit-card" aria-label="宇宙船コクピット市場インデックスHUD">
       <div class="cockpit-top">
         <span class="cockpit-title">COCKPIT HUD // MARKET TELEMETRY</span>
-        <span class="cockpit-stamp" id="hudStamp">TELEMETRY // LIVE CHECK</span>
+        <span class="cockpit-stamp" id="hudStamp">TELEMETRY // SCANNING</span>
       </div>
       <div class="cockpit-grid" id="cockpitGrid"></div>
     </section>
@@ -654,89 +654,37 @@
       });
     }
 
-    /* ==================== 見出し羅列をやめた「1本の読み物」オープニングロール ==================== */
     const crawlTrack = document.getElementById("crawlTrack");
     const crawlViewport = document.getElementById("crawlViewport");
     const episodeTitle = document.getElementById("episodeTitle");
 
-    const MARKET_FEEDS = [
-      { cat: "jp", q: "%E6%97%A5%E7%B5%8C%E5%B9%B3%E5%9D%87+OR+TOPIX+OR+%E6%9D%B1%E8%A8%BC" },
-      { cat: "us", q: "NY%E3%83%80%E3%82%A6+OR+S%26P500+OR+%E3%83%8A%E3%82%B9%E3%83%80%E3%83%83%E3%82%AF" },
-      { cat: "fx", q: "%E3%83%89%E3%83%AB%E5%86%86+OR+%E6%97%A5%E9%8A%80+OR+FRB+OR+%E9%95%B7%E6%9C%9F%E9%87%91%E5%88%A9" },
-      { cat: "cm", q: "%E5%8E%9F%E6%B2%B9+OR+%E9%87%91%E7%9B%B8%E5%A0%B4+OR+%E3%83%93%E3%83%83%E3%83%88%E3%82%B3%E3%82%A4%E3%83%B3" }
+    const BRIEFING_SCRIPTS = [
+      "ピコピコッ！銀河の端っこから航行ブリーフィング。\n「まだ慌てるような時間じゃない」——AI投資の熱と金利の重力がぶつかる宙域では、焦って舵を切るより足場を確認したい。\n寝癖とフォースを整えて、次の航路を見極めよう。",
+      "ウィーンガシャン！司令官、計器がざわついています！\n「見せてもらおうか、今日の相場の実力とやらを」——日経や米国株、為替の空気感が交錯するなか、揺れる数字に振り回されず冷静に目を凝らそう。",
+      "ブーン……ワープ航法、準備よし。\nパニックになるな。相場が荒れるときほど、自分のバイオリズムと余力が最大のシールドになる。\n今日も無理せず、自分のペースで発進しよう。"
     ];
 
-    const SF_FAMOUS_LINES = [
-      "「まだ慌てるような時間じゃない」——朝一番はまず深呼吸して地合いを見極めよう。",
-      "「見せてもらおうか、今日の相場の実力とやらを」——数字の裏にある熱量に注目。",
-      "「パニックになるな」——揺れる相場ほど、冷静な視点が武器になる。",
-      "「重力に魂を引かれた」ように動く資金の向かう先を、静かに追う朝。",
-      "「新たな希望」か、それとも「逆襲」か——朝の空気感が今日の流れを語る。",
-      "「ワープ航法、準備よし」——無理に飛び乗らず、自分のペースで航路を選ぼう。"
-    ];
-
-    const MOOD_LINES = [
-      "追い風が吹く朝。流れに乗るか、一呼吸おいて待つかを決めるのは自分だ。",
-      "センサーにざわつきが見える朝。焦って舵を切るより、足場を確かめたい。",
-      "静かな宙域から次のうねりが生まれる朝。小さな変化を見逃さずいこう。",
-      "熱量と警戒がぶつかり合う朝。派手な動きに飲まれず、軸をぶらさずにいきたい。"
-    ];
-
-    function buildGoogleRssUrl(query) {
-      return `https://news.google.com/rss/search?q=${query}&hl=ja&gl=JP&ceid=JP:ja`;
-    }
-
-    function cleanText(raw = "") {
-      return String(raw)
-        .replace(/<[^>]*>/g, " ")
-        .replace(/&amp;/g, "&")
-        .replace(/&quot;/g, "\"")
-        .replace(/&#39;/g, "'")
-        .replace(/\s*-\s*[^-\s]{2,24}$/, "")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function buildNarrativeStory(collectedTitles, eff) {
-      const seed = seededHash(`story-flow|${eff.dateKey}`);
-      const quoteA = SF_FAMOUS_LINES[Math.floor(seed * SF_FAMOUS_LINES.length)];
-      const quoteB = SF_FAMOUS_LINES[Math.floor(seededHash(`qb|${eff.dateKey}`) * SF_FAMOUS_LINES.length)];
-      const mood = MOOD_LINES[Math.floor(seededHash(`mood|${eff.dateKey}`) * MOOD_LINES.length)];
-
-      const joinedKeywords = collectedTitles.slice(0, 4).join("、");
-      const marketThread = joinedKeywords
-        ? `今朝の市場では「${joinedKeywords}」といった話題が交錯し、日本株や米国株、為替・金利や資源・暗号資産それぞれの温度感が少しずつ形を作り始めている。`
-        : `日本株や米国株、為替と金利、そして金・原油やビットコインといった各市場の空気感が交差し、次なる値動きのきっかけを探る朝となっている。`;
-
-      return [
-        `${eff.dotKey}（${eff.wdEn}）の朝。${quoteA}`,
-        `${marketThread}${mood}`,
-        `${quoteB} 今日のバイオリズムとフォースを確かめながら、落ち着いて一歩を踏み出そう。`
-      ].join("\n\n");
-    }
-
-    let crawlSpeedPxPerSec = 15;
+    let crawlSpeedPxPerSec = 18;
     let crawlPaused = false;
-    let crawlY = 300;
+    let crawlY = 260;
     let hasStartedScrolling = false;
 
     function setInitialCrawlPosition() {
       if (!crawlTrack || !crawlViewport) return;
-      crawlY = crawlViewport.clientHeight || 300;
+      crawlY = crawlViewport.clientHeight || 260;
       crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
     }
 
-    function renderStarWarsCrawl(titles = []) {
+    function renderStarWarsCrawl() {
       if (!crawlTrack) return;
       const eff = getEffectiveJstDateKey();
       if (episodeTitle) episodeTitle.textContent = `EPISODE ${eff.dotKey} (${eff.wdEn})`;
 
-      const storyText = buildNarrativeStory(titles, eff);
+      const idx = Math.floor(seededHash(`briefing-20s|${eff.dateKey}`) * BRIEFING_SCRIPTS.length);
+      const storyText = BRIEFING_SCRIPTS[idx] || BRIEFING_SCRIPTS[0];
+
       const metaEl = document.getElementById("briefingMeta");
-      if (metaEl) {
-        const estMin = Math.max(1, Math.min(2, Math.round((storyText.length / 280) * 10) / 10));
-        metaEl.textContent = `STORY // ~${estMin} MIN`;
-      }
+      if (metaEl) metaEl.textContent = "ROLL // ~20 SEC";
 
       crawlTrack.innerHTML = "";
       const blueLead = document.createElement("span");
@@ -756,61 +704,13 @@
       if (!hasStartedScrolling) setInitialCrawlPosition();
     }
 
-    async function fetchFeedTitles(rssUrl, signal) {
-      try {
-        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-        const res = await fetch(apiUrl, { cache: "no-store", signal });
-        if (!res || !res.ok) return [];
-        const data = await res.json();
-        if (!data || !Array.isArray(data.items)) return [];
-        return data.items
-          .map((it) => cleanText(it.title || ""))
-          .filter((t) => t.length >= 6)
-          .slice(0, 2);
-      } catch (_) {
-        return [];
-      }
-    }
-
-    async function fetchMarketNews() {
-      renderStarWarsCrawl([]);
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = setTimeout(() => { if (controller) controller.abort(); }, 4000);
-
-      try {
-        const results = await Promise.allSettled(
-          MARKET_FEEDS.map((f) => fetchFeedTitles(buildGoogleRssUrl(f.q), controller ? controller.signal : undefined))
-        );
-        clearTimeout(timer);
-
-        const merged = [];
-        const seen = new Set();
-        for (const r of results) {
-          if (r.status === "fulfilled" && Array.isArray(r.value)) {
-            for (const title of r.value) {
-              const key = title.slice(0, 14);
-              if (!seen.has(key)) {
-                seen.add(key);
-                merged.push(title);
-              }
-            }
-          }
-        }
-        if (merged.length > 0) {
-          renderStarWarsCrawl(merged);
-        }
-      } catch (_) {
-        clearTimeout(timer);
-      }
-    }
-
     const speedSlowBtn = document.getElementById("speedSlowBtn");
     const speedVerySlowBtn = document.getElementById("speedVerySlowBtn");
     const pauseCrawlBtn = document.getElementById("pauseCrawlBtn");
 
     if (speedSlowBtn) {
       speedSlowBtn.addEventListener("click", () => {
-        crawlSpeedPxPerSec = 15; crawlPaused = false;
+        crawlSpeedPxPerSec = 18; crawlPaused = false;
         speedSlowBtn.classList.add("active");
         speedVerySlowBtn.classList.remove("active");
         pauseCrawlBtn.classList.remove("active");
@@ -818,7 +718,7 @@
     }
     if (speedVerySlowBtn) {
       speedVerySlowBtn.addEventListener("click", () => {
-        crawlSpeedPxPerSec = 9; crawlPaused = false;
+        crawlSpeedPxPerSec = 11; crawlPaused = false;
         speedVerySlowBtn.classList.add("active");
         speedSlowBtn.classList.remove("active");
         pauseCrawlBtn.classList.remove("active");
@@ -831,18 +731,18 @@
       });
     }
 
-    /* ==================== ダミー乱数なし：取得できた実値のみ表示、未取得は --- ==================== */
+    /* ==================== 複数プロキシ経由で実データ取得（取れたものだけ表示・未取得は ---） ==================== */
     const HUD_SLOTS = [
-      { id: "nk225", label: "日経平均" },
-      { id: "topix", label: "TOPIX" },
-      { id: "dji", label: "NYダウ" },
-      { id: "sp500", label: "S&P500" },
-      { id: "ndx", label: "ナスダック" },
-      { id: "usdjpy", label: "ドル/円" },
-      { id: "gold", label: "金(GOLD)" },
-      { id: "wti", label: "原油(WTI)" },
-      { id: "us10y", label: "米10年金利" },
-      { id: "btc", label: "ビットコイン" }
+      { id: "nk225", label: "日経平均", stooq: "^nkx", yj: "^N225", fmt: "jpNum" },
+      { id: "topix", label: "TOPIX", stooq: "", yj: "^TOPX", fmt: "dec2" },
+      { id: "dji", label: "NYダウ", stooq: "^dji", yj: "^DJI", fmt: "usdNum" },
+      { id: "sp500", label: "S&P500", stooq: "^spx", yj: "^GSPC", fmt: "dec2" },
+      { id: "ndx", label: "ナスダック", stooq: "^ndx", yj: "^IXIC", fmt: "dec2" },
+      { id: "usdjpy", label: "ドル/円", stooq: "usdjpy", yj: "USDJPY=X", fmt: "jpyFx" },
+      { id: "gold", label: "金(GOLD)", stooq: "xauusd", yj: "GC=F", fmt: "usdDec1" },
+      { id: "wti", label: "原油(WTI)", stooq: "cl.f", yj: "CL=F", fmt: "usdDec2" },
+      { id: "us10y", label: "米10年金利", stooq: "10yusy.b", yj: "^TNX", fmt: "pct" },
+      { id: "btc", label: "ビットコイン", stooq: "btc.v", yj: "BTC-JPY", fmt: "jpyNum" }
     ];
 
     function buildEmptyHudRows() {
@@ -850,9 +750,21 @@
         id: s.id,
         label: s.label,
         valText: "---",
-        chgText: "NO FEED",
+        chgText: "---",
         dir: "flat"
       }));
+    }
+
+    function formatHudNumber(num, fmt) {
+      if (!Number.isFinite(num)) return null;
+      if (fmt === "jpNum") return `${Math.round(num).toLocaleString("ja-JP")}円`;
+      if (fmt === "jpyNum") return `¥${Math.round(num).toLocaleString("ja-JP")}`;
+      if (fmt === "jpyFx") return `${num.toFixed(2)}円`;
+      if (fmt === "usdNum") return `$${Math.round(num).toLocaleString("en-US")}`;
+      if (fmt === "usdDec1") return `$${num.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
+      if (fmt === "usdDec2") return `$${num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (fmt === "pct") return `${num.toFixed(2)}%`;
+      return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function renderCockpitHud(rows, stampText = "TELEMETRY // LIVE") {
@@ -874,61 +786,169 @@
       }).join("");
     }
 
-    async function refreshCockpitHud() {
-      const rows = buildEmptyHudRows();
-      renderCockpitHud(rows, "TELEMETRY // SYNCING");
-
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 3500);
-
-      const [fxRes, btcRes] = await Promise.allSettled([
-        fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined }),
-        fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,jpy&include_24hr_change=true", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
-      ]);
-      clearTimeout(timer);
-
-      let liveCount = 0;
-
-      if (fxRes.status === "fulfilled" && fxRes.value.ok) {
+    async function fetchTextViaProxies(targetUrl, signal) {
+      const proxies = [
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+      ];
+      for (const pUrl of proxies) {
         try {
-          const fxJson = await fxRes.value.json();
-          const jpyRate = fxJson && fxJson.rates && Number(fxJson.rates.JPY);
-          if (jpyRate && Number.isFinite(jpyRate)) {
-            const target = rows.find((x) => x.id === "usdjpy");
-            if (target) {
-              target.valText = `${jpyRate.toFixed(2)}円`;
-              target.chgText = "LIVE FX";
-              target.dir = "up";
-              liveCount++;
-            }
+          const res = await fetch(pUrl, { cache: "no-store", signal });
+          if (res && res.ok) {
+            const txt = await res.text();
+            if (txt && txt.length > 5) return txt;
           }
         } catch (_) {}
       }
+      return null;
+    }
 
-      if (btcRes.status === "fulfilled" && btcRes.value.ok) {
-        try {
+    async function fetchStooqBatch(signal) {
+      const syms = HUD_SLOTS.map((s) => s.stooq).filter(Boolean).join(",");
+      if (!syms) return {};
+      const stooqUrl = `https://stooq.com/q/l/?s=${encodeURIComponent(syms)}&f=sd2t2ohlcvn&h&e=csv`;
+      const csv = await fetchTextViaProxies(stooqUrl, signal);
+      if (!csv) return {};
+
+      const map = {};
+      const lines = csv.trim().split(/\r?\n/);
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(",");
+        if (cols.length < 7) continue;
+        const symKey = (cols[0] || "").trim().toLowerCase();
+        const openVal = Number(cols[3]);
+        const closeVal = Number(cols[6]);
+        if (symKey && Number.isFinite(closeVal) && closeVal > 0) {
+          let pct = null;
+          if (Number.isFinite(openVal) && openVal > 0) {
+            pct = ((closeVal - openVal) / openVal) * 100;
+          }
+          map[symKey] = { close: closeVal, pct };
+        }
+      }
+      return map;
+    }
+
+    async function fetchYahooChartQuote(symbol, signal) {
+      const chartUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`;
+      const raw = await fetchTextViaProxies(chartUrl, signal);
+      if (!raw) return null;
+      try {
+        const json = JSON.parse(raw);
+        const res = json && json.chart && Array.isArray(json.chart.result) && json.chart.result[0];
+        const meta = res && res.meta;
+        if (!meta) return null;
+        const price = Number(meta.regularMarketPrice);
+        const prev = Number(meta.chartPreviousClose ?? meta.previousClose);
+        if (!Number.isFinite(price) || price <= 0) return null;
+        let pct = null;
+        if (Number.isFinite(prev) && prev > 0) {
+          pct = ((price - prev) / prev) * 100;
+        }
+        return { price, pct };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function refreshCockpitHud() {
+      const rows = buildEmptyHudRows();
+      renderCockpitHud(rows, "TELEMETRY // SCANNING");
+
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 6000);
+
+      let stooqMap = {};
+      try {
+        stooqMap = await fetchStooqBatch(ctrl ? ctrl.signal : undefined);
+      } catch (_) {}
+
+      const yahooTasks = HUD_SLOTS.map(async (slot) => {
+        const stKey = (slot.stooq || "").toLowerCase();
+        if (stooqMap[stKey]) {
+          const d = stooqMap[stKey];
+          const valStr = formatHudNumber(d.close, slot.fmt);
+          if (valStr) {
+            const row = rows.find((r) => r.id === slot.id);
+            if (row) {
+              row.valText = valStr;
+              if (typeof d.pct === "number" && Number.isFinite(d.pct)) {
+                const sign = d.pct > 0 ? "+" : "";
+                row.chgText = `${d.pct >= 0 ? "▲" : "▼"} ${sign}${d.pct.toFixed(2)}%`;
+                row.dir = d.pct > 0 ? "up" : d.pct < 0 ? "down" : "flat";
+              } else {
+                row.chgText = "CLOSE";
+                row.dir = "flat";
+              }
+            }
+          }
+          return;
+        }
+
+        if (slot.yj) {
+          const yq = await fetchYahooChartQuote(slot.yj, ctrl ? ctrl.signal : undefined);
+          if (yq) {
+            const valStr = formatHudNumber(yq.price, slot.fmt);
+            if (valStr) {
+              const row = rows.find((r) => r.id === slot.id);
+              if (row) {
+                row.valText = valStr;
+                if (typeof yq.pct === "number" && Number.isFinite(yq.pct)) {
+                  const sign = yq.pct > 0 ? "+" : "";
+                  row.chgText = `${yq.pct >= 0 ? "▲" : "▼"} ${sign}${yq.pct.toFixed(2)}%`;
+                  row.dir = yq.pct > 0 ? "up" : yq.pct < 0 ? "down" : "flat";
+                } else {
+                  row.chgText = "LIVE";
+                  row.dir = "flat";
+                }
+              }
+            }
+          }
+        }
+      });
+
+      await Promise.allSettled(yahooTasks);
+
+      // 為替・BTCの公開APIも並行で補完
+      try {
+        const [fxRes, btcRes] = await Promise.allSettled([
+          fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined }),
+          fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,jpy&include_24hr_change=true", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+        ]);
+
+        if (fxRes.status === "fulfilled" && fxRes.value.ok) {
+          const fxJson = await fxRes.value.json();
+          const jpyRate = fxJson && fxJson.rates && Number(fxJson.rates.JPY);
+          const row = rows.find((r) => r.id === "usdjpy");
+          if (row && row.valText === "---" && jpyRate && Number.isFinite(jpyRate)) {
+            row.valText = `${jpyRate.toFixed(2)}円`;
+            row.chgText = "LIVE FX";
+            row.dir = "up";
+          }
+        }
+
+        if (btcRes.status === "fulfilled" && btcRes.value.ok) {
           const btcJson = await btcRes.value.json();
           const btcJpy = btcJson && btcJson.bitcoin && Number(btcJson.bitcoin.jpy);
           const btcChg = btcJson && btcJson.bitcoin && Number(btcJson.bitcoin.usd_24h_change);
-          if (btcJpy && Number.isFinite(btcJpy)) {
-            const target = rows.find((x) => x.id === "btc");
-            if (target) {
-              target.valText = `¥${Math.round(btcJpy).toLocaleString("ja-JP")}`;
-              if (Number.isFinite(btcChg)) {
-                const sign = btcChg > 0 ? "+" : "";
-                target.chgText = `${btcChg >= 0 ? "▲" : "▼"} ${sign}${btcChg.toFixed(2)}%`;
-                target.dir = btcChg > 0 ? "up" : btcChg < 0 ? "down" : "flat";
-              } else {
-                target.chgText = "LIVE";
-                target.dir = "up";
-              }
-              liveCount++;
+          const row = rows.find((r) => r.id === "btc");
+          if (row && row.valText === "---" && btcJpy && Number.isFinite(btcJpy)) {
+            row.valText = `¥${Math.round(btcJpy).toLocaleString("ja-JP")}`;
+            if (Number.isFinite(btcChg)) {
+              const sign = btcChg > 0 ? "+" : "";
+              row.chgText = `${btcChg >= 0 ? "▲" : "▼"} ${sign}${btcChg.toFixed(2)}%`;
+              row.dir = btcChg > 0 ? "up" : btcChg < 0 ? "down" : "flat";
+            } else {
+              row.chgText = "LIVE";
+              row.dir = "up";
             }
           }
-        } catch (_) {}
-      }
+        }
+      } catch (_) {}
 
-      renderCockpitHud(rows, `TELEMETRY // LIVE ${liveCount}/10`);
+      clearTimeout(timer);
+      const okCount = rows.filter((r) => r.valText !== "---").length;
+      renderCockpitHud(rows, `TELEMETRY // ${okCount}/${rows.length} LOCKED`);
     }
 
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
@@ -1232,7 +1252,7 @@
       if (getEffectiveJstDateKey().dateKey !== lastRenderedDateKey) {
         refreshAllAstrology();
         refreshCockpitHud();
-        fetchMarketNews();
+        renderStarWarsCrawl();
       }
     }, 60 * 1000);
 
@@ -1302,9 +1322,9 @@
       if (!crawlPaused && crawlTrack && crawlViewport) {
         hasStartedScrolling = true;
         crawlY -= crawlSpeedPxPerSec * dt;
-        const vpH = crawlViewport.clientHeight || 300;
-        const trackH = crawlTrack.offsetHeight || 380;
-        if (crawlY < -(trackH + 40)) crawlY = vpH;
+        const vpH = crawlViewport.clientHeight || 260;
+        const trackH = crawlTrack.offsetHeight || 220;
+        if (crawlY < -(trackH + 30)) crawlY = vpH;
         crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
       }
 
@@ -1314,8 +1334,8 @@
     try {
       resizeCanvases();
       refreshAllAstrology();
+      renderStarWarsCrawl();
       refreshCockpitHud();
-      setTimeout(() => { fetchMarketNews(); }, 400);
     } catch (_) {}
     requestAnimationFrame(animateLoop);
   </script>
