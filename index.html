@@ -640,56 +640,16 @@
       });
     }
 
-    /* ==================== 2〜3分で読める長文（約750〜850字）SFブリーフィング（15パターン） ==================== */
+    /* ==================== SFオープニングロール描画 ==================== */
     const crawlTrack = document.getElementById("crawlTrack");
     const crawlViewport = document.getElementById("crawlViewport");
     const episodeTitle = document.getElementById("episodeTitle");
 
-    const MARKET_SNAPSHOT_CONFIG = {
-      nikkeiLabel: "57,565円台",
-      dowLabel: "48,994ドル付近",
-      usdjpyLabel: "161円台",
-      btcLabel: "777万円台",
-      keyEvent: "12月18日の日銀会合と為替や金利の動向"
-    };
+    const FALLBACK_STORY = `遠い星域の観測船が、東京とニューヨークを結ぶ広大な金融航路の最新テレメトリを受信した。静かな宇宙空間の奥底で、次の大きなトレンドに向けた資金の地殻変動が着実に進行している。
 
-    const SF_BRIEFING_TEMPLATES = [
-      {
-        build: (m) => `遠い星域の観測船が、東京とニューヨークを結ぶ広大な航路で生じた静かなうねりを捉えた。これまで力強く駆け上がってきた日本市場では、高値圏でのスピード調整と利益確定の波が押し寄せ、日経平均は${m.nikkeiLabel}へと水準を戻しながら、次の足場を探る局面に立っている。一方で西の星系ニューヨークでは、AI関連の膨大な資金需要や金利高止まりの重力が重くのしかかり、ダウ平均は${m.dowLabel}近辺へと押し戻され、テクノロジーや大型株の資金配分にも見直しの視線が注がれている。
+東京戦線では、日経平均が57,565円付近で方向感を見極めながら足場を固める展開となり、西の星系ニューヨークではNYダウが$48,994近辺で次の経済指標を前に静かな神経戦を続けている。外為宙域ではドル円が161.21円圏内で金利差と政策思惑を映し出し、ビットコインも¥7,774,000付近でリスク選好と警戒の狭間を往来している。
 
-為替と金利の戦場では、ドル円が${m.usdjpyLabel}という高い重力圏に踏みとどまり、日米の金利差や金融政策の思惑を色濃く映し出している。${m.keyEvent}への警戒感がくすぶるなか、円安の圧力と政策対応や介入の気配が交錯し、市場全体が息を潜めて次のシグナルを待つ時間帯が続いている。さらにデジタル資産の宙域ではビットコインが${m.btcLabel}付近で荒い値動きを描き、リスク選好と警戒心のあいだで資金が激しく揺れ動いている。
-
-光速の突進で一気に飛び込むよりも、いまは艦橋の計器と自らの余力を確かめる時だ。銀河の航路はいつでもノイズと希望を同時に運んでくる。焦らず、慌てず、自分のバイオリズムと冷静な視点を整えながら、次の跳躍に向けて静かに舵を握ろう。`
-      },
-      {
-        build: (m) => `「第3警戒宙域、相場センサーに大きな波紋を検知。各機、スラスターの出力を一段抑えて進路を確認せよ」。艦長の声がブリッジに響く中、東京戦線では日経平均が${m.nikkeiLabel}で戻り売りと押し目買いが激しくぶつかり、相場の底力と過熱感の冷まし方が問われている。海外戦線でもダウが${m.dowLabel}付近で揺れ動き、AIインフラへの投資効率や金利水準を巡る議論が熱を帯び、指数全体の重心がわずかに傾き始めている。
-
-ドル円が${m.usdjpyLabel}で張りつめるなか、${m.keyEvent}が次なる衝撃波を生みかねない。金利や為替のわずかな振れが企業収益や輸入コスト、さらには投資家心理に波紋を広げ、${m.btcLabel}付近を往来するビットコインの値動きも市場の熱量と神経質さを映し出している。
-
-「見せてもらおうか、今日の相場の実力とやらを」——そう呟きたくなるような緊張感のなかでも、無茶な突撃はエネルギーを浪費するだけだ。戦況を見極め、余力を残したまま冷静に次の一手を選ぼう。`
-      },
-      {
-        build: (m) => `深宇宙中継局からの観測ログが更新された。連続的な上昇フェーズを経た日本市場では、ボラティリティの拡大とともにポジションの整理と選別が進み、日経平均は${m.nikkeiLabel}帯での攻防に移行している。米国市場でも金利水準と成長期待のバランスが改めて問われ、ダウ平均（${m.dowLabel}付近）をはじめ主要指数が方向感を探りながら、ニュースや指標のひとつひとつに敏感に反応する展開が続いている。
-
-外為市場ではドル円が${m.usdjpyLabel}圏内を維持し、金融政策の行方や為替水準への警戒が複雑に絡み合っている。${m.keyEvent}を控え、短期の思惑と中長期の視点がせめぎ合うなか、原油や金といったコモディティ、そして${m.btcLabel}前後のビットコインもそれぞれの要因に引かれながら資金の居場所を変え続けている。
-
-情報が溢れる宙域では、すべての波に乗ろうとする必要はない。データと数値、そして自分自身のコンディションを照合し、過剰な推測を排して落ち着いた航路を定めよう。`
-      },
-      {
-        build: (m) => `恒星間通信が伝える最新の相場航路は、期待と警戒の二重螺旋を描いている。高値圏を経験したあとの日本株は、下値の硬さと戻り待ちの圧力を同時に試す局面にあり、日経平均は${m.nikkeiLabel}前後で値固めの兆しを探っている。米国株でもテクノロジーやAI関連の資金配分が見直され、${m.dowLabel}近辺のダウ平均をはじめ市場参加者が次の材料を見極めようとしている。
-
-ドル円が${m.usdjpyLabel}に張りつく中、${m.keyEvent}が今後の潮流を左右する重要な節目となる。為替の変動は国内の物価や消費、輸出企業の採算にも影響を及ぼし、ビットコイン（${m.btcLabel}付近）などのリスク資産も流動性やセンチメントの変化に揺さぶられやすい。
-
-宇宙のどこにいても、焦りは航路を狂わせる。深呼吸してフォースを整え、目先のノイズに振り回されず、自分のペースで一歩ずつ前へ進もう。`
-      },
-      {
-        build: (m) => `「艦長、通信回線に新たなテレメトリが入電しました！」。モニターに映し出された市場の脈拍は、静けさと緊張が同居する独特のリズムを刻んでいる。日経平均は${m.nikkeiLabel}で踏みとどまりつつ、銘柄ごとの明暗がくっきり分かれ、ダウ平均が${m.dowLabel}付近で神経戦を続けるなか、市場は外部環境のわずかな変化にも素早く反応する状態にある。
-
-${m.usdjpyLabel}のドル円と${m.btcLabel}のビットコインは、いずれもいまの相場の熱量と警戒心を映し出す重要なセンサーだ。${m.keyEvent}を前に、守りを固める部隊と次の一手を狙う部隊が睨み合い、短期的な値動きの振れ幅も大きくなりやすい。
-
-「まだ慌てるような時間じゃない」。焦ってブースターを吹かしても、視界が狭まるだけだ。今日のバイオリズムを確かめ、落ち着いた判断で舵を取ろう。`
-      }
-    ];
+光速の突進で一気に飛び込むよりも、いまは艦橋の計器と自らの余力を確かめる時だ。銀河の航路はいつでもノイズと希望を同時に運んでくる。焦らず、慌てず、自分のバイオリズムと冷静な視点を整えながら、次の跳躍に向けて静かに舵を握ろう。`;
 
     let crawlSpeedPxPerSec = 15;
     let crawlPaused = false;
@@ -702,19 +662,10 @@ ${m.usdjpyLabel}のドル円と${m.btcLabel}のビットコインは、いずれ
       crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
     }
 
-    function renderStarWarsCrawl(dynamicSnapshot = null) {
+    function renderStarWarsCrawl(storyText = FALLBACK_STORY, serverEff = null) {
       if (!crawlTrack) return;
-      const eff = getEffectiveJstDateKey();
+      const eff = serverEff || getEffectiveJstDateKey();
       if (episodeTitle) episodeTitle.textContent = `EPISODE ${eff.dotKey} (${eff.wdEn})`;
-
-      const snap = {
-        ...MARKET_SNAPSHOT_CONFIG,
-        ...(dynamicSnapshot || {})
-      };
-
-      const idx = Math.floor(seededHash(`sf-story-long|${eff.dateKey}`) * SF_BRIEFING_TEMPLATES.length);
-      const tpl = SF_BRIEFING_TEMPLATES[idx] || SF_BRIEFING_TEMPLATES[0];
-      const storyText = tpl.build(snap);
 
       crawlTrack.innerHTML = "";
       const blueLead = document.createElement("span");
@@ -728,7 +679,7 @@ ${m.usdjpyLabel}のドル円と${m.btcLabel}のビットコインは、いずれ
       crawlTrack.appendChild(epBlock);
 
       const storyBody = document.createElement("span");
-      storyBody.textContent = storyText;
+      storyBody.textContent = storyText || FALLBACK_STORY;
       crawlTrack.appendChild(storyBody);
 
       if (!hasStartedScrolling) setInitialCrawlPosition();
@@ -761,42 +712,19 @@ ${m.usdjpyLabel}のドル円と${m.btcLabel}のビットコインは、いずれ
       });
     }
 
-    /* ==================== コクピットHUD ==================== */
-    const HUD_SLOTS = [
-      { id: "nk225", label: "日経平均", stooq: "^nkx", yj: "^N225", fmt: "jpNum", refVal: "57,565円", refChg: "12/11終値", refDir: "down" },
-      { id: "topix", label: "TOPIX", stooq: "", yj: "^TOPX", fmt: "dec2", refVal: "3,890.40", refChg: "基準値", refDir: "flat" },
-      { id: "dji", label: "NYダウ", stooq: "^dji", yj: "^DJI", fmt: "usdNum", refVal: "$48,994", refChg: "12/11終値", refDir: "down" },
-      { id: "sp500", label: "S&P500", stooq: "^spx", yj: "^GSPC", fmt: "dec2", refVal: "6,827.41", refChg: "基準値", refDir: "down" },
-      { id: "ndx", label: "ナスダック", stooq: "^ndx", yj: "^IXIC", fmt: "dec2", refVal: "23,149.85", refChg: "基準値", refDir: "down" },
-      { id: "usdjpy", label: "ドル/円", stooq: "usdjpy", yj: "USDJPY=X", fmt: "jpyFx", refVal: "161.21円", refChg: "基準値", refDir: "up" },
-      { id: "gold", label: "金(GOLD)", stooq: "xauusd", yj: "GC=F", fmt: "usdDec1", refVal: "$2,718.5", refChg: "基準値", refDir: "up" },
-      { id: "wti", label: "原油(WTI)", stooq: "cl.f", yj: "CL=F", fmt: "usdDec2", refVal: "$78.40", refChg: "基準値", refDir: "down" },
-      { id: "us10y", label: "米10年金利", stooq: "10yusy.b", yj: "^TNX", fmt: "pct", refVal: "4.85%", refChg: "基準値", refDir: "flat" },
-      { id: "btc", label: "ビットコイン", stooq: "btc.v", yj: "BTC-JPY", fmt: "jpyNum", refVal: "¥7,774,000", refChg: "12/13時点", refDir: "down" }
+    /* ==================== コクピットHUD（news.php 連携＋フォールバック） ==================== */
+    const FALLBACK_HUD_ROWS = [
+      { id: "nk225", label: "日経平均", valText: "57,565円", chgText: "基準値", dir: "flat" },
+      { id: "topix", label: "TOPIX", valText: "3,890.40", chgText: "基準値", dir: "flat" },
+      { id: "dji", label: "NYダウ", valText: "$48,994", chgText: "基準値", dir: "flat" },
+      { id: "sp500", label: "S&P500", valText: "6,827.41", chgText: "基準値", dir: "flat" },
+      { id: "ndx", label: "ナスダック", valText: "23,149.85", chgText: "基準値", dir: "flat" },
+      { id: "usdjpy", label: "ドル/円", valText: "161.21円", chgText: "基準値", dir: "flat" },
+      { id: "gold", label: "金(GOLD)", valText: "$2,718.5", chgText: "基準値", dir: "flat" },
+      { id: "wti", label: "原油(WTI)", valText: "$78.40", chgText: "基準値", dir: "flat" },
+      { id: "us10y", label: "米10年金利", valText: "4.85%", chgText: "基準値", dir: "flat" },
+      { id: "btc", label: "ビットコイン", valText: "¥7,774,000", chgText: "基準値", dir: "flat" }
     ];
-
-    function buildRefHudRows() {
-      return HUD_SLOTS.map((s) => ({
-        id: s.id,
-        label: s.label,
-        valText: s.refVal,
-        chgText: s.refChg,
-        dir: s.refDir,
-        isLive: false
-      }));
-    }
-
-    function formatHudNumber(num, fmt) {
-      if (!Number.isFinite(num)) return null;
-      if (fmt === "jpNum") return `${Math.round(num).toLocaleString("ja-JP")}円`;
-      if (fmt === "jpyNum") return `¥${Math.round(num).toLocaleString("ja-JP")}`;
-      if (fmt === "jpyFx") return `${num.toFixed(2)}円`;
-      if (fmt === "usdNum") return `$${Math.round(num).toLocaleString("en-US")}`;
-      if (fmt === "usdDec1") return `$${num.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
-      if (fmt === "usdDec2") return `$${num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      if (fmt === "pct") return `${num.toFixed(2)}%`;
-      return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
 
     function renderCockpitHud(rows) {
       const grid = document.getElementById("cockpitGrid");
@@ -815,185 +743,28 @@ ${m.usdjpyLabel}のドル円と${m.btcLabel}のビットコインは、いずれ
       }).join("");
     }
 
-    async function fetchTextViaProxies(targetUrl, signal) {
-      const proxies = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
-      ];
-      for (const pUrl of proxies) {
-        try {
-          const res = await fetch(pUrl, { cache: "no-store", signal });
-          if (res && res.ok) {
-            const txt = await res.text();
-            if (txt && txt.length > 5) return txt;
-          }
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    async function fetchStooqBatch(signal) {
-      const syms = HUD_SLOTS.map((s) => s.stooq).filter(Boolean).join(",");
-      if (!syms) return {};
-      const stooqUrl = `https://stooq.com/q/l/?s=${encodeURIComponent(syms)}&f=sd2t2ohlcvn&h&e=csv`;
-      const csv = await fetchTextViaProxies(stooqUrl, signal);
-      if (!csv) return {};
-
-      const map = {};
-      const lines = csv.trim().split(/\r?\n/);
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(",");
-        if (cols.length < 7) continue;
-        const symKey = (cols[0] || "").trim().toLowerCase();
-        const openVal = Number(cols[3]);
-        const closeVal = Number(cols[6]);
-        if (symKey && Number.isFinite(closeVal) && closeVal > 0) {
-          let pct = null;
-          if (Number.isFinite(openVal) && openVal > 0) {
-            pct = ((closeVal - openVal) / openVal) * 100;
-          }
-          map[symKey] = { close: closeVal, pct };
-        }
-      }
-      return map;
-    }
-
-    async function fetchYahooChartQuote(symbol, signal) {
-      const chartUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`;
-      const raw = await fetchTextViaProxies(chartUrl, signal);
-      if (!raw) return null;
-      try {
-        const json = JSON.parse(raw);
-        const res = json && json.chart && Array.isArray(json.chart.result) && json.chart.result[0];
-        const meta = res && res.meta;
-        if (!meta) return null;
-        const price = Number(meta.regularMarketPrice);
-        const prev = Number(meta.chartPreviousClose ?? meta.previousClose);
-        if (!Number.isFinite(price) || price <= 0) return null;
-        let pct = null;
-        if (Number.isFinite(prev) && prev > 0) {
-          pct = ((price - prev) / prev) * 100;
-        }
-        return { price, pct };
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function syncCrawlWithHudRows(rows) {
-      const byId = Object.fromEntries(rows.map((r) => [r.id, r.valText]));
-      renderStarWarsCrawl({
-        nikkeiLabel: byId.nk225 || MARKET_SNAPSHOT_CONFIG.nikkeiLabel,
-        dowLabel: byId.dji || MARKET_SNAPSHOT_CONFIG.dowLabel,
-        usdjpyLabel: byId.usdjpy || MARKET_SNAPSHOT_CONFIG.usdjpyLabel,
-        btcLabel: byId.btc || MARKET_SNAPSHOT_CONFIG.btcLabel
-      });
-    }
-
-    async function refreshCockpitHud() {
-      const rows = buildRefHudRows();
-      renderCockpitHud(rows);
-      syncCrawlWithHudRows(rows);
-
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 5500);
-
-      let stooqMap = {};
-      try {
-        stooqMap = await fetchStooqBatch(ctrl ? ctrl.signal : undefined);
-      } catch (_) {}
-
-      const yahooTasks = HUD_SLOTS.map(async (slot) => {
-        const stKey = (slot.stooq || "").toLowerCase();
-        if (stooqMap[stKey]) {
-          const d = stooqMap[stKey];
-          const valStr = formatHudNumber(d.close, slot.fmt);
-          if (valStr) {
-            const row = rows.find((r) => r.id === slot.id);
-            if (row) {
-              row.valText = valStr;
-              row.isLive = true;
-              if (typeof d.pct === "number" && Number.isFinite(d.pct)) {
-                const sign = d.pct > 0 ? "+" : "";
-                row.chgText = `${d.pct >= 0 ? "▲" : "▼"} ${sign}${d.pct.toFixed(2)}%`;
-                row.dir = d.pct > 0 ? "up" : d.pct < 0 ? "down" : "flat";
-              } else {
-                row.chgText = "LIVE";
-                row.dir = "flat";
-              }
-            }
-          }
-          return;
-        }
-
-        if (slot.yj) {
-          const yq = await fetchYahooChartQuote(slot.yj, ctrl ? ctrl.signal : undefined);
-          if (yq) {
-            const valStr = formatHudNumber(yq.price, slot.fmt);
-            if (valStr) {
-              const row = rows.find((r) => r.id === slot.id);
-              if (row) {
-                row.valText = valStr;
-                row.isLive = true;
-                if (typeof yq.pct === "number" && Number.isFinite(yq.pct)) {
-                  const sign = yq.pct > 0 ? "+" : "";
-                  row.chgText = `${yq.pct >= 0 ? "▲" : "▼"} ${sign}${yq.pct.toFixed(2)}%`;
-                  row.dir = yq.pct > 0 ? "up" : yq.pct < 0 ? "down" : "flat";
-                } else {
-                  row.chgText = "LIVE";
-                  row.dir = "flat";
-                }
-              }
-            }
-          }
-        }
-      });
-
-      await Promise.allSettled(yahooTasks);
+    async function loadServerMarketFeed() {
+      // まず初期フォールバックで即座に画面を描画
+      renderCockpitHud(FALLBACK_HUD_ROWS);
+      renderStarWarsCrawl(FALLBACK_STORY);
 
       try {
-        const [fxRes, btcRes] = await Promise.allSettled([
-          fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined }),
-          fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,jpy&include_24hr_change=true", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
-        ]);
+        const res = await fetch("./news.php", { cache: "no-store" });
+        if (!res || !res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
 
-        if (fxRes.status === "fulfilled" && fxRes.value.ok) {
-          const fxJson = await fxRes.value.json();
-          const jpyRate = fxJson && fxJson.rates && Number(fxJson.rates.JPY);
-          const row = rows.find((r) => r.id === "usdjpy");
-          if (row && !row.isLive && jpyRate && Number.isFinite(jpyRate)) {
-            row.valText = `${jpyRate.toFixed(2)}円`;
-            row.chgText = "LIVE FX";
-            row.dir = "up";
-            row.isLive = true;
-          }
+        if (Array.isArray(data.rows) && data.rows.length > 0) {
+          renderCockpitHud(data.rows);
         }
-
-        if (btcRes.status === "fulfilled" && btcRes.value.ok) {
-          const btcJson = await btcRes.value.json();
-          const btcJpy = btcJson && btcJson.bitcoin && Number(btcJson.bitcoin.jpy);
-          const btcChg = btcJson && btcJson.bitcoin && Number(btcJson.bitcoin.usd_24h_change);
-          const row = rows.find((r) => r.id === "btc");
-          if (row && !row.isLive && btcJpy && Number.isFinite(btcJpy)) {
-            row.valText = `¥${Math.round(btcJpy).toLocaleString("ja-JP")}`;
-            row.isLive = true;
-            if (Number.isFinite(btcChg)) {
-              const sign = btcChg > 0 ? "+" : "";
-              row.chgText = `${btcChg >= 0 ? "▲" : "▼"} ${sign}${btcChg.toFixed(2)}%`;
-              row.dir = btcChg > 0 ? "up" : btcChg < 0 ? "down" : "flat";
-            } else {
-              row.chgText = "LIVE";
-              row.dir = "up";
-            }
-          }
+        if (typeof data.story === "string" && data.story.trim().length > 20) {
+          const eff = data.dotKey && data.wdEn ? { dotKey: data.dotKey, wdEn: data.wdEn } : null;
+          renderStarWarsCrawl(data.story, eff);
         }
       } catch (_) {}
-
-      clearTimeout(timer);
-      renderCockpitHud(rows);
-      syncCrawlWithHudRows(rows);
     }
 
+    /* ==================== バイオリズム＆アストロロジー ==================== */
     const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
     const REAL_CELESTIAL_STARS = [
       { starName: "ポラリス", meaning: "軸となるフォース", raHours: 2.53, decDeg: 89.26, color: "#e879f9" },
@@ -1003,7 +774,6 @@ ${m.usdjpyLabel}のドル円と${m.btcLabel}のビットコインは、いずれ
       { starName: "アルタイル", meaning: "鋭い直感と閃き", raHours: 19.85, decDeg: 8.87, color: "#34d399" }
     ];
 
-    /* ==================== 普段使いしやすい色名（中黒なし） ==================== */
     const LUCKY_COLORS = [
       { name: "ホワイト", hex: "#f8fafc" },
       { name: "ブラック", hex: "#1e293b" },
@@ -1296,7 +1066,7 @@ ${m.usdjpyLabel}のドル円と${m.btcLabel}のビットコインは、いずれ
     setInterval(() => {
       if (getEffectiveJstDateKey().dateKey !== lastRenderedDateKey) {
         refreshAllAstrology();
-        refreshCockpitHud();
+        loadServerMarketFeed();
       }
     }, 60 * 1000);
 
@@ -1378,8 +1148,7 @@ ${m.usdjpyLabel}のドル円と${m.btcLabel}のビットコインは、いずれ
     try {
       resizeCanvases();
       refreshAllAstrology();
-      renderStarWarsCrawl();
-      refreshCockpitHud();
+      loadServerMarketFeed();
     } catch (_) {}
     requestAnimationFrame(animateLoop);
   </script>
