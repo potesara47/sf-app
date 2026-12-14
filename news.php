@@ -13,9 +13,10 @@ function getEffectiveJstInfo(): array {
     $shifted = time() - (7 * 3600 + 30 * 60);
     $wdList = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
     return [
-        'dateKey' => date('Y-m-d', $shifted),
-        'dotKey'  => date('Y.m.d', $shifted),
-        'wdEn'    => $wdList[(int)date('w', $shifted)],
+        'dateKey'   => date('Y-m-d', $shifted),
+        'dotKey'    => date('Y.m.d', $shifted),
+        'wdEn'      => $wdList[(int)date('w', $shifted)],
+        'wdNum'     => (int)date('w', $shifted),
         'updatedAt' => date('Y-m-d H:i:s') . ' JST',
     ];
 }
@@ -132,7 +133,6 @@ function fetchYahooSymbol(string $symbol): ?array {
 
 function fetchMarketData(?array $prevSlots): array {
     $slots = getDefaultMarketSlots();
-    // 前回キャッシュがあればベースに引き継ぐ
     if (is_array($prevSlots)) {
         foreach ($slots as $id => $def) {
             if (isset($prevSlots[$id]) && is_array($prevSlots[$id])) {
@@ -163,7 +163,6 @@ function fetchMarketData(?array $prevSlots): array {
         }
     }
 
-    // ドル円のバックアップ（open.er-api.com）
     if ($slots['usdjpy']['source'] !== 'Yahoo Finance') {
         $fxRaw = httpGet('https://open.er-api.com/v6/latest/USD', 5);
         if ($fxRaw !== null) {
@@ -176,7 +175,6 @@ function fetchMarketData(?array $prevSlots): array {
         }
     }
 
-    // ビットコインのバックアップ（CoinGecko）
     if ($slots['btc']['source'] !== 'Yahoo Finance') {
         $btcRaw = httpGet('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=jpy&include_24hr_change=true', 5);
         if ($btcRaw !== null) {
@@ -198,7 +196,6 @@ function fetchMarketData(?array $prevSlots): array {
 
 function cleanNewsHeadline(string $title): string {
     $t = html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    // 媒体名サフィックスを除去
     $t = preg_replace('/\s*[-｜|]\s*(NHKニュース|Yahoo!ニュース|ロイター|ブルームバーグ|日本経済新聞|時事通信|共同通信).*$/u', '', $t) ?? $t;
     $t = preg_replace('/\s+/u', ' ', trim($t)) ?? trim($t);
     return $t;
@@ -257,29 +254,29 @@ function detectMarketTheme(array $slots, array $newsList): array {
 
     if (preg_match('/日銀|利上げ|利下げ|FRB|FOMC|金利|国債|金融政策|インフレ|物価/u', $joined)) {
         return [
-            'code' => 'policy',
-            'lead' => '中央銀行の舵取りと金利の重力が、銀河全体の航路を大きく揺さぶり始めている。',
+            'code'  => 'policy',
+            'lead'  => '中央銀行の舵取りと金利の重力が、銀河全体の航路を大きく揺さぶり始めている。市場の視線は政策当局のわずかなニュアンスや債券市場の鼓動に吸い寄せられ、強気と警戒が紙一重で交錯している。',
             'focus' => '金融政策と金利水準の行方',
         ];
     }
     if (preg_match('/円安|円高|ドル円|為替|介入|外為/u', $joined)) {
         return [
-            'code' => 'fx',
-            'lead' => '外為宙域で発生した強い重力波が、輸出と内需のバランスに鋭い波紋を広げている。',
+            'code'  => 'fx',
+            'lead'  => '外為宙域で発生した強い重力波が、輸出セクターの追い風と輸入コストの重圧を鋭く揺さぶっている。ディーラーや投資家の間には、節目を巡る緊張感と次の水準を探る静かな熱気が漂っている。',
             'focus' => '為替レートの水準と通貨の攻防',
         ];
     }
     if (preg_match('/AI|半導体|NVIDIA|テック|ハイテク|データセンター/u', $joined)) {
         return [
-            'code' => 'tech',
-            'lead' => 'AIと半導体星系から放たれる莫大なエネルギーが、世界の資金潮流を一気に引き寄せている。',
+            'code'  => 'tech',
+            'lead'  => 'AIと半導体星系から放たれる莫大なエネルギーが、世界の資金潮流を一気に引き寄せている。成長期待に沸く高揚感と、過熱やバリュエーションを気にする冷静な視線が同じ宙域でせめぎ合っている。',
             'focus' => 'AIインフラと半導体セクターの熱量',
         ];
     }
     if (preg_match('/原油|資源|OPEC|中東|エネルギー|金価格|ゴールド/u', $joined)) {
         return [
-            'code' => 'commodity',
-            'lead' => '資源ベルトと安全資産の宙域で警戒信号が点滅し、艦隊の燃料コストと防衛ラインが試されている。',
+            'code'  => 'commodity',
+            'lead'  => '資源ベルトと安全資産の宙域で警戒シグナルが明滅し、市場のムードには防御と攻めの両面が入り混じっている。インフレ再燃への懸念と有事・ヘッジ需要が交差するなか、参加者は慎重に足元を確かめている。',
             'focus' => '原油と金をはじめとする資源価格の変動',
         ];
     }
@@ -287,75 +284,180 @@ function detectMarketTheme(array $slots, array $newsList): array {
     $nkPct = $slots['nk225']['pct'] ?? 0.0;
     if (is_numeric($nkPct) && abs((float)$nkPct) >= 1.2) {
         return [
-            'code' => 'volatility',
-            'lead' => '東京とニューヨークを結ぶ主要航路で大きな推進力と揺り戻しが交錯し、計器が大きく振れている。',
+            'code'  => 'volatility',
+            'lead'  => '東京とニューヨークを結ぶ主要航路で大きな推進力と揺り戻しが交錯し、計器が大きく振れている。値動きの荒さに胸が高鳴る声がある一方、急変動についていけるか試されるヒリヒリとした空気が広がっている。',
             'focus' => '主要指数のボラティリティ拡大と資金選別',
         ];
     }
 
     return [
-        'code' => 'general',
-        'lead' => '静かな宇宙空間の奥底で、次の大きなトレンドに向けた資金の地殻変動が着実に進行している。',
+        'code'  => 'general',
+        'lead'  => '静かな宇宙空間の奥底で、次の大きなトレンドに向けた資金の地殻変動が着実に進行している。派手な乱高下はなくとも、市場の底流には次の一手を測る独特の静けさと探り合いが満ちている。',
         'focus' => '日米株式の底堅さと次なる材料待ちの攻防',
     ];
 }
 
-function describeMove(array $slot, string $upWord, string $downWord, string $flatWord): string {
-    $dir = $slot['dir'] ?? 'flat';
-    if ($dir === 'up') return $upWord;
-    if ($dir === 'down') return $downWord;
-    return $flatWord;
+function evaluateMarketMood(array $slots, array $newsList): string {
+    $score = 0.0;
+    $weights = [
+        'nk225' => 1.5,
+        'topix' => 1.0,
+        'dji'   => 1.5,
+        'sp500' => 1.5,
+        'ndx'   => 1.2,
+        'btc'   => 0.8,
+    ];
+
+    foreach ($weights as $id => $w) {
+        $pct = $slots[$id]['pct'] ?? null;
+        if (is_numeric($pct)) {
+            $score += ((float)$pct) * $w;
+        }
+    }
+
+    $joined = implode(' ', array_column($newsList, 'title'));
+    if (preg_match('/急落|暴落|下落|悪化|警戒|懸念|赤字|減速|後退|ショック|混乱/u', $joined)) {
+        $score -= 1.2;
+    }
+    if (preg_match('/上昇|高値|回復|好調|増加|拡大|支援|最高|突破|買い/u', $joined)) {
+        $score += 1.0;
+    }
+
+    if ($score >= 0.9) return 'good';
+    if ($score <= -0.9) return 'bad';
+    return 'neutral';
+}
+
+function buildEndRollEvents(array $eff, array $slots): array {
+    $wd = $eff['wdNum'];
+    $nk = $slots['nk225']['valText'];
+    $dji = $slots['dji']['valText'];
+    $fx = $slots['usdjpy']['valText'];
+    $us10y = $slots['us10y']['valText'];
+    $wti = $slots['wti']['valText'];
+    $gold = $slots['gold']['valText'];
+
+    $weeklyEvents = [
+        0 => [
+            '週明けアジア市場の寄り付き動向と先物気配',
+            '週末の海外ニュース消化とリスクセンチメント確認',
+            'ドル円（' . $fx . '）および米10年金利（' . $us10y . '）の週初水準',
+            '原油（' . $wti . '）・金（' . $gold . '）の週明けレンジ形成',
+        ],
+        1 => [
+            '日経平均（' . $nk . '）前場・後場の需給と先物主導の値動き',
+            'NYダウ（' . $dji . '）を中心とした米国株式市場の引け味',
+            '米小売売上高・鉱工業生産など主要経済指標の発表予定',
+            '為替（' . $fx . '）と長期金利（' . $us10y . '）の連動性チェック',
+        ],
+        2 => [
+            '国内企業決算・業績修正とセクター間の資金ローテーション',
+            '米住宅着工件数・経済指標とFRB当局者発言への反応',
+            '米10年金利（' . $us10y . '）とドル円（' . $fx . '）の金利差意識',
+            '原油（' . $wti . '）・金（' . $gold . '）の需給バランスとボラティリティ',
+        ],
+        3 => [
+            '日銀・政府要人の発言と国内債券・為替市場の反応',
+            '週央の米国経済指標・週間石油在庫統計（EIA）の発表',
+            '日経平均（' . $nk . '）とNYダウ（' . $dji . '）の節目攻防',
+            '暗号資産・ハイテク株を中心としたリスク選好度',
+        ],
+        4 => [
+            '米新規失業保険申請件数・フィラデルフィア連銀景況指数など',
+            '日米金利差とドル円（' . $fx . '）のトレンド継続性',
+            '主要株価指数の出来高・信用需給と機関投資家フロー',
+            '金（' . $gold . '）・原油（' . $wti . '）の週足レンジ確認',
+        ],
+        5 => [
+            '週末を控えたポジション調整と利益確定・持ち高整理',
+            '米雇用統計・PCEデフレータ・ミシガン大消費者信頼感など重要指標',
+            'NYダウ（' . $dji . '）の週間騰落と来週の日本市場への波及',
+            '週末クローズに向けた為替（' . $fx . '）と仮想通貨の警戒感',
+        ],
+        6 => [
+            '週末のグローバル市場総括と来週の重要イベントカレンダー確認',
+            '地政学・通商・金融政策ヘッドラインの精査',
+            '週明け先物・為替オープンに向けたセンチメント整理',
+            '金（' . $gold . '）・原油（' . $wti . '）の週次トレンド振り返り',
+        ],
+    ];
+
+    $list = $weeklyEvents[$wd] ?? $weeklyEvents[2];
+    $lines = [];
+    foreach ($list as $idx => $item) {
+        $num = str_pad((string)($idx + 1), 2, '0', STR_PAD_LEFT);
+        $lines[] = "EVENT {$num} // {$item}";
+    }
+    return $lines;
 }
 
 function buildSfBriefingStory(array $eff, array $slots, array $newsList): string {
     $theme = detectMarketTheme($slots, $newsList);
-    $styleIdx = seededIndex('story-style|' . $eff['dateKey'], 4);
+    $mood  = evaluateMarketMood($slots, $newsList);
+    $styleIdx = seededIndex('story-style-v3|' . $eff['dateKey'], 3);
 
-    $nkVal  = $slots['nk225']['valText'];
-    $djiVal = $slots['dji']['valText'];
-    $fxVal  = $slots['usdjpy']['valText'];
-    $btcVal = $slots['btc']['valText'];
+    $nkVal   = $slots['nk225']['valText'];
+    $topixVal = $slots['topix']['valText'];
+    $djiVal  = $slots['dji']['valText'];
+    $spVal   = $slots['sp500']['valText'];
+    $ndxVal  = $slots['ndx']['valText'];
+    $fxVal   = $slots['usdjpy']['valText'];
     $goldVal = $slots['gold']['valText'];
+    $wtiVal  = $slots['wti']['valText'];
+    $us10yVal = $slots['us10y']['valText'];
+    $btcVal  = $slots['btc']['valText'];
 
-    $nkTone = describeMove(
-        $slots['nk225'],
-        '買いの推進力を得て上値を試す展開となり',
-        '利益確定と警戒の重力に押されながら下値を探る展開となり',
-        '方向感を見極めながら足場を固める展開となり'
-    );
-    $djiTone = describeMove(
-        $slots['dji'],
-        '底堅い資金流入に支えられて高度を維持している。',
-        '金利やバリュエーションへの警戒感から上値の重い航行を強いられている。',
-        '次の経済指標を前に静かな神経戦を続けている。'
-    );
+    $nkDir = $slots['nk225']['dir'] ?? 'flat';
+    $djiDir = $slots['dji']['dir'] ?? 'flat';
+
+    $nkSentiment = $nkDir === 'up'
+        ? "日経平均は{$nkVal}（TOPIX {$topixVal}）の圏内で買い意欲がじわりと滲み、押し目ではすかさず拾う動きが見られる。もっとも、高値圏では利食いを急ぐ声もくすぶり、歓喜と警戒が同じデッキで交差する熱気を帯びている。"
+        : ($nkDir === 'down'
+            ? "日経平均は{$nkVal}（TOPIX {$topixVal}）の領域で重たい空気に包まれ、戻り売りやポジション整理の影がちらついている。パニックとまでは言えずとも、もう一段の冷え込みを恐れる慎重な視線が戦場を覆っている。"
+            : "日経平均は{$nkVal}（TOPIX {$topixVal}）付近で大きく傾ききらず、強気派と慎重派が互いの出方をうかがう膠着の空気が漂っている。大きく踏み込みたい衝動と、様子を見たい本能が静かに綱引きを続けている。");
+
+    $usSentiment = $djiDir === 'up'
+        ? "西の星系ニューヨークではNYダウが{$djiVal}、S&P500が{$spVal}、ナスダックが{$ndxVal}と底堅さを保ち、リスクオンの灯火がまだ消えていないことを示している。金利（{$us10yVal}）を気にしながらも、好材料には素直に反応しようとする前向きなムードが息づいている。"
+        : ($djiDir === 'down'
+            ? "西の星系ニューヨークではNYダウが{$djiVal}、S&P500が{$spVal}、ナスダックが{$ndxVal}と逆風に晒され、高値警戒や金利（{$us10yVal}）の重さが投資家の背中を冷やしている。強気だったはずの空気にも迷いが生じ、防衛ラインを意識する声が増えている。"
+            : "西の星系ニューヨークではNYダウが{$djiVal}、S&P500が{$spVal}、ナスダックが{$ndxVal}のレンジで踏みとどまり、米10年金利（{$us10yVal}）を睨みながらの神経戦が続いている。明確なトレンドが出るまでは無理をしない、という静かな緊張感が漂う。");
+
+    $macroSentiment = "外為・コモディティ・デジタル資産の宙域にも、市場の深層心理がくっきりと映し出されている。ドル円は{$fxVal}付近で日米金利差と政策思惑を織り込み、通貨の行方を追うトレーダーたちの視線は一瞬たりとも緩まない。安全資産の金は{$goldVal}前後で不確実性への備えを映し、原油は{$wtiVal}近辺で景気と供給の綱引きを物語る。さらにビットコインは{$btcVal}付近で、リスクを取るか引くかという市場の体温をむき出しのまま刻んでいる。";
 
     $n1 = $newsList[0]['title'] ?? '主要市場の動向に注目が集まる';
     $n2 = $newsList[1]['title'] ?? '為替と金利のバランスを巡る議論が継続';
     $n3 = $newsList[2]['title'] ?? '企業業績と成長分野への選別投資が進行';
 
-    // 第1幕：導入（観測ログ・テーマ提示）
+    $newsSection = "通信傍受ログが捉えた今日の主要シグナルは、市場の感情を揺さぶる生々しい断片ばかりだ。\n\n"
+                 . "第一のシグナルは「{$n1}」。この報せが流れた瞬間、観測スクリーンの向こう側では期待のざわめきと疑念の視線が交差し、参加者の思惑が複雑に絡み合った。\n\n"
+                 . "第二のシグナルは「{$n2}」。単なる数字の背景にある思惑や次の展開を読む力が問われ、短期筋の素早い反応と中長期勢の冷静な観察がぶつかり合っている。\n\n"
+                 . "第三のシグナルは「{$n3}」。ニュースの行間に潜む温度変化をどう受け止めるかによって、同じ航路を見ていてもまったく違う景色が広がっている。";
+
     $act1List = [
-        "遠い星域の観測船が、東京とニューヨークを結ぶ広大な金融航路の最新テレメトリを受信した。{$theme['lead']} 艦橋のメインスクリーンには「{$theme['focus']}」という重要タグが浮かび上がり、各セクターの艦隊が次の針路を慎重に測っている。",
-        "「第3警戒宙域、市場センサーに新たな波紋を検知。各機、スラスターの出力を整えて進路を確認せよ」。艦長の声がブリッジに響く。{$theme['lead']} いま銀河の投資家たちが最も神経を尖らせているのは、{$theme['focus']}だ。",
-        "深宇宙中継局からの朝の観測ログが更新された。{$theme['lead']} 表面上は静かに見える航路の下でも、{$theme['focus']}を軸に巨大な資金の潮流が絶えず入れ替わっている。",
-        "「艦長、通信回線に最新の相場データが入電しました！」。モニターに映し出された市場の脈拍は、期待と警戒が同居する独特のリズムを刻んでいる。{$theme['lead']} 本日の焦点は{$theme['focus']}に集まっている。",
+        "遠い星域の観測船が、東京とニューヨークを結ぶ広大な金融航路の最新テレメトリを受信した。{$theme['lead']} 艦橋のメインスクリーンには「{$theme['focus']}」という重要タグが浮かび上がり、無数の艦影が次の進路を計りながら静まり返っている。",
+        "「第3警戒宙域、市場センサーに新たな波紋を検知。各機、スラスターの出力を整えて進路を確認せよ」。艦長の声がブリッジに響く。{$theme['lead']} いま銀河の市場参加者が最も神経を尖らせているのは、{$theme['focus']}だ。",
+        "深宇宙中継局からの朝の観測ログが更新された。{$theme['lead']} 表面上は静かに見える航路の下でも、{$theme['focus']}を軸に巨大な資金と感情の潮流が絶えず入れ替わっている。",
     ];
 
-    // 第2幕：相場戦況＋最新ニュース3本
-    $act2 = "東京戦線では、日経平均が{$nkVal}付近で{$nkTone} 投資家の視線は個別企業の収益力と外部環境の変化へと注がれている。一方、西の星系ニューヨークではNYダウが{$djiVal}近辺で推移し、{$djiTone}\n\n"
-          . "外為と資源の宙域でも緊張は解けていない。ドル円は{$fxVal}圏内で日米の金利差と政策思惑を映し出し、安全資産の金は{$goldVal}前後、さらにデジタル資産のビットコインは{$btcVal}付近でリスク選好と警戒の狭間を往来している。\n\n"
-          . "通信傍受ログには、今日の空気を象徴する3つのシグナルが記録されている。第一に「{$n1}」、第二に「{$n2}」、そして第三に「{$n3}」という動きだ。これらの材料が複雑に絡み合い、短期の思惑と中長期の視点を交錯させている。";
+    $act2 = "{$nkSentiment}\n\n{$usSentiment}\n\n{$macroSentiment}\n\n{$newsSection}";
 
-    // 第3幕：結び（名セリフ調・冷静な指針）
-    $act3List = [
-        "光速の突進で一気に飛び込むよりも、いまは艦橋の計器と自らの余力を確かめる時だ。銀河の航路はいつでもノイズと希望を同時に運んでくる。焦らず、慌てず、自分のバイオリズムと冷静な視点を整えながら、次の跳躍に向けて静かに舵を握ろう。",
-        "「見せてもらおうか、今日の相場の実力とやらを」——そう呟きたくなるような緊張感のなかでも、無茶な突撃はエネルギーを浪費するだけだ。戦況を見極め、余力を残したまま冷静に次の一手を選ぼう。",
-        "「まだ慌てるような時間じゃない」。焦ってブースターを吹かしても、視界が狭まるだけだ。情報に振り回されず、今日の自分のコンディションとデータを確認したうえで、落ち着いた航路を定めよう。",
-        "宇宙のどこにいても、焦りは航路を狂わせる。深呼吸してフォースを整え、目先のノイズに心を奪われず、自分のペースで一歩ずつ前へ進もう。",
-    ];
+    if ($mood === 'good') {
+        $quoteLine = "\"To infinity and beyond!\"";
+    } elseif ($mood === 'bad') {
+        $quoteLine = "\"I have a bad feeling about this…\"";
+    } else {
+        $neutralQuotes = [
+            "\"Stay on target.\"",
+            "\"Watch the sensors closely.\"",
+            "\"Hold steady on this course.\"",
+        ];
+        $quoteLine = $neutralQuotes[$styleIdx % count($neutralQuotes)];
+    }
 
-    return $act1List[$styleIdx] . "\n\n" . $act2 . "\n\n" . $act3List[$styleIdx];
+    $endRollLines = buildEndRollEvents($eff, $slots);
+    $endRollBlock = "--- MARKET END ROLL // ECONOMIC INDICATORS & EVENTS ---\n" . implode("\n", $endRollLines);
+
+    return $act1List[$styleIdx] . "\n\n" . $act2 . "\n\n" . $quoteLine . "\n\n" . $endRollBlock;
 }
 
 // メイン処理
@@ -373,7 +475,6 @@ if (is_file(CACHE_FILE)) {
     }
 }
 
-// 当日（JST 07:30基準）の有効キャッシュがあれば即返す
 if (!$forceRefresh && is_array($cached) && ($cached['dateKey'] ?? '') === $eff['dateKey'] && !empty($cached['story'])) {
     $cached['cacheHit'] = true;
     echo json_encode($cached, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -405,4 +506,3 @@ $payload = [
 @file_put_contents(CACHE_FILE, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
 
 echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-②
