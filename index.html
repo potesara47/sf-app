@@ -113,6 +113,10 @@
     .sw-episode-num { display: block; font-size: 14px; letter-spacing: 0.12em; }
     .sw-episode-main { display: block; font-size: 19px; letter-spacing: 0.1em; margin-top: 2px; }
 
+    .sw-center-line {
+      display: block; text-align: center; letter-spacing: 0.06em;
+    }
+
     .crawl-controls {
       display: flex; justify-content: flex-end; gap: 8px;
       margin-top: 8px; position: relative; z-index: 4;
@@ -654,7 +658,7 @@
 ドル円は161.21円付近で日米金利差と政策思惑を織り込み、金（$2,718.5）や原油（$78.40）、ビットコイン（¥7,774,000）もそれぞれの思惑と警戒の狭間で市場の体温を刻み続けている。
 
 
-Economic Indicators & Events
+<span class="sw-center-line">Economic Indicators &amp; Events</span>
 
 Events 01 // 【日本指標】日銀金融政策決定会合・国債入札・全国CPI・景気動向指数
 
@@ -669,7 +673,7 @@ Events 05 // 【資源・暗号資産】原油WTI $78.40 / 金 $2,718.5 / ビッ
 Events 06 // 【注目イベント】国内外の主要決算発表・中央銀行要人発言・地政学ヘッドライン
 
 
-Wait and see.`;
+<span class="sw-center-line">Wait and see.</span>`;
 
     let crawlSpeedPxPerSec = 15;
     let crawlPaused = false;
@@ -680,6 +684,31 @@ Wait and see.`;
       if (!crawlTrack || !crawlViewport) return;
       crawlY = crawlViewport.clientHeight || 300;
       crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
+    }
+
+    function appendFormattedCrawlText(container, rawText) {
+      const tokenRegex = /<span class="sw-center-line">([\s\S]*?)<\/span>/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(rawText)) !== null) {
+        if (match.index > lastIndex) {
+          const beforeSpan = document.createElement("span");
+          beforeSpan.textContent = rawText.slice(lastIndex, match.index);
+          container.appendChild(beforeSpan);
+        }
+        const centerSpan = document.createElement("span");
+        centerSpan.className = "sw-center-line";
+        centerSpan.textContent = match[1].replace(/&amp;/g, "&");
+        container.appendChild(centerSpan);
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < rawText.length) {
+        const afterSpan = document.createElement("span");
+        afterSpan.textContent = rawText.slice(lastIndex);
+        container.appendChild(afterSpan);
+      }
     }
 
     function renderStarWarsCrawl(storyText = FALLBACK_STORY, serverEff = null) {
@@ -698,9 +727,7 @@ Wait and see.`;
       epBlock.innerHTML = `<span class="sw-episode-num">EPISODE ${eff.dotKey} (${eff.wdEn})</span><span class="sw-episode-main">FORCE OF FINANCE</span>`;
       crawlTrack.appendChild(epBlock);
 
-      const storyBody = document.createElement("span");
-      storyBody.textContent = storyText || FALLBACK_STORY;
-      crawlTrack.appendChild(storyBody);
+      appendFormattedCrawlText(crawlTrack, storyText || FALLBACK_STORY);
 
       if (!hasStartedScrolling) setInitialCrawlPosition();
     }
