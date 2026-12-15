@@ -6,7 +6,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 date_default_timezone_set('Asia/Tokyo');
 
-const CACHE_FILE = __DIR__ . '/market_cache_v6.json';
+const CACHE_FILE = __DIR__ . '/market_cache_v8.json';
 
 function getEffectiveJstInfo(): array {
     // 朝7:30を日付の切り替わり基準にする
@@ -426,7 +426,7 @@ function buildEndRollEvents(array $eff, array $slots, array $newsList): array {
 function buildSfBriefingStory(array $eff, array $slots, array $newsList): string {
     $theme = detectMarketTheme($slots, $newsList);
     $mood  = evaluateMarketMood($slots, $newsList);
-    $styleIdx = seededIndex('story-style-v6|' . $eff['dateKey'], 3);
+    $styleIdx = seededIndex('story-style-v8|' . $eff['dateKey'], 3);
 
     $nkVal    = $slots['nk225']['valText'];
     $topixVal = $slots['topix']['valText'];
@@ -476,28 +476,23 @@ function buildSfBriefingStory(array $eff, array $slots, array $newsList): string
     $act2 = "{$nkSentiment}\n\n{$usSentiment}\n\n{$macroSentiment}\n\n{$newsSection}";
 
     if ($mood === 'good') {
-        $quoteLine = "\"To infinity and beyond!\"";
+        $quoteLine = 'To infinity and beyond!';
     } elseif ($mood === 'bad') {
-        $quoteLine = "\"I have a bad feeling about this.\"";
+        $quoteLine = 'I have a bad feeling about this…';
     } else {
-        $neutralQuotes = [
-            "\"Stay on target.\"",
-            "\"Watch the sensors closely.\"",
-            "\"Hold steady on this course.\"",
-        ];
-        $quoteLine = $neutralQuotes[$styleIdx % count($neutralQuotes)];
+        $quoteLine = 'Wait and see.';
     }
 
     $endRollLines = buildEndRollEvents($eff, $slots, $newsList);
-    $endRollBlock = "========================================\n"
-                  . "END ROLL // ECONOMIC INDICATORS & EVENTS\n"
-                  . "========================================\n\n"
-                  . implode("\n\n", $endRollLines)
-                  . "\n\n========================================\n"
-                  . "END OF TRANSMISSION\n"
-                  . "========================================";
+    $endRollBlock = implode("\n\n", $endRollLines);
 
-    return $act1List[$styleIdx] . "\n\n" . $act2 . "\n\n" . $quoteLine . "\n\n" . $endRollBlock;
+    return $act1List[$styleIdx]
+         . "\n\n"
+         . $act2
+         . "\n\n\n"
+         . $endRollBlock
+         . "\n\n\n\n\n"
+         . $quoteLine;
 }
 
 // メイン処理
