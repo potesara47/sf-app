@@ -328,63 +328,96 @@ function evaluateMarketMood(array $slots, array $newsList): string {
     return 'neutral';
 }
 
-function buildEndRollEvents(array $eff, array $slots): array {
+function buildEndRollEvents(array $eff, array $slots, array $newsList): array {
     $wd = $eff['wdNum'];
     $nk = $slots['nk225']['valText'];
+    $topix = $slots['topix']['valText'];
     $dji = $slots['dji']['valText'];
+    $sp500 = $slots['sp500']['valText'];
+    $ndx = $slots['ndx']['valText'];
     $fx = $slots['usdjpy']['valText'];
     $us10y = $slots['us10y']['valText'];
     $wti = $slots['wti']['valText'];
     $gold = $slots['gold']['valText'];
+    $btc = $slots['btc']['valText'];
 
-    $weeklyEvents = [
+    $weeklyCore = [
         0 => [
-            '週明けアジア市場の寄り付き動向と先物気配',
-            '週末の海外ニュース消化とリスクセンチメント確認',
-            'ドル円（' . $fx . '）および米10年金利（' . $us10y . '）の週初水準',
+            '週明けアジア市場の寄り付き気配・日経平均先物動向',
+            '週末に報じられた海外ニュース・地政学ヘッドラインの消化',
+            'ドル円（' . $fx . '）の週初オープン水準と実需フロー',
+            '米10年金利（' . $us10y . '）と日米金利差のスタートライン',
             '原油（' . $wti . '）・金（' . $gold . '）の週明けレンジ形成',
+            'ビットコイン（' . $btc . '）の週末値動きとリスク選好度',
+            '今週控える日米主要経済指標・中央銀行イベントの全体像',
         ],
         1 => [
-            '日経平均（' . $nk . '）前場・後場の需給と先物主導の値動き',
-            'NYダウ（' . $dji . '）を中心とした米国株式市場の引け味',
-            '米小売売上高・鉱工業生産など主要経済指標の発表予定',
-            '為替（' . $fx . '）と長期金利（' . $us10y . '）の連動性チェック',
+            '日経平均（' . $nk . '）・TOPIX（' . $topix . '）前場・後場の需給と先物主導の値動き',
+            'NYダウ（' . $dji . '）・S&P500（' . $sp500 . '）・ナスダック（' . $ndx . '）の米国市場動向',
+            '米小売売上高・鉱工業生産・NY連銀製造業景況指数など経済指標',
+            '日銀・政府要人発言と国内債券・国債入札への市場反応',
+            'ドル円（' . $fx . '）と米10年金利（' . $us10y . '）の連動性・節目攻防',
+            '半導体・AI関連セクターの資金循環と出来高動向',
+            '原油（' . $wti . '）・金（' . $gold . '）の需給バランスとインフレ警戒',
         ],
         2 => [
-            '国内企業決算・業績修正とセクター間の資金ローテーション',
-            '米住宅着工件数・経済指標とFRB当局者発言への反応',
-            '米10年金利（' . $us10y . '）とドル円（' . $fx . '）の金利差意識',
-            '原油（' . $wti . '）・金（' . $gold . '）の需給バランスとボラティリティ',
+            '国内企業決算・業績修正と業種間ローテーション',
+            '米住宅着工件数・建設支出・経済指標とFRB高官発言',
+            '日経平均（' . $nk . '）とTOPIX（' . $topix . '）の主力大型株の動向',
+            'NYダウ（' . $dji . '）・ナスダック（' . $ndx . '）のテック・景気敏感株のバランス',
+            '米10年金利（' . $us10y . '）の推移と株式バリュエーションへの影響',
+            'ドル円（' . $fx . '）の為替水準と輸出入企業への思惑',
+            '金（' . $gold . '）・原油（' . $wti . '）・ビットコイン（' . $btc . '）の連動性',
         ],
         3 => [
-            '日銀・政府要人の発言と国内債券・為替市場の反応',
+            '日銀金融政策・国債買い入れオペや政策思惑を巡る観測',
             '週央の米国経済指標・週間石油在庫統計（EIA）の発表',
-            '日経平均（' . $nk . '）とNYダウ（' . $dji . '）の節目攻防',
-            '暗号資産・ハイテク株を中心としたリスク選好度',
+            '日経平均（' . $nk . '）・S&P500（' . $sp500 . '）のトレンド継続性と押し目買い意欲',
+            'FRB当局者の発言とFOMC・金利先物市場の織り込み変化',
+            'ドル円（' . $fx . '）のレンジ突破または押し戻しの攻防',
+            '米10年金利（' . $us10y . '）とイールドカーブの形状変化',
+            '原油（' . $wti . '）・金（' . $gold . '）・ビットコイン（' . $btc . '）のボラティリティ',
         ],
         4 => [
-            '米新規失業保険申請件数・フィラデルフィア連銀景況指数など',
-            '日米金利差とドル円（' . $fx . '）のトレンド継続性',
-            '主要株価指数の出来高・信用需給と機関投資家フロー',
-            '金（' . $gold . '）・原油（' . $wti . '）の週足レンジ確認',
+            '米新規失業保険申請件数・フィラデルフィア連銀景況指数など労働・景気指標',
+            '日米の経済指標と金利差を背景としたドル円（' . $fx . '）の方向感',
+            '日経平均（' . $nk . '）・TOPIX（' . $topix . '）の信用需給・海外投資家フロー',
+            'NYダウ（' . $dji . '）・S&P500（' . $sp500 . '）・ナスダック（' . $ndx . '）の指数寄与度',
+            '米10年金利（' . $us10y . '）の変動と金融・グロース株への波及',
+            '原油（' . $wti . '）・金（' . $gold . '）の資源価格トレンド',
+            '週末を前にしたポジション調整とリスク管理の動き',
         ],
         5 => [
-            '週末を控えたポジション調整と利益確定・持ち高整理',
-            '米雇用統計・PCEデフレータ・ミシガン大消費者信頼感など重要指標',
-            'NYダウ（' . $dji . '）の週間騰落と来週の日本市場への波及',
-            '週末クローズに向けた為替（' . $fx . '）と仮想通貨の警戒感',
+            '米雇用統計・PCEデフレータ・ミシガン大消費者信頼感指数など重要指標',
+            '週末を控えた国内外の利益確定・持ち高調整フロー',
+            'NYダウ（' . $dji . '）・ナスダック（' . $ndx . '）の週間騰落と引け味',
+            '日経平均（' . $nk . '）・TOPIX（' . $topix . '）の週間パフォーマンスと来週への布石',
+            'ドル円（' . $fx . '）と米10年金利（' . $us10y . '）の週末クローズ水準',
+            '金（' . $gold . '）・原油（' . $wti . '）の週末リスクヘッジ需要',
+            'ビットコイン（' . $btc . '）の週末流動性とセンチメント',
         ],
         6 => [
-            '週末のグローバル市場総括と来週の重要イベントカレンダー確認',
-            '地政学・通商・金融政策ヘッドラインの精査',
-            '週明け先物・為替オープンに向けたセンチメント整理',
-            '金（' . $gold . '）・原油（' . $wti . '）の週次トレンド振り返り',
+            '週末のグローバル株式・債券・為替・商品市場の総括',
+            '来週の主要経済指標カレンダー・中央銀行イベントの事前確認',
+            '地政学リスク・通商政策・規制動向に関する最新報道チェック',
+            '日経平均（' . $nk . '）・NYダウ（' . $dji . '）の週足チャートと節目確認',
+            'ドル円（' . $fx . '）・米10年金利（' . $us10y . '）の週次トレンド振り返り',
+            '金（' . $gold . '）・原油（' . $wti . '）・ビットコイン（' . $btc . '）の週次動向',
+            '週明けマーケットオープンに向けた情報整理と待機',
         ],
     ];
 
-    $list = $weeklyEvents[$wd] ?? $weeklyEvents[2];
+    $events = $weeklyCore[$wd] ?? $weeklyCore[2];
+
+    foreach ($newsList as $item) {
+        $title = trim((string)($item['title'] ?? ''));
+        if ($title !== '') {
+            $events[] = '注目ヘッドライン // ' . $title;
+        }
+    }
+
     $lines = [];
-    foreach ($list as $idx => $item) {
+    foreach ($events as $idx => $item) {
         $num = str_pad((string)($idx + 1), 2, '0', STR_PAD_LEFT);
         $lines[] = "EVENT {$num} // {$item}";
     }
@@ -394,20 +427,20 @@ function buildEndRollEvents(array $eff, array $slots): array {
 function buildSfBriefingStory(array $eff, array $slots, array $newsList): string {
     $theme = detectMarketTheme($slots, $newsList);
     $mood  = evaluateMarketMood($slots, $newsList);
-    $styleIdx = seededIndex('story-style-v3|' . $eff['dateKey'], 3);
+    $styleIdx = seededIndex('story-style-v4|' . $eff['dateKey'], 3);
 
-    $nkVal   = $slots['nk225']['valText'];
+    $nkVal    = $slots['nk225']['valText'];
     $topixVal = $slots['topix']['valText'];
-    $djiVal  = $slots['dji']['valText'];
-    $spVal   = $slots['sp500']['valText'];
-    $ndxVal  = $slots['ndx']['valText'];
-    $fxVal   = $slots['usdjpy']['valText'];
-    $goldVal = $slots['gold']['valText'];
-    $wtiVal  = $slots['wti']['valText'];
+    $djiVal   = $slots['dji']['valText'];
+    $spVal    = $slots['sp500']['valText'];
+    $ndxVal   = $slots['ndx']['valText'];
+    $fxVal    = $slots['usdjpy']['valText'];
+    $goldVal  = $slots['gold']['valText'];
+    $wtiVal   = $slots['wti']['valText'];
     $us10yVal = $slots['us10y']['valText'];
-    $btcVal  = $slots['btc']['valText'];
+    $btcVal   = $slots['btc']['valText'];
 
-    $nkDir = $slots['nk225']['dir'] ?? 'flat';
+    $nkDir  = $slots['nk225']['dir'] ?? 'flat';
     $djiDir = $slots['dji']['dir'] ?? 'flat';
 
     $nkSentiment = $nkDir === 'up'
@@ -454,8 +487,15 @@ function buildSfBriefingStory(array $eff, array $slots, array $newsList): string
         $quoteLine = $neutralQuotes[$styleIdx % count($neutralQuotes)];
     }
 
-    $endRollLines = buildEndRollEvents($eff, $slots);
-    $endRollBlock = "--- MARKET END ROLL // ECONOMIC INDICATORS & EVENTS ---\n" . implode("\n", $endRollLines);
+    $endRollLines = buildEndRollEvents($eff, $slots, $newsList);
+    $endRollBlock = "========================================\n"
+                  . "MARKET END ROLL\n"
+                  . "ECONOMIC INDICATORS & WATCH EVENTS\n"
+                  . "========================================\n"
+                  . implode("\n\n", $endRollLines)
+                  . "\n\n========================================\n"
+                  . "END OF TRANSMISSION\n"
+                  . "========================================";
 
     return $act1List[$styleIdx] . "\n\n" . $act2 . "\n\n" . $quoteLine . "\n\n" . $endRollBlock;
 }
