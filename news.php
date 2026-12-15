@@ -6,7 +6,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 date_default_timezone_set('Asia/Tokyo');
 
-const CACHE_FILE = __DIR__ . '/market_cache.json';
+const CACHE_FILE = __DIR__ . '/market_cache_v5.json';
 
 function getEffectiveJstInfo(): array {
     // 朝7:30を日付の切り替わり基準にする
