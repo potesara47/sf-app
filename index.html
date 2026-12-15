@@ -647,20 +647,28 @@
 
     const FALLBACK_STORY = `遠い星域の観測船が、東京とニューヨークを結ぶ広大な金融航路の最新テレメトリを受信した。静かな宇宙空間の奥底で、次の大きなトレンドに向けた資金の地殻変動が着実に進行している。派手な乱高下はなくとも、市場の底流には次の一手を測る独特の静けさと探り合いが満ちている。
 
-日経平均は57,565円付近で大きく傾ききらず、強気派と慎重派が互いの出方をうかがう膠着の空気が漂っている。西の星系ニューヨークではNYダウが$48,994のレンジで踏みとどまり、明確なトレンドが出るまでは無理をしないという静かな緊張感が漂う。
+日経平均は57,565円（TOPIX 3,890.40）の圏内で大きく傾ききらず、強気派と慎重派が互いの出方をうかがう膠着の空気が漂っている。大きく踏み込みたい衝動と、様子を見たい本能が静かに綱引きを続け、いつ均衡が破れても動けるようにと誰もが指先を計器に添えている。
 
-ドル円は161.21円圏内で日米金利差と政策思惑を織り込み、金や原油、ビットコインもそれぞれの思惑と警戒の狭間で市場の体温を刻み続けている。
+西の星系ニューヨークではNYダウが$48,994、S&P500が6,827.41、ナスダックが23,149.85のレンジで踏みとどまり、米10年金利（4.85%）を睨みながらの神経戦が続いている。明確なトレンドが出るまでは無理をしないという静かな緊張感が漂い、期待と警戒が同じ宙域で交差している。
+
+ドル円は161.21円付近で日米金利差と政策思惑を織り込み、金（$2,718.5）や原油（$78.40）、ビットコイン（¥7,774,000）もそれぞれの思惑と警戒の狭間で市場の体温を刻み続けている。
 
 "To infinity and beyond!"
 
---- MARKET END ROLL // ECONOMIC INDICATORS & EVENTS ---
-EVENT 01 // 日経平均・TOPIX・米主要指数の現在地とトレンド確認
-EVENT 02 // ドル円・米10年金利・日米金利差の動向チェック
-EVENT 03 // 金・原油・ビットコインなどオルタナティブ資産の需給確認
-EVENT 04 // 国内外の重要経済指標・中央銀行要人発言のスケジュール確認
-EVENT 05 // 決算発表・セクターローテーション・資金フローの点検
-EVENT 06 // 地政学リスク・通商政策・規制動向のヘッドライン確認
-EVENT 07 // ポジションサイズ・リスク許容度・次の一手の整理`;
+========================================
+END ROLL // ECONOMIC INDICATORS & EVENTS
+========================================
+
+EVENT 01 // 【日本指標】日銀金融政策決定会合・国債入札・全国CPI・景気動向指数
+EVENT 02 // 【米国指標】FOMC・米雇用統計・米CPI/PCE・ISM景況指数・小売売上高
+EVENT 03 // 【相場水準】日経平均 57,565円 / TOPIX 3,890.40 / NYダウ $48,994 / S&P500 6,827.41 / ナスダック 23,149.85
+EVENT 04 // 【為替・金利】ドル円 161.21円 / 米10年金利 4.85% / 日米金利差
+EVENT 05 // 【資源・暗号資産】原油WTI $78.40 / 金 $2,718.5 / ビットコイン ¥7,774,000
+EVENT 06 // 【注目イベント】国内外の主要決算発表・中央銀行要人発言・地政学ヘッドライン
+
+========================================
+END OF TRANSMISSION
+========================================`;
 
     let crawlSpeedPxPerSec = 15;
     let crawlPaused = false;
@@ -754,12 +762,13 @@ EVENT 07 // ポジションサイズ・リスク許容度・次の一手の整�
       }).join("");
     }
 
-    async function loadServerMarketFeed() {
+    async function loadServerMarketFeed(forceRefresh = false) {
       renderCockpitHud(FALLBACK_HUD_ROWS);
       renderStarWarsCrawl(FALLBACK_STORY);
 
       try {
-        const res = await fetch("./news.php", { cache: "no-store" });
+        const url = forceRefresh ? "./news.php?refresh=1" : "./news.php";
+        const res = await fetch(url, { cache: "no-store" });
         if (!res || !res.ok) return;
         const data = await res.json();
         if (!data || !data.ok) return;
@@ -1071,7 +1080,7 @@ EVENT 07 // ポジションサイズ・リスク許容度・次の一手の整�
     setInterval(() => {
       if (getEffectiveJstDateKey().dateKey !== lastRenderedDateKey) {
         refreshAllAstrology();
-        loadServerMarketFeed();
+        loadServerMarketFeed(true);
       }
     }, 60 * 1000);
 
@@ -1153,7 +1162,7 @@ EVENT 07 // ポジションサイズ・リスク許容度・次の一手の整�
     try {
       resizeCanvases();
       refreshAllAstrology();
-      loadServerMarketFeed();
+      loadServerMarketFeed(false);
     } catch (_) {}
     requestAnimationFrame(animateLoop);
   </script>
