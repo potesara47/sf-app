@@ -6,7 +6,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 date_default_timezone_set('Asia/Tokyo');
 
-const CACHE_FILE = __DIR__ . '/market_cache_v8.json';
+const CACHE_FILE = __DIR__ . '/market_cache_v10.json';
 
 function getEffectiveJstInfo(): array {
     // 朝7:30を日付の切り替わり基準にする
@@ -418,7 +418,7 @@ function buildEndRollEvents(array $eff, array $slots, array $newsList): array {
     $lines = [];
     foreach ($events as $idx => $item) {
         $num = str_pad((string)($idx + 1), 2, '0', STR_PAD_LEFT);
-        $lines[] = "EVENT {$num} // {$item}";
+        $lines[] = "Events {$num} // {$item}";
     }
     return $lines;
 }
@@ -426,7 +426,7 @@ function buildEndRollEvents(array $eff, array $slots, array $newsList): array {
 function buildSfBriefingStory(array $eff, array $slots, array $newsList): string {
     $theme = detectMarketTheme($slots, $newsList);
     $mood  = evaluateMarketMood($slots, $newsList);
-    $styleIdx = seededIndex('story-style-v8|' . $eff['dateKey'], 3);
+    $styleIdx = seededIndex('story-style-v10|' . $eff['dateKey'], 3);
 
     $nkVal    = $slots['nk225']['valText'];
     $topixVal = $slots['topix']['valText'];
@@ -484,14 +484,14 @@ function buildSfBriefingStory(array $eff, array $slots, array $newsList): string
     }
 
     $endRollLines = buildEndRollEvents($eff, $slots, $newsList);
-    $endRollBlock = implode("\n\n", $endRollLines);
+    $endRollBlock = "Economic Indicators & Events\n\n" . implode("\n\n", $endRollLines);
 
     return $act1List[$styleIdx]
          . "\n\n"
          . $act2
          . "\n\n\n"
          . $endRollBlock
-         . "\n\n\n\n\n"
+         . "\n\n\n"
          . $quoteLine;
 }
 
