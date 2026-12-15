@@ -806,6 +806,8 @@ EVENT 02 // 国内外の経済指標・要人発言・企業動向のチェッ�
       "観察", "分散", "好機", "集中", "柔軟", "継続", "閃き", "信頼", "着実", "跳躍"
     ];
 
+    const LUCKY_JANKEN = ["グー", "チョキ", "パー"];
+
     const LUCKY_GENRES = [
       "SF、宇宙モノ", "ミステリー、推理", "ドキュメンタリー", "歴史、時代劇",
       "コメディ、日常", "音楽、ライブ映像", "アート、建築", "グルメ、旅紀行",
@@ -816,8 +818,6 @@ EVENT 02 // 国内外の経済指標・要人発言・企業動向のチェッ�
 
     const LUCKY_UP_DOWN = ["上、上昇", "下、深掘り"];
     const LUCKY_LEFT_RIGHT = ["左、先回り", "右、確認"];
-
-    const LUCKY_JANKEN = ["グー", "チョキ", "パー"];
 
     const LUCKY_DRINKS = [
       "炭酸水、トニック", "ブラックコーヒー", "ほうじ茶、緑茶", "クラフトコーラ",
@@ -999,10 +999,10 @@ EVENT 02 // 国内外の経済指標・要人発言・企業動向のチェッ�
       const luckyTime = `${h1}:${m1} 〜 ${h2}:${m2}`;
 
       const luckyWord = pickBySeed(LUCKY_WORDS, `${base}|word`);
+      const luckyJanken = pickBySeed(LUCKY_JANKEN, `${base}|janken`);
       const luckyGenre = pickBySeed(LUCKY_GENRES, `${base}|genre`);
       const luckyUpDown = pickBySeed(LUCKY_UP_DOWN, `${base}|ud`);
       const luckyLeftRight = pickBySeed(LUCKY_LEFT_RIGHT, `${base}|lr`);
-      const luckyJanken = pickBySeed(LUCKY_JANKEN, `${base}|janken`);
       const luckyDrink = pickBySeed(LUCKY_DRINKS, `${base}|drink`);
       const luckyNoodle = pickBySeed(LUCKY_NOODLES, `${base}|noodle`);
 
@@ -1011,10 +1011,10 @@ EVENT 02 // 国内外の経済指標・要人発言・企業動向のチェッ�
         { label: "② ラッキーカラー", colorObj: luckyColor },
         { label: "③ ラッキータイム", value: luckyTime },
         { label: "④ ラッキーワード", value: luckyWord },
-        { label: "⑤ ラッキージャンル", value: luckyGenre },
-        { label: "⑥ ラッキー上下", value: luckyUpDown },
-        { label: "⑦ ラッキー左右", value: luckyLeftRight },
-        { label: "⑧ ラッキーじゃんけん", value: luckyJanken },
+        { label: "⑤ ラッキーじゃんけん", value: luckyJanken },
+        { label: "⑥ ラッキージャンル", value: luckyGenre },
+        { label: "⑦ ラッキー上下", value: luckyUpDown },
+        { label: "⑧ ラッキー左右", value: luckyLeftRight },
         { label: "⑨ ラッキードリンク", value: luckyDrink },
         { label: "⑩ ラッキー麺類", value: luckyNoodle }
       ];
