@@ -6,7 +6,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 date_default_timezone_set('Asia/Tokyo');
 
-const CACHE_FILE = __DIR__ . '/market_cache_v11.json';
+const CACHE_FILE = __DIR__ . '/market_cache_v12.json';
 
 function getEffectiveJstInfo(): array {
     // 朝7:30を日付の切り替わり基準にする
@@ -201,7 +201,7 @@ function cleanNewsHeadline(string $title): string {
     return $t;
 }
 
-function fetchEconomicNews(?array $prevNews): array {
+function fetchEconomicNews(array $eff): array {
     $feeds = [
         ['url' => 'https://www3.nhk.or.jp/rss/news/cat5.xml', 'source' => 'NHK経済'],
         ['url' => 'https://news.yahoo.co.jp/rss/topics/business.xml', 'source' => 'Yahoo経済'],
@@ -238,18 +238,24 @@ function fetchEconomicNews(?array $prevNews): array {
         return array_slice($collected, 0, 4);
     }
 
-    if (is_array($prevNews) && count($prevNews) > 0) {
-        return $prevNews;
-    }
-
-    return [
+    // フィード取得失敗時も日付ごとのローテーションで日替わりになるようにする
+    $pool = [
         ['title' => '日米の金融政策と長期金利の動向に市場の視線が集中', 'source' => '観測ログ'],
         ['title' => '半導体やAI関連銘柄の資金循環と為替水準を巡る攻防が継続', 'source' => '観測ログ'],
         ['title' => '原油と金相場の変動を受け、国内外の投資家心理は慎重姿勢を維持', 'source' => '観測ログ'],
+        ['title' => '主要企業の業績見通しと海外投資家の需給バランスを点検', 'source' => '観測ログ'],
+        ['title' => 'ドル円相場と日米金利差の行方を巡り外為市場の緊張感が持続', 'source' => '観測ログ'],
+        ['title' => '米国景気指標と中央銀行要人の発言を前に様子見ムードも交錯', 'source' => '観測ログ'],
     ];
+    $offset = seededIndex('news-fallback|' . $eff['dateKey'], count($pool));
+    $out = [];
+    for ($i = 0; $i < 4; $i++) {
+        $out[] = $pool[($offset + $i) % count($pool)];
+    }
+    return $out;
 }
 
-function detectMarketTheme(array $slots, array $newsList): array {
+function detectMarketTheme(array $slots, array $newsList, string $dateKey): array {
     $joined = implode(' ', array_column($newsList, 'title'));
 
     if (preg_match('/日銀|利上げ|利下げ|FRB|FOMC|金利|国債|金融政策|インフレ|物価/u', $joined)) {
@@ -290,14 +296,20 @@ function detectMarketTheme(array $slots, array $newsList): array {
         ];
     }
 
+    $generalLeads = [
+        '静かな宇宙空間の奥底で、次の大きなトレンドに向けた資金の地殻変動が着実に進行している。派手な乱高下はなくとも、市場の底流には次の一手を測る独特の静けさと探り合いが満ちている。',
+        '観測スクリーンの前では、目先の値動きに一喜一憂する声と、次なる材料を待つ静かな視線が交差している。星間航路の空気は張り詰め、わずかなシグナルにも敏感な反応が走っている。',
+        '銀河の金融航路では、これまでの流れを引き継ぎながらも次の方向性を探る動きが続いている。攻める機体と守りを固める機体がそれぞれの軌道を描きながら、新たな局面をうかがっている。',
+    ];
+
     return [
         'code'  => 'general',
-        'lead'  => '静かな宇宙空間の奥底で、次の大きなトレンドに向けた資金の地殻変動が着実に進行している。派手な乱高下はなくとも、市場の底流には次の一手を測る独特の静けさと探り合いが満ちている。',
+        'lead'  => $generalLeads[seededIndex('theme-general|' . $dateKey, count($generalLeads))],
         'focus' => '日米株式の底堅さと次なる材料待ちの攻防',
     ];
 }
 
-function evaluateMarketMood(array $slots, array $newsList): string {
+function evaluateMarketMood(array $slots, array $newsList, string $dateKey): string {
     $score = 0.0;
     $weights = [
         'nk225' => 1.5,
@@ -325,7 +337,9 @@ function evaluateMarketMood(array $slots, array $newsList): string {
 
     if ($score >= 0.9) return 'good';
     if ($score <= -0.9) return 'bad';
-    return 'neutral';
+
+    $cycle = ['neutral', 'good', 'neutral', 'bad'];
+    return $cycle[seededIndex('mood-cycle|' . $dateKey, count($cycle))];
 }
 
 function buildEndRollEvents(array $eff, array $slots, array $newsList): array {
@@ -406,7 +420,7 @@ function buildEndRollEvents(array $eff, array $slots, array $newsList): array {
         ],
     ];
 
-    $events = $weeklyCore[$wd] ?? $weeklyCore[2];
+    $events = $weeklyCore[$wd] ?? $weeklyCore[3];
 
     foreach ($newsList as $item) {
         $title = trim((string)($item['title'] ?? ''));
@@ -424,9 +438,9 @@ function buildEndRollEvents(array $eff, array $slots, array $newsList): array {
 }
 
 function buildSfBriefingStory(array $eff, array $slots, array $newsList): string {
-    $theme = detectMarketTheme($slots, $newsList);
-    $mood  = evaluateMarketMood($slots, $newsList);
-    $styleIdx = seededIndex('story-style-v11|' . $eff['dateKey'], 3);
+    $theme = detectMarketTheme($slots, $newsList, $eff['dateKey']);
+    $mood  = evaluateMarketMood($slots, $newsList, $eff['dateKey']);
+    $styleIdx = seededIndex('story-style-v12|' . $eff['dateKey'], 3);
 
     $nkVal    = $slots['nk225']['valText'];
     $topixVal = $slots['topix']['valText'];
@@ -517,11 +531,10 @@ if (!$forceRefresh && is_array($cached) && ($cached['dateKey'] ?? '') === $eff['
 }
 
 $prevSlots = is_array($cached['slotsMap'] ?? null) ? $cached['slotsMap'] : null;
-$prevNews  = is_array($cached['news'] ?? null) ? $cached['news'] : null;
 
 $marketResult = fetchMarketData($prevSlots);
 $slotsMap     = $marketResult['slots'];
-$newsList     = fetchEconomicNews($prevNews);
+$newsList     = fetchEconomicNews($eff);
 $storyText    = buildSfBriefingStory($eff, $slotsMap, $newsList);
 
 $payload = [
