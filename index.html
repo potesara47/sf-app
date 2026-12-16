@@ -20,121 +20,209 @@
       --down: #ff6b8b;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      min-height: 100vh; overflow-x: hidden;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
     #starfield {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      z-index: 0; pointer-events: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
     }
 
     .app {
-      position: relative; z-index: 1;
-      max-width: 540px; margin: 0 auto; padding: 16px 14px 48px;
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
     }
 
     header {
-      text-align: center; padding: 10px 8px 14px;
+      text-align: center;
+      padding: 10px 8px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       margin-bottom: 14px;
     }
 
     h1 {
-      margin: 0 0 10px; font-size: 26px; letter-spacing: 0.06em;
+      margin: 0 0 10px;
+      font-size: 26px;
+      letter-spacing: 0.06em;
       background: linear-gradient(90deg, #ffffff 0%, #5ce1ff 55%, #ffe81f 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .audio-bar {
-      display: inline-flex; align-items: center; gap: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       background: rgba(92, 225, 255, 0.12);
       border: 1px solid rgba(92, 225, 255, 0.35);
-      border-radius: 999px; padding: 6px 14px;
-      font-size: 12px; color: var(--accent); cursor: pointer;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--accent);
+      cursor: pointer;
     }
 
     .crawl-box {
-      position: relative; background: #02030a;
+      position: relative;
+      background: #02030a;
       border: 1px solid rgba(255, 232, 31, 0.35);
-      border-radius: 14px; padding: 12px 12px 10px;
-      margin-bottom: 12px; overflow: hidden;
+      border-radius: 14px;
+      padding: 12px 12px 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
     }
 
     .crawl-header {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 11px; color: var(--sw-yellow); letter-spacing: 0.08em;
-      margin-bottom: 6px; position: relative; z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--sw-yellow);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 4;
     }
 
     .crawl-viewport {
-      position: relative; height: 300px; overflow: hidden;
-      perspective: 260px; perspective-origin: 50% 24%; background: #02030a;
+      position: relative;
+      height: 300px;
+      overflow: hidden;
+      perspective: 260px;
+      perspective-origin: 50% 24%;
+      background: #02030a;
     }
 
     .crawl-fade-top {
-      position: absolute; top: 0; left: 0; right: 0; height: 92px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 92px;
       background: linear-gradient(to bottom, #02030a 18%, rgba(2, 3, 10, 0) 100%);
-      z-index: 3; pointer-events: none;
+      z-index: 3;
+      pointer-events: none;
     }
 
     .crawl-fade-bottom {
-      position: absolute; bottom: 0; left: 0; right: 0; height: 24px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 24px;
       background: linear-gradient(to top, #02030a 10%, rgba(2, 3, 10, 0) 100%);
-      z-index: 3; pointer-events: none;
+      z-index: 3;
+      pointer-events: none;
     }
 
     .crawl-stage {
-      position: absolute; left: 50%; bottom: 0; width: 92%; height: 100%;
-      transform-origin: 50% 100%; transform: translateX(-50%) rotateX(40deg);
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 92%;
+      height: 100%;
+      transform-origin: 50% 100%;
+      transform: translateX(-50%) rotateX(40deg);
     }
 
     .crawl-track {
-      position: absolute; left: 0; right: 0; top: 0;
-      font-size: 15px; font-weight: 700; line-height: 1.9;
-      letter-spacing: 0.04em; color: var(--sw-yellow);
-      text-align: justify; white-space: pre-line; will-change: transform;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.9;
+      letter-spacing: 0.04em;
+      color: var(--sw-yellow);
+      text-align: justify;
+      white-space: pre-line;
+      will-change: transform;
     }
 
     .sw-intro-blue {
-      display: block; text-align: center; color: var(--sw-blue);
-      font-weight: 600; font-size: 14.5px; letter-spacing: 0.06em; margin-bottom: 16px;
+      display: block;
+      text-align: center;
+      color: var(--sw-blue);
+      font-weight: 600;
+      font-size: 14.5px;
+      letter-spacing: 0.06em;
+      margin-bottom: 16px;
     }
 
     .sw-episode-block {
-      display: block; text-align: center; margin-bottom: 16px; line-height: 1.5;
+      display: block;
+      text-align: center;
+      margin-bottom: 16px;
+      line-height: 1.5;
     }
 
-    .sw-episode-num { display: block; font-size: 14px; letter-spacing: 0.12em; }
-    .sw-episode-main { display: block; font-size: 19px; letter-spacing: 0.1em; margin-top: 2px; }
+    .sw-episode-num {
+      display: block;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+    }
+
+    .sw-episode-main {
+      display: block;
+      font-size: 19px;
+      letter-spacing: 0.1em;
+      margin-top: 2px;
+    }
 
     .sw-center-line {
-      display: block; text-align: center; letter-spacing: 0.06em;
+      display: block;
+      text-align: center;
+      letter-spacing: 0.06em;
     }
 
     .crawl-controls {
-      display: flex; justify-content: flex-end; gap: 8px;
-      margin-top: 8px; position: relative; z-index: 4;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+      position: relative;
+      z-index: 4;
     }
 
     .mini-btn {
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--muted); border-radius: 8px; padding: 5px 10px;
-      font-size: 11px; cursor: pointer;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      cursor: pointer;
     }
 
-    .mini-btn.active { color: var(--sw-yellow); border-color: var(--sw-yellow); }
+    .mini-btn.active {
+      color: var(--sw-yellow);
+      border-color: var(--sw-yellow);
+    }
 
     .cockpit-card {
       position: relative;
-      background:
-        linear-gradient(180deg, rgba(10, 22, 46, 0.96) 0%, rgba(6, 11, 26, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(10, 22, 46, 0.96) 0%, rgba(6, 11, 26, 0.96) 100%);
       border: 1px solid rgba(92, 225, 255, 0.36);
       border-radius: 16px;
       padding: 13px;
@@ -237,95 +325,182 @@
     .hud-chg.flat { color: var(--muted); }
 
     .below-crawl-lead {
-      margin: 0 2px 10px; font-size: 13px; line-height: 1.65;
-      color: var(--text); text-align: center;
+      margin: 0 2px 10px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text);
+      text-align: center;
     }
 
     .card {
-      background: var(--panel); border: 1px solid var(--panel-border);
-      border-radius: 16px; padding: 14px; margin-bottom: 16px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
     }
 
-    .input-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
 
     input[type="date"] {
-      flex: 1 1 170px; background: rgba(5, 8, 20, 0.95);
+      flex: 1 1 170px;
+      background: rgba(5, 8, 20, 0.95);
       border: 1px solid rgba(92, 225, 255, 0.45);
-      border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 15px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 15px;
     }
 
     .primary-btn {
       background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
-      border: none; border-radius: 10px; padding: 11px 18px;
-      color: #060916; font-weight: 700; font-size: 14px;
-      cursor: pointer; white-space: nowrap;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      color: #060916;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .save-note { margin: 8px 2px 0; font-size: 11px; color: var(--muted); }
+    .save-note {
+      margin: 8px 2px 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
 
     .astro-heading {
-      text-align: center; margin: 0 0 4px; font-size: 18px; line-height: 1.45;
-      color: var(--accent); white-space: pre-line; letter-spacing: 0.05em;
+      text-align: center;
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--accent);
+      white-space: pre-line;
+      letter-spacing: 0.05em;
     }
 
     .astro-sub {
-      text-align: center; margin: 0 0 12px; font-size: 11.5px; color: var(--muted);
+      text-align: center;
+      margin: 0 0 12px;
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
     .astro-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: stretch;
     }
 
-    @media (max-width: 410px) { .astro-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 410px) {
+      .astro-grid { grid-template-columns: 1fr; }
+    }
 
     .viz-box {
       background: rgba(4, 7, 19, 0.92);
       border: 1px solid rgba(112, 165, 255, 0.2);
-      border-radius: 12px; padding: 8px 6px;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .viz-label {
-      font-size: 10px; color: var(--muted); margin-top: 4px;
-      text-align: center; line-height: 1.45;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: center;
+      line-height: 1.45;
     }
 
     .star-legend {
-      margin-top: 8px; padding: 8px 10px; border-radius: 10px;
-      background: rgba(5, 8, 22, 0.72); border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 10.5px; line-height: 1.6; color: var(--muted);
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(5, 8, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10.5px;
+      line-height: 1.6;
+      color: var(--muted);
     }
 
-    .star-legend-item { display: inline-block; margin-right: 10px; }
-    .star-legend-name { color: var(--accent); font-weight: 700; }
+    .star-legend-item {
+      display: inline-block;
+      margin-right: 10px;
+    }
 
-    canvas.astro-canvas { width: 100%; max-width: 230px; height: auto; display: block; }
+    .star-legend-name {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    canvas.astro-canvas {
+      width: 100%;
+      max-width: 230px;
+      height: auto;
+      display: block;
+    }
 
     .status-list {
-      margin-top: 10px; display: grid; grid-template-columns: repeat(5, 1fr);
-      gap: 6px; text-align: center;
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      text-align: center;
     }
 
-    @media (max-width: 400px) { .status-list { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 400px) {
+      .status-list { grid-template-columns: repeat(3, 1fr); }
+    }
 
     .status-chip {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 9px; padding: 6px 4px;
+      border-radius: 9px;
+      padding: 6px 4px;
     }
 
-    .status-name { font-size: 10px; color: var(--muted); display: block; }
-    .status-val { font-size: 14px; font-weight: 700; color: var(--accent2); margin-top: 2px; display: block; }
+    .status-name {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .status-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-top: 2px;
+      display: block;
+    }
 
     .lucky-header-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .lucky-badge {
-      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-      color: var(--accent2); border: 1px solid rgba(255, 209, 102, 0.45);
-      border-radius: 6px; padding: 2px 9px;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent2);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 6px;
+      padding: 2px 9px;
     }
 
     .lucky-grid {
@@ -375,31 +550,65 @@
       flex-shrink: 0;
     }
 
-    .share-row { margin-top: 12px; display: flex; justify-content: center; }
+    .share-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
 
     .x-share-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; max-width: 320px; background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(92, 225, 255, 0.5); color: #ffffff;
-      border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 320px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(92, 225, 255, 0.5);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .disclaimer {
-      font-size: 11px; line-height: 1.65; color: var(--muted);
-      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px; padding: 12px; margin-bottom: 18px;
+      font-size: 11px;
+      line-height: 1.65;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 18px;
     }
 
     .ending-stage {
-      position: relative; height: 160px;
-      display: flex; align-items: center; justify-content: center; text-align: center;
+      position: relative;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
-    #endingStars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #endingStars {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
 
     .force-phrase {
-      position: relative; z-index: 2; font-size: 19px; font-weight: 600;
-      letter-spacing: 0.12em; color: #fff; padding: 0 12px;
+      position: relative;
+      z-index: 2;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #fff;
+      padding: 0 12px;
       animation: forceBlink 3.2s infinite ease-in-out;
     }
 
@@ -649,28 +858,25 @@
     const crawlViewport = document.getElementById("crawlViewport");
     const episodeTitle = document.getElementById("episodeTitle");
 
-    const FALLBACK_STORY = `遠い星域の観測船が、東京とニューヨークを結ぶ広大な金融航路の最新テレメトリを受信した。静かな宇宙空間の奥底で、次の大きなトレンドに向けた資金の地殻変動が着実に進行している。派手な乱高下はなくとも、市場の底流には次の一手を測る独特の静けさと探り合いが満ちている。
+    const FALLBACK_STORY = `遠い星域の観測船が、東京とニューヨークを結ぶ広大な金融航路の最新テレメトリを受信した。米金利高止まりと為替水準を睨みながら、次の材料に向けた資金の再配分が進んでいる。日米株式の調整と押し目買いの思惑が交錯し、航路の空気は張り詰めている。
 
-日経平均は57,565円（TOPIX 3,890.40）の圏内で大きく傾ききらず、強気派と慎重派が互いの出方をうかがう膠着の空気が漂っている。大きく踏み込みたい衝動と、様子を見たい本能が静かに綱引きを続け、いつ均衡が破れても動けるようにと誰もが指先を計器に添えている。
+日経平均は57,219円（TOPIX 3,865.20）の圏内で上値の重さと押し目買いの思惑が交錯している。高値圏での利益確定売りやポジション調整の影がちらつく一方、下げ渋った局面では次の反発を狙う視線もくすぶっている。
 
-西の星系ニューヨークではNYダウが$48,994、S&P500が6,827.41、ナスダックが23,149.85のレンジで踏みとどまり、米10年金利（4.85%）を睨みながらの神経戦が続いている。明確なトレンドが出るまでは無理をしないという静かな緊張感が漂い、期待と警戒が同じ宙域で交差している。
+西の星系ニューヨークではNYダウが$47,714、S&P500が6,893.46、ナスダックが23,106.43の水準で推移し、米10年金利（4.83%）の高止まりを睨みながらの神経戦が続いている。
 
-ドル円は161.21円付近で日米金利差と政策思惑を織り込み、金（$2,718.5）や原油（$78.40）、ビットコイン（¥7,774,000）もそれぞれの思惑と警戒の狭間で市場の体温を刻み続けている。
-
-
+外為・コモディティ・デジタル資産の宙域にも、市場の深層心理がくっきりと映し出されている。ドル円は161.83円付近で日米金利差と政策思惑を織り込み、金（$3,712.0）や原油（$76.25）、ビットコイン（¥7,204,326）もそれぞれの思惑を刻み続けている。
 <span class="sw-center-line">Economic Indicators &amp; Events</span>
+Events 01 // 【日本指標】貿易統計・機械受注・国債入札スケジュール・日銀金融政策関連ヘッドライン
 
-Events 01 // 【日本指標】日銀金融政策決定会合・国債入札・全国CPI・景気動向指数
+Events 02 // 【米国指標】米雇用統計・米CPI/PCE・米住宅指標・週間石油在庫統計（EIA）
 
-Events 02 // 【米国指標】FOMC・米雇用統計・米CPI/PCE・ISM景況指数・小売売上高
+Events 03 // 【相場水準】日経平均 57,219円 / TOPIX 3,865.20 / NYダウ $47,714 / S&P500 6,893.46 / ナスダック 23,106.43
 
-Events 03 // 【相場水準】日経平均 57,565円 / TOPIX 3,890.40 / NYダウ $48,994 / S&P500 6,827.41 / ナスダック 23,149.85
+Events 04 // 【為替・金利】ドル円 161.83円 / 米10年金利 4.83% / 日米金利差と当局発言
 
-Events 04 // 【為替・金利】ドル円 161.21円 / 米10年金利 4.85% / 日米金利差
+Events 05 // 【資源・暗号資産】金 $3,712.0 / 原油WTI $76.25 / ビットコイン ¥7,204,326
 
-Events 05 // 【資源・暗号資産】原油WTI $78.40 / 金 $2,718.5 / ビットコイン ¥7,774,000
-
-Events 06 // 【注目イベント】国内外の主要決算発表・中央銀行要人発言・地政学ヘッドライン
+Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連スケジュールと国内外の注目決算・需給動向
 
 
 <span class="sw-center-line">Wait and see.</span>`;
@@ -761,16 +967,16 @@ Events 06 // 【注目イベント】国内外の主要決算発表・中央銀�
 
     /* ==================== コクピットHUD（news.php 連携＋フォールバック） ==================== */
     const FALLBACK_HUD_ROWS = [
-      { id: "nk225", label: "日経平均", valText: "57,565円", chgText: "基準値", dir: "flat" },
-      { id: "topix", label: "TOPIX", valText: "3,890.40", chgText: "基準値", dir: "flat" },
-      { id: "dji", label: "NYダウ", valText: "$48,994", chgText: "基準値", dir: "flat" },
-      { id: "sp500", label: "S&P500", valText: "6,827.41", chgText: "基準値", dir: "flat" },
-      { id: "ndx", label: "ナスダック", valText: "23,149.85", chgText: "基準値", dir: "flat" },
-      { id: "usdjpy", label: "ドル/円", valText: "161.21円", chgText: "基準値", dir: "flat" },
-      { id: "gold", label: "金(GOLD)", valText: "$2,718.5", chgText: "基準値", dir: "flat" },
-      { id: "wti", label: "原油(WTI)", valText: "$78.40", chgText: "基準値", dir: "flat" },
-      { id: "us10y", label: "米10年金利", valText: "4.85%", chgText: "基準値", dir: "flat" },
-      { id: "btc", label: "ビットコイン", valText: "¥7,774,000", chgText: "基準値", dir: "flat" }
+      { id: "nk225", label: "日経平均", valText: "57,219円", chgText: "基準値", dir: "flat" },
+      { id: "topix", label: "TOPIX", valText: "3,865.20", chgText: "基準値", dir: "flat" },
+      { id: "dji", label: "NYダウ", valText: "$47,714", chgText: "基準値", dir: "flat" },
+      { id: "sp500", label: "S&P500", valText: "6,893.46", chgText: "基準値", dir: "flat" },
+      { id: "ndx", label: "ナスダック", valText: "23,106.43", chgText: "基準値", dir: "flat" },
+      { id: "usdjpy", label: "ドル/円", valText: "161.83円", chgText: "基準値", dir: "flat" },
+      { id: "gold", label: "金(GOLD)", valText: "$3,712.0", chgText: "基準値", dir: "flat" },
+      { id: "wti", label: "原油(WTI)", valText: "$76.25", chgText: "基準値", dir: "flat" },
+      { id: "us10y", label: "米10年金利", valText: "4.83%", chgText: "基準値", dir: "flat" },
+      { id: "btc", label: "ビットコイン", valText: "¥7,204,326", chgText: "基準値", dir: "flat" }
     ];
 
     function renderCockpitHud(rows) {
@@ -1146,6 +1352,7 @@ Events 06 // 【注目イベント】国内外の主要決算発表・中央銀�
           r: Math.random() * 1.8 + 0.5, phase: Math.random() * Math.PI * 2, speed: 0.03 + Math.random() * 0.05
         }));
       }
+      if (!hasStartedScrolling) setInitialCrawlPosition();
     }
 
     window.addEventListener("resize", resizeCanvases);
