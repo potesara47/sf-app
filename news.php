@@ -60,16 +60,16 @@ function httpGet(string $url, int $timeoutSec = 6): ?string {
 
 function getDefaultMarketSlots(): array {
     return [
-        'nk225'  => ['id' => 'nk225',  'label' => '日経平均',     'price' => 57565.0,   'pct' => null, 'fmt' => 'jpNum',   'valText' => '57,565円',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
-        'topix'  => ['id' => 'topix',  'label' => 'TOPIX',        'price' => 3890.40,   'pct' => null, 'fmt' => 'dec2',    'valText' => '3,890.40',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
-        'dji'    => ['id' => 'dji',    'label' => 'NYダウ',       'price' => 48994.0,   'pct' => null, 'fmt' => 'usdNum',  'valText' => '$48,994',    'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
-        'sp500'  => ['id' => 'sp500',  'label' => 'S&P500',       'price' => 6827.41,   'pct' => null, 'fmt' => 'dec2',    'valText' => '6,827.41',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
-        'ndx'    => ['id' => 'ndx',    'label' => 'ナスダック',   'price' => 23149.85,  'pct' => null, 'fmt' => 'dec2',    'valText' => '23,149.85',  'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
-        'usdjpy' => ['id' => 'usdjpy', 'label' => 'ドル/円',      'price' => 161.21,    'pct' => null, 'fmt' => 'jpyFx',   'valText' => '161.21円',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
-        'gold'   => ['id' => 'gold',   'label' => '金(GOLD)',     'price' => 2718.5,    'pct' => null, 'fmt' => 'usdDec1', 'valText' => '$2,718.5',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
-        'wti'    => ['id' => 'wti',    'label' => '原油(WTI)',    'price' => 78.40,     'pct' => null, 'fmt' => 'usdDec2', 'valText' => '$78.40',     'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
-        'us10y'  => ['id' => 'us10y',  'label' => '米10年金利',   'price' => 4.85,      'pct' => null, 'fmt' => 'pct',     'valText' => '4.85%',      'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
-        'btc'    => ['id' => 'btc',    'label' => 'ビットコイン', 'price' => 7774000.0, 'pct' => null, 'fmt' => 'jpyNum',  'valText' => '¥7,774,000', 'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'nk225'  => ['id' => 'nk225',  'label' => '日経平均',     'price' => 57219.0,   'pct' => null, 'fmt' => 'jpNum',   'valText' => '57,219円',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'topix'  => ['id' => 'topix',  'label' => 'TOPIX',        'price' => 3865.20,   'pct' => null, 'fmt' => 'dec2',    'valText' => '3,865.20',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'dji'    => ['id' => 'dji',    'label' => 'NYダウ',       'price' => 47714.0,   'pct' => null, 'fmt' => 'usdNum',  'valText' => '$47,714',    'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'sp500'  => ['id' => 'sp500',  'label' => 'S&P500',       'price' => 6893.46,   'pct' => null, 'fmt' => 'dec2',    'valText' => '6,893.46',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'ndx'    => ['id' => 'ndx',    'label' => 'ナスダック',   'price' => 23106.43,  'pct' => null, 'fmt' => 'dec2',    'valText' => '23,106.43',  'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'usdjpy' => ['id' => 'usdjpy', 'label' => 'ドル/円',      'price' => 161.83,    'pct' => null, 'fmt' => 'jpyFx',   'valText' => '161.83円',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'gold'   => ['id' => 'gold',   'label' => '金(GOLD)',     'price' => 3712.0,    'pct' => null, 'fmt' => 'usdDec1', 'valText' => '$3,712.0',   'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'wti'    => ['id' => 'wti',    'label' => '原油(WTI)',    'price' => 76.25,     'pct' => null, 'fmt' => 'usdDec2', 'valText' => '$76.25',     'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'us10y'  => ['id' => 'us10y',  'label' => '米10年金利',   'price' => 4.83,      'pct' => null, 'fmt' => 'pct',     'valText' => '4.83%',      'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
+        'btc'    => ['id' => 'btc',    'label' => 'ビットコイン', 'price' => 7204326.0, 'pct' => null, 'fmt' => 'jpyNum',  'valText' => '¥7,204,326', 'chgText' => '基準値', 'dir' => 'flat', 'source' => 'REF'],
     ];
 }
 
@@ -370,13 +370,12 @@ function buildEndRollEvents(array $eff, array $slots, array $newsList): array {
             '【注目イベント】米金利変動を受けたグロース株・金融株の反応',
         ],
         3 => [
-            '【日本指標】日銀金融政策・日銀短観・実質賃金・家計調査・対外対内証券売買契約',
-            '【米国指標】米GDP・ISM製造業/非製造業景況指数・週間石油在庫統計（EIA）',
-            '【相場水準】日経平均 ' . $nk . ' / S&P500 ' . $sp500 . ' / ナスダック ' . $ndx,
-            '【為替・金利】ドル円 ' . $fx . ' / 米10年金利 ' . $us10y . ' / イールドカーブ動向',
-            '【資源・暗号資産】原油WTI ' . $wti . ' / 金 ' . $gold . ' / ビットコイン ' . $btc,
-            '【注目イベント】中央銀行の金融政策スタンスと政策金利織り込みの変化',
-            '【注目イベント】資源価格・エネルギー需給とグローバルリスクセンチメント',
+            '【日本指標】貿易統計・機械受注・国債入札スケジュール・日銀金融政策関連ヘッドライン',
+            '【米国指標】米雇用統計・米CPI/PCE・米住宅指標・週間石油在庫統計（EIA）',
+            '【相場水準】日経平均 ' . $nk . ' / TOPIX ' . $topix . ' / NYダウ ' . $dji . ' / S&P500 ' . $sp500 . ' / ナスダック ' . $ndx,
+            '【為替・金利】ドル円 ' . $fx . ' / 米10年金利 ' . $us10y . ' / 日米金利差と当局発言',
+            '【資源・暗号資産】金 ' . $gold . ' / 原油WTI ' . $wti . ' / ビットコイン ' . $btc,
+            '【注目イベント】日銀金融政策決定会合・FOMC関連スケジュールと国内外の注目決算・需給動向',
         ],
         4 => [
             '【米国指標】米新規失業保険申請件数・フィラデルフィア連銀景況指数・中古住宅販売',
@@ -406,7 +405,7 @@ function buildEndRollEvents(array $eff, array $slots, array $newsList): array {
         ],
     ];
 
-    $events = $weeklyCore[$wd] ?? $weeklyCore[2];
+    $events = $weeklyCore[$wd] ?? $weeklyCore[3];
 
     foreach ($newsList as $item) {
         $title = trim((string)($item['title'] ?? ''));
@@ -484,14 +483,14 @@ function buildSfBriefingStory(array $eff, array $slots, array $newsList): string
     }
 
     $endRollLines = buildEndRollEvents($eff, $slots, $newsList);
-    $endRollBlock = "<span class=\"sw-center-line\">Economic Indicators &amp; Events</span>\n\n" . implode("\n\n", $endRollLines);
+    $endRollBlock = "<span class=\"sw-center-line\">Economic Indicators &amp; Events</span>\n" . implode("\n\n", $endRollLines);
 
     return $act1List[$styleIdx]
          . "\n\n"
          . $act2
-         . "\n\n\n"
+         . "\n"
          . $endRollBlock
-         . "\n\n\n"
+         . "\n\n"
          . "<span class=\"sw-center-line\">" . htmlspecialchars($quoteLine, ENT_QUOTES, 'UTF-8') . "</span>";
 }
 
