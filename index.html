@@ -2,224 +2,1197 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Force of Finance</title>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: rgba(13, 21, 38, 0.88);
-      --line: rgba(125, 211, 252, 0.22);
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
+      --bg: #050711;
+      --panel: rgba(13, 19, 38, 0.92);
+      --panel-border: rgba(112, 165, 255, 0.28);
+      --text: #eef4ff;
+      --muted: #9bb0d4;
+      --accent: #5ce1ff;
+      --accent2: #ffd166;
+      --sw-yellow: #ffe81f;
+      --sw-blue: #4bd5ee;
+      --force: #b388ff;
+      --up: #38f2b0;
+      --down: #ff6b8b;
     }
 
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      min-height: 100vh; overflow-x: hidden;
     }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #10203d 0%, var(--bg) 65%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-      padding: 16px;
+    #starfield {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
     }
 
-    .app-wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      display: grid;
-      gap: 16px;
+    .app {
+      position: relative; z-index: 1;
+      max-width: 540px; margin: 0 auto; padding: 16px 14px 48px;
     }
 
-    .hud-panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
+    header {
+      text-align: center; padding: 10px 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 14px;
     }
 
-    .hud-title {
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      color: var(--accent);
-      margin-bottom: 8px;
+    h1 {
+      margin: 0 0 10px; font-size: 26px; letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #ffffff 0%, #5ce1ff 55%, #ffe81f 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .audio-bar {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(92, 225, 255, 0.12);
+      border: 1px solid rgba(92, 225, 255, 0.35);
+      border-radius: 999px; padding: 6px 14px;
+      font-size: 12px; color: var(--accent); cursor: pointer;
+    }
+
+    .crawl-box {
+      position: relative; background: #02030a;
+      border: 1px solid rgba(255, 232, 31, 0.35);
+      border-radius: 14px; padding: 12px 12px 10px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+
+    .crawl-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 11px; color: var(--sw-yellow); letter-spacing: 0.08em;
+      margin-bottom: 6px; position: relative; z-index: 4;
+    }
+
+    .crawl-viewport {
+      position: relative; height: 300px; overflow: hidden;
+      perspective: 260px; perspective-origin: 50% 24%; background: #02030a;
+    }
+
+    .crawl-fade-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 92px;
+      background: linear-gradient(to bottom, #02030a 18%, rgba(2, 3, 10, 0) 100%);
+      z-index: 3; pointer-events: none;
+    }
+
+    .crawl-fade-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 24px;
+      background: linear-gradient(to top, #02030a 10%, rgba(2, 3, 10, 0) 100%);
+      z-index: 3; pointer-events: none;
+    }
+
+    .crawl-stage {
+      position: absolute; left: 50%; bottom: 0; width: 92%; height: 100%;
+      transform-origin: 50% 100%; transform: translateX(-50%) rotateX(40deg);
+    }
+
+    .crawl-track {
+      position: absolute; left: 0; right: 0; top: 0;
+      font-size: 15px; font-weight: 700; line-height: 1.9;
+      letter-spacing: 0.04em; color: var(--sw-yellow);
+      text-align: justify; white-space: pre-line; will-change: transform;
+    }
+
+    .sw-intro-blue {
+      display: block; text-align: center; color: var(--sw-blue);
+      font-weight: 600; font-size: 14.5px; letter-spacing: 0.06em; margin-bottom: 16px;
+    }
+
+    .sw-episode-block {
+      display: block; text-align: center; margin-bottom: 16px; line-height: 1.5;
+    }
+
+    .sw-episode-num { display: block; font-size: 14px; letter-spacing: 0.12em; }
+    .sw-episode-main { display: block; font-size: 19px; letter-spacing: 0.1em; margin-top: 2px; }
+
+    .sw-center-line {
+      display: block; text-align: center; letter-spacing: 0.06em;
+    }
+
+    .crawl-controls {
+      display: flex; justify-content: flex-end; gap: 8px;
+      margin-top: 8px; position: relative; z-index: 4;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--muted); border-radius: 8px; padding: 5px 10px;
+      font-size: 11px; cursor: pointer;
+    }
+
+    .mini-btn.active { color: var(--sw-yellow); border-color: var(--sw-yellow); }
+
+    .cockpit-card {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(10, 22, 46, 0.96) 0%, rgba(6, 11, 26, 0.96) 100%);
+      border: 1px solid rgba(92, 225, 255, 0.36);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.08);
+    }
+
+    .cockpit-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(92, 225, 255, 0.03) 0px,
+        rgba(92, 225, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+    }
+
+    .cockpit-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed rgba(92, 225, 255, 0.25);
+    }
+
+    .cockpit-title {
+      font-size: 11.5px;
       font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent);
     }
 
-    .hud-grid {
+    .cockpit-grid {
+      position: relative;
+      z-index: 1;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
-    @media (min-width: 600px) {
-      .hud-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    @media (min-width: 460px) {
+      .cockpit-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 7px;
       }
     }
 
-    .hud-item {
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 8px;
-      padding: 8px 10px;
+    .hud-cell {
+      background: rgba(3, 8, 20, 0.88);
+      border: 1px solid rgba(112, 165, 255, 0.22);
+      border-left: 2.5px solid var(--accent);
+      border-radius: 9px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
     }
 
-    .hud-label {
-      font-size: 10px;
+    .hud-cell.is-up { border-left-color: var(--up); }
+    .hud-cell.is-down { border-left-color: var(--down); }
+
+    .hud-sym {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
       color: var(--muted);
-      letter-spacing: 0.08em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hud-val {
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-chg {
+      font-size: 10px;
       font-weight: 700;
-      margin-top: 2px;
-      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
     }
 
-    .roll-panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 18px 16px;
-      line-height: 1.85;
-      font-size: 14.5px;
+    .hud-chg.up { color: var(--up); }
+    .hud-chg.down { color: var(--down); }
+    .hud-chg.flat { color: var(--muted); }
+
+    .below-crawl-lead {
+      margin: 0 2px 10px; font-size: 13px; line-height: 1.65;
+      color: var(--text); text-align: center;
     }
 
-    .roll-p {
-      margin: 0 0 14px 0;
+    .card {
+      background: var(--panel); border: 1px solid var(--panel-border);
+      border-radius: 16px; padding: 14px; margin-bottom: 16px;
     }
 
-    .roll-p:last-of-type {
-      margin-bottom: 0;
+    .input-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    input[type="date"] {
+      flex: 1 1 170px; background: rgba(5, 8, 20, 0.95);
+      border: 1px solid rgba(92, 225, 255, 0.45);
+      border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 15px;
     }
 
-    /* 上1行空白を削り、下2行空白を削る調整 */
-    .sw-econ-heading {
-      margin-top: 0;
-      margin-bottom: 0;
-      text-align: center;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--accent);
+    .primary-btn {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      border: none; border-radius: 10px; padding: 11px 18px;
+      color: #060916; font-weight: 700; font-size: 14px;
+      cursor: pointer; white-space: nowrap;
     }
 
-    .sw-event-line {
-      margin: 0;
-      padding: 2px 0;
+    .save-note { margin: 8px 2px 0; font-size: 11px; color: var(--muted); }
+
+    .astro-heading {
+      text-align: center; margin: 0 0 4px; font-size: 18px; line-height: 1.45;
+      color: var(--accent); white-space: pre-line; letter-spacing: 0.05em;
+    }
+
+    .astro-sub {
+      text-align: center; margin: 0 0 12px; font-size: 11.5px; color: var(--muted);
+    }
+
+    .astro-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch;
+    }
+
+    @media (max-width: 410px) { .astro-grid { grid-template-columns: 1fr; } }
+
+    .viz-box {
+      background: rgba(4, 7, 19, 0.92);
+      border: 1px solid rgba(112, 165, 255, 0.2);
+      border-radius: 12px; padding: 8px 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+
+    .viz-label {
+      font-size: 10px; color: var(--muted); margin-top: 4px;
+      text-align: center; line-height: 1.45;
+    }
+
+    .star-legend {
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+      background: rgba(5, 8, 22, 0.72); border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10.5px; line-height: 1.6; color: var(--muted);
+    }
+
+    .star-legend-item { display: inline-block; margin-right: 10px; }
+    .star-legend-name { color: var(--accent); font-weight: 700; }
+
+    canvas.astro-canvas { width: 100%; max-width: 230px; height: auto; display: block; }
+
+    .status-list {
+      margin-top: 10px; display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 6px; text-align: center;
+    }
+
+    @media (max-width: 400px) { .status-list { grid-template-columns: repeat(3, 1fr); } }
+
+    .status-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px; padding: 6px 4px;
+    }
+
+    .status-name { font-size: 10px; color: var(--muted); display: block; }
+    .status-val { font-size: 14px; font-weight: 700; color: var(--accent2); margin-top: 2px; display: block; }
+
+    .lucky-header-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+
+    .lucky-badge {
+      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--accent2); border: 1px solid rgba(255, 209, 102, 0.45);
+      border-radius: 6px; padding: 2px 9px;
+    }
+
+    .lucky-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 380px) {
+      .lucky-grid { grid-template-columns: 1fr; }
+    }
+
+    .lucky-item {
+      background: rgba(5, 8, 22, 0.9);
+      border: 1px solid rgba(112, 165, 255, 0.2);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .lucky-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+    }
+
+    .lucky-value {
       font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
     }
 
-    .sw-center-line {
-      margin-top: 6px;
-      margin-bottom: 0;
-      text-align: center;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+    .lucky-color-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lucky-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .share-row { margin-top: 12px; display: flex; justify-content: center; }
+
+    .x-share-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; max-width: 320px; background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(92, 225, 255, 0.5); color: #ffffff;
+      border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .disclaimer {
+      font-size: 11px; line-height: 1.65; color: var(--muted);
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px; padding: 12px; margin-bottom: 18px;
+    }
+
+    .ending-stage {
+      position: relative; height: 160px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+    }
+
+    #endingStars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    .force-phrase {
+      position: relative; z-index: 2; font-size: 19px; font-weight: 600;
+      letter-spacing: 0.12em; color: #fff; padding: 0 12px;
+      animation: forceBlink 3.2s infinite ease-in-out;
+    }
+
+    @keyframes forceBlink {
+      0%, 100% { opacity: 0.25; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.02); }
     }
   </style>
 </head>
 <body>
-  <div class="app-wrap">
-    <section class="hud-panel" aria-label="MARKET TELEMETRY">
-      <div class="hud-title">MARKET TELEMETRY</div>
-      <div id="hudGrid" class="hud-grid"></div>
+  <canvas id="starfield"></canvas>
+
+  <div class="app">
+    <header>
+      <h1>Force of Finance</h1>
+      <button type="button" class="audio-bar" id="bgmToggle">
+        <span id="bgmIcon">♪</span>
+        <span id="bgmLabel">BGM：タップで再生</span>
+      </button>
+    </header>
+
+    <section class="crawl-box" aria-label="マーケットニュースロール">
+      <div class="crawl-header">
+        <span id="episodeTitle">EPISODE // LOADING</span>
+      </div>
+      <div class="crawl-viewport" id="crawlViewport">
+        <div class="crawl-fade-top"></div>
+        <div class="crawl-stage">
+          <div class="crawl-track" id="crawlTrack"></div>
+        </div>
+        <div class="crawl-fade-bottom"></div>
+      </div>
+      <div class="crawl-controls">
+        <button type="button" class="mini-btn active" id="speedSlowBtn">ゆっくり</button>
+        <button type="button" class="mini-btn" id="speedVerySlowBtn">超ゆっくり</button>
+        <button type="button" class="mini-btn" id="pauseCrawlBtn">一時停止</button>
+      </div>
     </section>
 
-    <main class="roll-panel" aria-label="MORNING ROLL">
-      <div id="rollContent"></div>
-    </main>
+    <section class="cockpit-card" aria-label="宇宙船コクピット市場インデックスHUD">
+      <div class="cockpit-top">
+        <span class="cockpit-title">MARKET TELEMETRY</span>
+      </div>
+      <div class="cockpit-grid" id="cockpitGrid"></div>
+    </section>
+
+    <p class="below-crawl-lead">生年月日を入力して、本日のバイオリズムとフォースを確認。</p>
+
+    <section class="card">
+      <div class="input-row">
+        <input type="date" id="birthDate" value="1990-07-15" aria-label="生年月日" />
+        <button type="button" class="primary-btn" id="calcBtn">バイオリズム測定</button>
+      </div>
+      <p class="save-note" id="saveStatusNote">生年月日はブラウザに自動保存されます。</p>
+    </section>
+
+    <section class="card" id="astroSection">
+      <h2 class="astro-heading">アストロロジー
+バイオリズム&amp;フォース</h2>
+      <p class="astro-sub">生年月日と本日の天体配置から導く5つのステイタス</p>
+
+      <div class="astro-grid">
+        <div class="viz-box">
+          <canvas id="horoscopeCanvas" class="astro-canvas" width="230" height="230"></canvas>
+          <span class="viz-label">北天極中心の天球座標マップ<br>（赤経RAと赤緯Decに基づく実配置）</span>
+        </div>
+        <div class="viz-box">
+          <canvas id="radarCanvas" class="astro-canvas" width="230" height="230"></canvas>
+          <span class="viz-label">5大ステイタスバランス図</span>
+        </div>
+      </div>
+
+      <div class="star-legend" id="starLegend"></div>
+      <div class="status-list" id="statusChips"></div>
+
+      <div class="share-row">
+        <button type="button" class="x-share-btn" id="xShareBtn">
+          <span>X で5ステイタスをシェア</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card" id="luckySection">
+      <div class="lucky-header-row">
+        <span class="lucky-badge">ラッキーコーナー</span>
+      </div>
+      <div class="lucky-grid" id="luckyGrid"></div>
+    </section>
+
+    <aside class="disclaimer">
+      <strong>免責事項：</strong>
+      本アプリのバイオリズム数値、ラッキー項目、市場指標の計器表示、および市場ニュースの要約はエンターテインメントおよび情報提供を目的としており、投資助言や売買推奨や保証を行うものではありません。最終的な判断はご自身の責任で行ってください。
+    </aside>
+
+    <section class="ending-stage" aria-label="エンディング演出">
+      <canvas id="endingStars"></canvas>
+      <div class="force-phrase">May the Force be with you.</div>
+    </section>
   </div>
 
   <script>
-    const FALLBACK_DATA = {
-      date: '2026-12-16',
-      paragraphs: [
-        '遠い星域の観測船が、東京とニューヨークを結ぶ広大な金融航路の最新テレメトリを受信した。米金利高止まりと為替水準を睨みながら、次の材料に向けた資金の再配分が進んでいる。日米株式の調整と押し目買いの思惑が交錯し、航路の空気は張り詰めている。',
-        '日経平均は57,219円（TOPIX 3,865.20）の圏内で上値の重さと押し目買いの思惑が交錯している。高値圏での利益確定売りやポジション調整の影がちらつく一方、下げ渋った局面では次の反発を狙う視線もくすぶっている。',
-        '西の星系ニューヨークではNYダウが$47,714、S&P500が6,893.46、ナスダックが23,106.43の水準で推移し、米10年金利（4.83%）の高止まりを睨みながらの神経戦が続いている。',
-        '外為・コモディティ・デジタル資産の宙域にも、市場の深層心理がくっきりと映し出されている。ドル円は161.83円付近で日米金利差と政策思惑を織り込み、金（$3,712.0）や原油（$76.25）、ビットコイン（¥7,204,326）もそれぞれの思惑を刻み続けている。'
-      ],
-      econHeading: 'Economic Indicators & Events',
-      events: [
-        'Events 01 // 【日本指標】貿易統計・機械受注・国債入札スケジュール・日銀金融政策関連ヘッドライン',
-        'Events 02 // 【米国指標】米雇用統計・米CPI/PCE・米住宅指標・週間石油在庫統計（EIA）',
-        'Events 03 // 【相場水準】日経平均 57,219円 / TOPIX 3,865.20 / NYダウ $47,714 / S&P500 6,893.46 / ナスダック 23,106.43',
-        'Events 04 // 【為替・金利】ドル円 161.83円 / 米10年金利 4.83% / 日米金利差と当局発言',
-        'Events 05 // 【資源・暗号資産】金 $3,712.0 / 原油WTI $76.25 / ビットコイン ¥7,204,326',
-        'Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連スケジュールと国内外の注目決算・需給動向'
-      ],
-      closingLine: 'Wait and see.',
-      telemetry: [
-        { label: 'NIKKEI 225', value: '57,219' },
-        { label: 'DOW JONES', value: '$47,714' },
-        { label: 'USD / JPY', value: '161.83' },
-        { label: 'BITCOIN', value: '¥7,204,326' },
-        { label: 'US 10Y', value: '4.83%' },
-        { label: 'GOLD / WTI', value: '$3,712.0 / $76.25' }
-      ]
-    };
+    const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+    const ROLLOVER_730_MS = (7 * 60 + 30) * 60 * 1000;
 
-    function renderAll(data) {
-      const hudGrid = document.getElementById('hudGrid');
-      const rollContent = document.getElementById('rollContent');
-
-      hudGrid.innerHTML = '';
-      (data.telemetry || []).forEach((item) => {
-        const div = document.createElement('div');
-        div.className = 'hud-item';
-        div.innerHTML = `<div class="hud-label">${item.label}</div><div class="hud-val">${item.value}</div>`;
-        hudGrid.appendChild(div);
-      });
-
-      rollContent.innerHTML = '';
-
-      (data.paragraphs || []).forEach((text) => {
-        const p = document.createElement('p');
-        p.className = 'roll-p';
-        p.textContent = text;
-        rollContent.appendChild(p);
-      });
-
-      if (data.econHeading) {
-        const heading = document.createElement('div');
-        heading.className = 'sw-econ-heading';
-        heading.textContent = data.econHeading;
-        rollContent.appendChild(heading);
-      }
-
-      (data.events || []).forEach((ev) => {
-        const line = document.createElement('div');
-        line.className = 'sw-event-line';
-        line.textContent = ev;
-        rollContent.appendChild(line);
-      });
-
-      if (data.closingLine) {
-        const closing = document.createElement('div');
-        closing.className = 'sw-center-line';
-        closing.textContent = data.closingLine;
-        rollContent.appendChild(closing);
-      }
+    function getEffectiveJstDateKey(now = new Date()) {
+      const shifted = new Date(now.getTime() + JST_OFFSET_MS - ROLLOVER_730_MS);
+      const y = shifted.getUTCFullYear();
+      const m = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(shifted.getUTCDate()).padStart(2, "0");
+      const weekdaysEn3 = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      return {
+        dateKey: `${y}-${m}-${d}`,
+        dotKey: `${y}.${m}.${d}`,
+        wdEn: weekdaysEn3[shifted.getUTCDay()],
+        dateText: `${y}年${shifted.getUTCMonth() + 1}月${shifted.getUTCDate()}日`
+      };
     }
 
-    async function loadNews() {
+    function seededHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) / 4294967295;
+    }
+
+    const BIRTH_STORAGE_KEY = "force_of_finance_birth_date_v1";
+    let memoryBirthDate = "1990-07-15";
+
+    function loadSavedBirthDate() {
       try {
-        const url = `./news.php?_=${Date.now()}`;
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-        renderAll(json);
-      } catch (err) {
-        renderAll(FALLBACK_DATA);
+        const saved = window.localStorage.getItem(BIRTH_STORAGE_KEY);
+        if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) {
+          memoryBirthDate = saved;
+          return saved;
+        }
+      } catch (_) {}
+      return memoryBirthDate;
+    }
+
+    function saveBirthDate(val) {
+      if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
+      memoryBirthDate = val;
+      try { window.localStorage.setItem(BIRTH_STORAGE_KEY, val); } catch (_) {}
+    }
+
+    class FloatingPlanetSynth {
+      constructor() {
+        this.ctx = null;
+        this.lowpass = null;
+        this.isPlaying = false;
+        this.timerId = null;
+        this.bpm = 84;
+        const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00, B5 = 987.77, C6 = 1046.50;
+        this.lead = [
+          [C5, 8], [E5, 8], [G5, 8], [B5, 8], [A5, 10], [G5, 6], [E5, 16],
+          [F5, 8], [A5, 8], [C6, 8], [B5, 8], [G5, 10], [E5, 6], [D5, 16],
+          [E5, 8], [G5, 8], [B5, 8], [C6, 8], [A5, 10], [G5, 6], [E5, 16],
+          [F5, 8], [G5, 8], [A5, 8], [B5, 8], [C6, 24], [0, 8]
+        ];
+        const C3 = 130.81, A2 = 110.00, F2 = 87.31, G2 = 98.00, E2 = 82.41;
+        this.bass = [
+          [C3, 16], [E2, 16], [A2, 16], [E2, 16],
+          [F2, 16], [C3, 16], [G2, 16], [G2, 16],
+          [C3, 16], [E2, 16], [A2, 16], [E2, 16],
+          [F2, 16], [G2, 16], [C3, 32]
+        ];
+      }
+
+      toggle() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            this.ctx = new AudioCtx();
+            this.lowpass = this.ctx.createBiquadFilter();
+            this.lowpass.type = "lowpass";
+            this.lowpass.frequency.setValueAtTime(1180, this.ctx.currentTime);
+            this.lowpass.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+          if (this.isPlaying) this.stop();
+          else this.start();
+          return this.isPlaying;
+        } catch (_) { return false; }
+      }
+
+      playFloatNote(freq, durationSec, peakGain, waveType) {
+        if (!this.ctx || !this.lowpass || freq <= 0) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = waveType;
+        osc.frequency.setValueAtTime(freq, now);
+        const endAt = now + Math.max(0.05, durationSec);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + Math.min(0.18, durationSec * 0.3));
+        gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
+        osc.connect(gain);
+        gain.connect(this.lowpass);
+        osc.start(now);
+        osc.stop(endAt + 0.03);
+      }
+
+      start() {
+        this.stop();
+        this.isPlaying = true;
+        const unitSec = 60 / this.bpm / 4;
+        let lIdx = 0, bIdx = 0, lRem = 0, bRem = 0;
+        const step = () => {
+          if (!this.isPlaying) return;
+          if (lRem <= 0) {
+            const [freq, len] = this.lead[lIdx % this.lead.length];
+            this.playFloatNote(freq, len * unitSec * 1.15, 0.2, "sine");
+            lRem = len; lIdx++;
+          }
+          if (bRem <= 0) {
+            const [bFreq, bLen] = this.bass[bIdx % this.bass.length];
+            this.playFloatNote(bFreq, bLen * unitSec * 1.1, 0.16, "triangle");
+            bRem = bLen; bIdx++;
+          }
+          lRem--; bRem--;
+          this.timerId = setTimeout(step, unitSec * 1000);
+        };
+        step();
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timerId) { clearTimeout(this.timerId); this.timerId = null; }
       }
     }
 
-    loadNews();
+    const planetBgm = new FloatingPlanetSynth();
+    const bgmBtn = document.getElementById("bgmToggle");
+    if (bgmBtn) {
+      bgmBtn.addEventListener("click", () => {
+        const playing = planetBgm.toggle();
+        document.getElementById("bgmIcon").textContent = playing ? "■" : "♪";
+        document.getElementById("bgmLabel").textContent = playing ? "BGM：再生中（タップで停止）" : "BGM：タップで再生";
+      });
+    }
+
+    /* ==================== SFオープニングロール描画 ==================== */
+    const crawlTrack = document.getElementById("crawlTrack");
+    const crawlViewport = document.getElementById("crawlViewport");
+    const episodeTitle = document.getElementById("episodeTitle");
+
+    const FALLBACK_STORY = `遠い星域の観測船が、東京とニューヨークを結ぶ広大な金融航路の最新テレメトリを受信した。静かな宇宙空間の奥底で、次の大きなトレンドに向けた資金の地殻変動が着実に進行している。派手な乱高下はなくとも、市場の底流には次の一手を測る独特の静けさと探り合いが満ちている。
+
+日経平均は57,565円（TOPIX 3,890.40）の圏内で大きく傾ききらず、強気派と慎重派が互いの出方をうかがう膠着の空気が漂っている。大きく踏み込みたい衝動と、様子を見たい本能が静かに綱引きを続け、いつ均衡が破れても動けるようにと誰もが指先を計器に添えている。
+
+西の星系ニューヨークではNYダウが$48,994、S&P500が6,827.41、ナスダックが23,149.85のレンジで踏みとどまり、米10年金利（4.85%）を睨みながらの神経戦が続いている。明確なトレンドが出るまでは無理をしないという静かな緊張感が漂い、期待と警戒が同じ宙域で交差している。
+
+ドル円は161.21円付近で日米金利差と政策思惑を織り込み、金（$2,718.5）や原油（$78.40）、ビットコイン（¥7,774,000）もそれぞれの思惑と警戒の狭間で市場の体温を刻み続けている。
+
+
+<span class="sw-center-line">Economic Indicators &amp; Events</span>
+
+Events 01 // 【日本指標】日銀金融政策決定会合・国債入札・全国CPI・景気動向指数
+
+Events 02 // 【米国指標】FOMC・米雇用統計・米CPI/PCE・ISM景況指数・小売売上高
+
+Events 03 // 【相場水準】日経平均 57,565円 / TOPIX 3,890.40 / NYダウ $48,994 / S&P500 6,827.41 / ナスダック 23,149.85
+
+Events 04 // 【為替・金利】ドル円 161.21円 / 米10年金利 4.85% / 日米金利差
+
+Events 05 // 【資源・暗号資産】原油WTI $78.40 / 金 $2,718.5 / ビットコイン ¥7,774,000
+
+Events 06 // 【注目イベント】国内外の主要決算発表・中央銀行要人発言・地政学ヘッドライン
+
+
+<span class="sw-center-line">Wait and see.</span>`;
+
+    let crawlSpeedPxPerSec = 15;
+    let crawlPaused = false;
+    let crawlY = 300;
+    let hasStartedScrolling = false;
+
+    function setInitialCrawlPosition() {
+      if (!crawlTrack || !crawlViewport) return;
+      crawlY = crawlViewport.clientHeight || 300;
+      crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
+    }
+
+    function appendFormattedCrawlText(container, rawText) {
+      const tokenRegex = /<span class="sw-center-line">([\s\S]*?)<\/span>/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(rawText)) !== null) {
+        if (match.index > lastIndex) {
+          const beforeSpan = document.createElement("span");
+          beforeSpan.textContent = rawText.slice(lastIndex, match.index);
+          container.appendChild(beforeSpan);
+        }
+        const centerSpan = document.createElement("span");
+        centerSpan.className = "sw-center-line";
+        centerSpan.textContent = match[1].replace(/&amp;/g, "&");
+        container.appendChild(centerSpan);
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < rawText.length) {
+        const afterSpan = document.createElement("span");
+        afterSpan.textContent = rawText.slice(lastIndex);
+        container.appendChild(afterSpan);
+      }
+    }
+
+    function renderStarWarsCrawl(storyText = FALLBACK_STORY, serverEff = null) {
+      if (!crawlTrack) return;
+      const eff = serverEff || getEffectiveJstDateKey();
+      if (episodeTitle) episodeTitle.textContent = `EPISODE ${eff.dotKey} (${eff.wdEn})`;
+
+      crawlTrack.innerHTML = "";
+      const blueLead = document.createElement("span");
+      blueLead.className = "sw-intro-blue";
+      blueLead.textContent = "A long time ago in a market far,\nfar away....";
+      crawlTrack.appendChild(blueLead);
+
+      const epBlock = document.createElement("span");
+      epBlock.className = "sw-episode-block";
+      epBlock.innerHTML = `<span class="sw-episode-num">EPISODE ${eff.dotKey} (${eff.wdEn})</span><span class="sw-episode-main">FORCE OF FINANCE</span>`;
+      crawlTrack.appendChild(epBlock);
+
+      appendFormattedCrawlText(crawlTrack, storyText || FALLBACK_STORY);
+
+      if (!hasStartedScrolling) setInitialCrawlPosition();
+    }
+
+    const speedSlowBtn = document.getElementById("speedSlowBtn");
+    const speedVerySlowBtn = document.getElementById("speedVerySlowBtn");
+    const pauseCrawlBtn = document.getElementById("pauseCrawlBtn");
+
+    if (speedSlowBtn) {
+      speedSlowBtn.addEventListener("click", () => {
+        crawlSpeedPxPerSec = 15; crawlPaused = false;
+        speedSlowBtn.classList.add("active");
+        speedVerySlowBtn.classList.remove("active");
+        pauseCrawlBtn.classList.remove("active");
+      });
+    }
+    if (speedVerySlowBtn) {
+      speedVerySlowBtn.addEventListener("click", () => {
+        crawlSpeedPxPerSec = 9; crawlPaused = false;
+        speedVerySlowBtn.classList.add("active");
+        speedSlowBtn.classList.remove("active");
+        pauseCrawlBtn.classList.remove("active");
+      });
+    }
+    if (pauseCrawlBtn) {
+      pauseCrawlBtn.addEventListener("click", () => {
+        crawlPaused = !crawlPaused;
+        pauseCrawlBtn.classList.toggle("active", crawlPaused);
+      });
+    }
+
+    /* ==================== コクピットHUD（news.php 連携＋フォールバック） ==================== */
+    const FALLBACK_HUD_ROWS = [
+      { id: "nk225", label: "日経平均", valText: "57,565円", chgText: "基準値", dir: "flat" },
+      { id: "topix", label: "TOPIX", valText: "3,890.40", chgText: "基準値", dir: "flat" },
+      { id: "dji", label: "NYダウ", valText: "$48,994", chgText: "基準値", dir: "flat" },
+      { id: "sp500", label: "S&P500", valText: "6,827.41", chgText: "基準値", dir: "flat" },
+      { id: "ndx", label: "ナスダック", valText: "23,149.85", chgText: "基準値", dir: "flat" },
+      { id: "usdjpy", label: "ドル/円", valText: "161.21円", chgText: "基準値", dir: "flat" },
+      { id: "gold", label: "金(GOLD)", valText: "$2,718.5", chgText: "基準値", dir: "flat" },
+      { id: "wti", label: "原油(WTI)", valText: "$78.40", chgText: "基準値", dir: "flat" },
+      { id: "us10y", label: "米10年金利", valText: "4.85%", chgText: "基準値", dir: "flat" },
+      { id: "btc", label: "ビットコイン", valText: "¥7,774,000", chgText: "基準値", dir: "flat" }
+    ];
+
+    function renderCockpitHud(rows) {
+      const grid = document.getElementById("cockpitGrid");
+      if (!grid) return;
+
+      grid.innerHTML = rows.map((r) => {
+        const cellClass = r.dir === "up" ? "hud-cell is-up" : r.dir === "down" ? "hud-cell is-down" : "hud-cell";
+        const chgClass = r.dir === "up" ? "hud-chg up" : r.dir === "down" ? "hud-chg down" : "hud-chg flat";
+        return `
+          <div class="${cellClass}">
+            <span class="hud-sym">${r.label}</span>
+            <span class="hud-val">${r.valText}</span>
+            <span class="${chgClass}">${r.chgText}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadServerMarketFeed(forceRefresh = false) {
+      renderCockpitHud(FALLBACK_HUD_ROWS);
+      renderStarWarsCrawl(FALLBACK_STORY);
+
+      try {
+        const url = forceRefresh ? "./news.php?refresh=1" : "./news.php";
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res || !res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        if (Array.isArray(data.rows) && data.rows.length > 0) {
+          renderCockpitHud(data.rows);
+        }
+        if (typeof data.story === "string" && data.story.trim().length > 20) {
+          const eff = data.dotKey && data.wdEn ? { dotKey: data.dotKey, wdEn: data.wdEn } : null;
+          renderStarWarsCrawl(data.story, eff);
+        }
+      } catch (_) {}
+    }
+
+    /* ==================== バイオリズム＆アストロロジー ==================== */
+    const STATUS_NAMES = ["思考力", "判断力", "直感力", "幸運度", "フォース"];
+    const REAL_CELESTIAL_STARS = [
+      { starName: "ポラリス", meaning: "軸となるフォース", raHours: 2.53, decDeg: 89.26, color: "#e879f9" },
+      { starName: "アルデバラン", meaning: "冷静な分析と思考", raHours: 4.60, decDeg: 16.51, color: "#5ce1ff" },
+      { starName: "シリウス", meaning: "幸運と繁栄の導き", raHours: 6.75, decDeg: -16.72, color: "#ffd166" },
+      { starName: "ベガ", meaning: "的確な判断と選択", raHours: 18.62, decDeg: 38.78, color: "#818cf8" },
+      { starName: "アルタイル", meaning: "鋭い直感と閃き", raHours: 19.85, decDeg: 8.87, color: "#34d399" }
+    ];
+
+    const LUCKY_COLORS = [
+      { name: "ホワイト", hex: "#f8fafc" },
+      { name: "ブラック", hex: "#1e293b" },
+      { name: "ネイビー", hex: "#1e3a8a" },
+      { name: "ブルー", hex: "#2563eb" },
+      { name: "水色", hex: "#38bdf8" },
+      { name: "レッド", hex: "#ef4444" },
+      { name: "ピンク", hex: "#f472b6" },
+      { name: "イエロー", hex: "#facc15" },
+      { name: "ゴールド", hex: "#eab308" },
+      { name: "グリーン", hex: "#22c55e" },
+      { name: "カーキ", hex: "#84cc16" },
+      { name: "ミント", hex: "#2dd4bf" },
+      { name: "パープル", hex: "#a855f7" },
+      { name: "ラベンダー", hex: "#c084fc" },
+      { name: "ブラウン", hex: "#78350f" },
+      { name: "キャメル", hex: "#d97706" },
+      { name: "グレー", hex: "#94a3b8" },
+      { name: "シルバー", hex: "#cbd5e1" },
+      { name: "オレンジ", hex: "#fb923c" }
+    ];
+
+    const LUCKY_WORDS = [
+      "複利", "余白", "冷静", "突破", "巡り", "整える", "仕込み", "本質", "選択", "軽やか",
+      "観察", "分散", "好機", "集中", "柔軟", "継続", "閃き", "信頼", "着実", "跳躍"
+    ];
+
+    const LUCKY_JANKEN = ["グー", "チョキ", "パー"];
+
+    const LUCKY_GENRES = [
+      "SF、宇宙モノ", "ミステリー、推理", "ドキュメンタリー", "歴史、時代劇",
+      "コメディ、日常", "音楽、ライブ映像", "アート、建築", "グルメ、旅紀行",
+      "サイエンス、天文学", "ファンタジー、神話", "スポーツ、挑戦", "経済、ビジネス",
+      "アニメーション", "サスペンス、心理戦", "自然、野生動物", "デザイン、写真",
+      "クラシック、映画音楽", "レトロ、名作選"
+    ];
+
+    const LUCKY_UP_DOWN = ["上、上昇", "下、深掘り"];
+    const LUCKY_LEFT_RIGHT = ["左、先回り", "右、確認"];
+
+    const LUCKY_DRINKS = [
+      "炭酸水、トニック", "ブラックコーヒー", "ほうじ茶、緑茶", "クラフトコーラ",
+      "ハーブティー", "トマト、野菜ジュース", "カフェラテ", "白湯、ミネラルウォーター",
+      "アールグレイ、紅茶", "ジンジャーエール", "リンゴ、柑橘ジュース", "ココア、ホットミルク",
+      "玄米茶、ジャスミン茶", "甘酒、発酵ドリンク", "エスプレッソ、アメリカーノ", "レモネード、スカッシュ",
+      "豆乳、オーツミルク", "スポーツ、電解質飲料"
+    ];
+
+    const LUCKY_NOODLES = [
+      "醤油ラーメン", "味噌ラーメン", "塩ラーメン", "豚骨ラーメン",
+      "かけそば、もりそば", "かけうどん、ぶっかけうどん", "ペペロンチーノ、トマトパスタ", "カルボナーラ、クリームパスタ",
+      "魚介つけ麺", "担々麺",
+      "鶏白湯ラーメン", "煮干しラーメン", "カレーうどん、カレー南蛮", "天ぷらそば、天ぷらうどん",
+      "冷やし中華、ごまだれ麺", "ナポリタン、ミートソース", "ボンゴレ、海鮮パスタ", "フォー、ビーフン",
+      "焼きそば、あんかけ焼きそば", "まぜそば、油そば"
+    ];
+
+    let latestStatuses = [];
+    let lastRenderedDateKey = getEffectiveJstDateKey().dateKey;
+
+    function computeFiveStatuses(birthStr) {
+      const safeBirth = /^\d{4}-\d{2}-\d{2}$/.test(birthStr) ? birthStr : "1990-07-15";
+      const todayStr = getEffectiveJstDateKey().dateKey;
+      const birthDate = new Date(safeBirth + "T00:00:00Z");
+      const nowDate = new Date(todayStr + "T00:00:00Z");
+      const diffDays = Math.max(0, Math.floor((nowDate - birthDate) / 86400000));
+
+      return STATUS_NAMES.map((name, idx) => {
+        const bioWave = Math.sin((2 * Math.PI * diffDays) / (23 + idx * 4));
+        const cosmicWave = Math.cos((2 * Math.PI * (diffDays + idx * 7)) / 29);
+        const seed = seededHash(`${safeBirth}|${todayStr}|${name}`);
+        const raw = 62 + bioWave * 16 + cosmicWave * 10 + (seed - 0.5) * 14;
+        return { name, val: Math.max(25, Math.min(99, Math.round(raw))) };
+      });
+    }
+
+    function drawAccurateCelestialMap(statuses) {
+      const canvas = document.getElementById("horoscopeCanvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2 + 2, maxR = 94;
+
+      ctx.clearRect(0, 0, w, h);
+      const spaceGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, maxR + 6);
+      spaceGrad.addColorStop(0, "rgba(179, 136, 255, 0.22)");
+      spaceGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.11)");
+      spaceGrad.addColorStop(1, "rgba(3, 6, 16, 0.99)");
+      ctx.fillStyle = spaceGrad;
+      ctx.beginPath(); ctx.arc(cx, cy, maxR, 0, Math.PI * 2); ctx.fill();
+
+      [{ r: maxR * 0.25, dash: [2, 3], alpha: 0.18 }, { r: maxR * 0.55, dash: [], alpha: 0.34 }, { r: maxR, dash: [], alpha: 0.45 }].forEach((ring) => {
+        ctx.strokeStyle = `rgba(92, 225, 255, ${ring.alpha})`;
+        ctx.lineWidth = 1; ctx.setLineDash(ring.dash);
+        ctx.beginPath(); ctx.arc(cx, cy, ring.r, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      for (let hIdx = 0; hIdx < 4; hIdx++) {
+        const ang = (Math.PI * 2 * hIdx) / 4 - Math.PI / 2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.13)";
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR); ctx.stroke();
+      }
+
+      const positioned = REAL_CELESTIAL_STARS.map((star, idx) => {
+        const normDec = Math.max(0, Math.min(1, (90 - star.decDeg) / 120));
+        const r = 10 + normDec * (maxR - 22);
+        const theta = (star.raHours / 24) * Math.PI * 2 - Math.PI / 2;
+        return { ...star, x: cx + Math.cos(theta) * r, y: cy + Math.sin(theta) * r, val: (statuses[idx] || { val: 60 }).val };
+      });
+
+      ctx.strokeStyle = "rgba(179, 136, 255, 0.36)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      positioned.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath(); ctx.stroke();
+
+      ctx.fillStyle = "#ffe81f";
+      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+
+      positioned.forEach((p) => {
+        const glowR = 8 + ((p.val - 25) / 74) * 7;
+        const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, glowR);
+        glow.addColorStop(0, p.color); glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.6, 0, Math.PI * 2); ctx.fill();
+
+        ctx.font = "bold 8.5px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.strokeStyle = "rgba(2, 4, 12, 0.96)"; ctx.lineWidth = 2.8;
+        ctx.strokeText(p.starName, p.x, p.y - 10);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(p.starName, p.x, p.y - 10);
+      });
+
+      const legendEl = document.getElementById("starLegend");
+      if (legendEl) {
+        legendEl.innerHTML = REAL_CELESTIAL_STARS.map((s) => `<span class="star-legend-item"><span class="star-legend-name">${s.starName}</span>：${s.meaning}</span>`).join("");
+      }
+    }
+
+    function drawPentagonRadar(statuses) {
+      const canvas = document.getElementById("radarCanvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2 + 6, maxR = 64, sides = 5;
+
+      ctx.clearRect(0, 0, w, h);
+      [0.33, 0.66, 1].forEach((ratio) => {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)"; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+          const x = cx + Math.cos(ang) * maxR * ratio, y = cy + Math.sin(ang) * maxR * ratio;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.stroke();
+      });
+
+      for (let i = 0; i < sides; i++) {
+        const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+        ctx.strokeStyle = "rgba(92, 225, 255, 0.22)";
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR); ctx.stroke();
+      }
+
+      ctx.beginPath();
+      statuses.forEach((st, i) => {
+        const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+        const r = (st.val / 100) * maxR;
+        const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(92, 225, 255, 0.28)"; ctx.fill();
+      ctx.strokeStyle = "#5ce1ff"; ctx.lineWidth = 1.8; ctx.stroke();
+
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      statuses.forEach((st, i) => {
+        const ang = (Math.PI * 2 * i) / sides - Math.PI / 2;
+        const r = (st.val / 100) * maxR;
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "bold 10px sans-serif"; ctx.fillStyle = "#eef4ff";
+        ctx.fillText(st.name, cx + Math.cos(ang) * (maxR + 17), cy + Math.sin(ang) * (maxR + 14));
+      });
+    }
+
+    function renderStatusChips(statuses) {
+      const container = document.getElementById("statusChips");
+      if (!container) return;
+      container.innerHTML = statuses.map((s) => `<div class="status-chip"><span class="status-name">${s.name}</span><span class="status-val">${s.val}</span></div>`).join("");
+    }
+
+    function pickBySeed(list, key) {
+      const idx = Math.floor(seededHash(key) * list.length);
+      return list[idx] || list[0];
+    }
+
+    function renderLuckyCorner(birthStr) {
+      const gridEl = document.getElementById("luckyGrid");
+      if (!gridEl) return;
+
+      const eff = getEffectiveJstDateKey();
+      const base = `${birthStr}|${eff.dateKey}`;
+      const num1 = Math.floor(seededHash(`${base}|n1`) * 9) + 1;
+      let num2 = Math.floor(seededHash(`${base}|n2`) * 9) + 1;
+      if (num2 === num1) num2 = (num1 % 9) + 1;
+      const luckyNumber = `${num1}、${num2}`;
+
+      const luckyColor = pickBySeed(LUCKY_COLORS, `${base}|color`);
+
+      const h1 = String(Math.floor(seededHash(`${base}|th1`) * 12) + 8).padStart(2, "0");
+      const m1 = String(Math.floor(seededHash(`${base}|tm1`) * 60)).padStart(2, "0");
+      const h2 = String(Math.min(23, Number(h1) + 2 + Math.floor(seededHash(`${base}|th2`) * 3))).padStart(2, "0");
+      const m2 = String(Math.floor(seededHash(`${base}|tm2`) * 60)).padStart(2, "0");
+      const luckyTime = `${h1}:${m1} 〜 ${h2}:${m2}`;
+
+      const luckyWord = pickBySeed(LUCKY_WORDS, `${base}|word`);
+      const luckyJanken = pickBySeed(LUCKY_JANKEN, `${base}|janken`);
+      const luckyGenre = pickBySeed(LUCKY_GENRES, `${base}|genre`);
+      const luckyUpDown = pickBySeed(LUCKY_UP_DOWN, `${base}|ud`);
+      const luckyLeftRight = pickBySeed(LUCKY_LEFT_RIGHT, `${base}|lr`);
+      const luckyDrink = pickBySeed(LUCKY_DRINKS, `${base}|drink`);
+      const luckyNoodle = pickBySeed(LUCKY_NOODLES, `${base}|noodle`);
+
+      const items = [
+        { label: "① ラッキーナンバー", value: luckyNumber },
+        { label: "② ラッキーカラー", colorObj: luckyColor },
+        { label: "③ ラッキータイム", value: luckyTime },
+        { label: "④ ラッキーワード", value: luckyWord },
+        { label: "⑤ ラッキーじゃんけん", value: luckyJanken },
+        { label: "⑥ ラッキージャンル", value: luckyGenre },
+        { label: "⑦ ラッキー上下", value: luckyUpDown },
+        { label: "⑧ ラッキー左右", value: luckyLeftRight },
+        { label: "⑨ ラッキードリンク", value: luckyDrink },
+        { label: "⑩ ラッキー麺類", value: luckyNoodle }
+      ];
+
+      gridEl.innerHTML = items.map((it) => {
+        if (it.colorObj) {
+          return `
+            <div class="lucky-item">
+              <span class="lucky-label">${it.label}</span>
+              <span class="lucky-value lucky-color-row">
+                <span class="lucky-swatch" style="background:${it.colorObj.hex};"></span>
+                <span>${it.colorObj.name}</span>
+              </span>
+            </div>
+          `;
+        }
+        return `
+          <div class="lucky-item">
+            <span class="lucky-label">${it.label}</span>
+            <span class="lucky-value">${it.value}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const xShareBtn = document.getElementById("xShareBtn");
+    if (xShareBtn) {
+      xShareBtn.addEventListener("click", () => {
+        if (!latestStatuses || latestStatuses.length === 0) return;
+        const summary = latestStatuses.map((s) => `${s.name}:${s.val}`).join(" / ");
+        const shareText = `Force of Finance\n本日のステイタス\n${summary}\n#金融 #投資 #アストロロジー #ラッキーアイテム https://sf-app.lolipop-now.app`;
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`, "_blank", "noopener,noreferrer");
+      });
+    }
+
+    function refreshAllAstrology() {
+      const birthInput = document.getElementById("birthDate");
+      const birthVal = (birthInput && birthInput.value) || loadSavedBirthDate();
+      saveBirthDate(birthVal);
+      lastRenderedDateKey = getEffectiveJstDateKey().dateKey;
+      const statuses = computeFiveStatuses(birthVal);
+      latestStatuses = statuses;
+      renderStatusChips(statuses);
+      drawAccurateCelestialMap(statuses);
+      drawPentagonRadar(statuses);
+      renderLuckyCorner(birthVal);
+    }
+
+    setInterval(() => {
+      if (getEffectiveJstDateKey().dateKey !== lastRenderedDateKey) {
+        refreshAllAstrology();
+        loadServerMarketFeed(true);
+      }
+    }, 60 * 1000);
+
+    const calcBtn = document.getElementById("calcBtn");
+    const birthDateInput = document.getElementById("birthDate");
+    if (birthDateInput) {
+      birthDateInput.value = loadSavedBirthDate();
+      birthDateInput.addEventListener("change", () => { saveBirthDate(birthDateInput.value); refreshAllAstrology(); });
+    }
+    if (calcBtn) {
+      calcBtn.addEventListener("click", () => { if (birthDateInput) saveBirthDate(birthDateInput.value); refreshAllAstrology(); });
+    }
+
+    const bgCanvas = document.getElementById("starfield");
+    const bgCtx = bgCanvas && bgCanvas.getContext ? bgCanvas.getContext("2d") : null;
+    const endCanvas = document.getElementById("endingStars");
+    const endCtx = endCanvas && endCanvas.getContext ? endCanvas.getContext("2d") : null;
+    let bgStars = [], endStars = [];
+
+    function resizeCanvases() {
+      if (bgCanvas) {
+        bgCanvas.width = window.innerWidth || 360;
+        bgCanvas.height = window.innerHeight || 640;
+        bgStars = Array.from({ length: 65 }, () => ({
+          x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
+          r: Math.random() * 1.4 + 0.4, phase: Math.random() * Math.PI * 2, speed: 0.015 + Math.random() * 0.025
+        }));
+      }
+      if (endCanvas && endCanvas.parentElement) {
+        const rect = endCanvas.parentElement.getBoundingClientRect();
+        endCanvas.width = Math.max(260, Math.floor(rect.width || 300));
+        endCanvas.height = Math.max(150, Math.floor(rect.height || 160));
+        endStars = Array.from({ length: 50 }, () => ({
+          x: Math.random() * endCanvas.width, y: Math.random() * endCanvas.height,
+          r: Math.random() * 1.8 + 0.5, phase: Math.random() * Math.PI * 2, speed: 0.03 + Math.random() * 0.05
+        }));
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvases);
+
+    let lastTime = performance.now();
+    function animateLoop(now) {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (bgCtx && bgCanvas) {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        for (const s of bgStars) {
+          s.phase += s.speed;
+          const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+          bgCtx.fillStyle = `rgba(220, 236, 255, ${alpha.toFixed(2)})`;
+          bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bgCtx.fill();
+        }
+      }
+
+      if (endCtx && endCanvas) {
+        endCtx.clearRect(0, 0, endCanvas.width, endCanvas.height);
+        for (const es of endStars) {
+          es.phase += es.speed;
+          const blink = Math.max(0, Math.sin(es.phase));
+          endCtx.fillStyle = `rgba(180, 225, 255, ${blink.toFixed(2)})`;
+          endCtx.beginPath(); endCtx.arc(es.x, es.y, es.r, 0, Math.PI * 2); endCtx.fill();
+        }
+      }
+
+      if (!crawlPaused && crawlTrack && crawlViewport) {
+        hasStartedScrolling = true;
+        crawlY -= crawlSpeedPxPerSec * dt;
+        const vpH = crawlViewport.clientHeight || 300;
+        const trackH = crawlTrack.offsetHeight || 520;
+        if (crawlY < -(trackH + 40)) crawlY = vpH;
+        crawlTrack.style.transform = `translate3d(0, ${crawlY}px, 0)`;
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    try {
+      resizeCanvases();
+      refreshAllAstrology();
+      loadServerMarketFeed(false);
+    } catch (_) {}
+    requestAnimationFrame(animateLoop);
   </script>
 </body>
 </html>
