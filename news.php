@@ -488,9 +488,9 @@ function buildSfBriefingStory(array $eff, array $slots, array $newsList): string
     return $act1List[$styleIdx]
          . "\n\n"
          . $act2
-         . "\n"
+         . "\n\n\n\n"
          . $endRollBlock
-         . "\n\n"
+         . "\n\n\n"
          . "<span class=\"sw-center-line\">" . htmlspecialchars($quoteLine, ENT_QUOTES, 'UTF-8') . "</span>";
 }
 
