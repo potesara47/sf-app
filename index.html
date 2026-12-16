@@ -658,7 +658,7 @@
 ドル円は161.21円付近で日米金利差と政策思惑を織り込み、金（$2,718.5）や原油（$78.40）、ビットコイン（¥7,774,000）もそれぞれの思惑と警戒の狭間で市場の体温を刻み続けている。
 
 
-<span class="sw-center-line">Economic Indicators &amp; Events</span>
+Economic Indicators & Events
 
 Events 01 // 【日本指標】日銀金融政策決定会合・国債入札・全国CPI・景気動向指数
 
@@ -673,7 +673,7 @@ Events 05 // 【資源・暗号資産】原油WTI $78.40 / 金 $2,718.5 / ビッ
 Events 06 // 【注目イベント】国内外の主要決算発表・中央銀行要人発言・地政学ヘッドライン
 
 
-<span class="sw-center-line">Wait and see.</span>`;
+Wait and see.`;
 
     let crawlSpeedPxPerSec = 15;
     let crawlPaused = false;
@@ -687,28 +687,26 @@ Events 06 // 【注目イベント】国内外の主要決算発表・中央銀�
     }
 
     function appendFormattedCrawlText(container, rawText) {
-      const tokenRegex = /<span class="sw-center-line">([\s\S]*?)<\/span>/g;
-      let lastIndex = 0;
-      let match;
+      const normalized = String(rawText || "")
+        .replace(/<span class="sw-center-line">([\s\S]*?)<\/span>/g, "$1")
+        .replace(/&amp;/g, "&");
 
-      while ((match = tokenRegex.exec(rawText)) !== null) {
-        if (match.index > lastIndex) {
-          const beforeSpan = document.createElement("span");
-          beforeSpan.textContent = rawText.slice(lastIndex, match.index);
-          container.appendChild(beforeSpan);
+      const lines = normalized.split("\n");
+      lines.forEach((line, idx) => {
+        const trimmed = line.trim();
+        const isCentered =
+          trimmed === "Economic Indicators & Events" ||
+          trimmed === "To infinity and beyond!" ||
+          trimmed === "I have a bad feeling about this…" ||
+          trimmed === "Wait and see.";
+
+        const span = document.createElement("span");
+        if (isCentered) {
+          span.className = "sw-center-line";
         }
-        const centerSpan = document.createElement("span");
-        centerSpan.className = "sw-center-line";
-        centerSpan.textContent = match[1].replace(/&amp;/g, "&");
-        container.appendChild(centerSpan);
-        lastIndex = tokenRegex.lastIndex;
-      }
-
-      if (lastIndex < rawText.length) {
-        const afterSpan = document.createElement("span");
-        afterSpan.textContent = rawText.slice(lastIndex);
-        container.appendChild(afterSpan);
-      }
+        span.textContent = line + (idx < lines.length - 1 ? "\n" : "");
+        container.appendChild(span);
+      });
     }
 
     function renderStarWarsCrawl(storyText = FALLBACK_STORY, serverEff = null) {
@@ -795,7 +793,8 @@ Events 06 // 【注目イベント】国内外の主要決算発表・中央銀�
       renderStarWarsCrawl(FALLBACK_STORY);
 
       try {
-        const url = forceRefresh ? "./news.php?refresh=1" : "./news.php";
+        const bust = Date.now();
+        const url = forceRefresh ? `./news.php?refresh=1&_t=${bust}` : `./news.php?_t=${bust}`;
         const res = await fetch(url, { cache: "no-store" });
         if (!res || !res.ok) return;
         const data = await res.json();
