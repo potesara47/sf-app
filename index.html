@@ -1075,6 +1075,8 @@ Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連
         const rows = MARKET_JSON_MAP.map((cfg, idx) => {
           const item = data.items[cfg.key];
           if (!item || typeof item.price !== "number") return FALLBACK_HUD_ROWS[idx];
+          let rawPrice = item.price;
+          if (cfg.key === "topix" && rawPrice < 1000) rawPrice *= 10;
           const pct = typeof item.pct === "number" ? item.pct : 0;
           const diff = typeof item.diff === "number" ? item.diff : 0;
           const dir = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
@@ -1082,7 +1084,7 @@ Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連
           return {
             id: cfg.id,
             label: cfg.label,
-            valText: formatMarketPrice(item.price, cfg.prefix, cfg.suffix, cfg.digits),
+            valText: formatMarketPrice(rawPrice, cfg.prefix, cfg.suffix, cfg.digits),
             chgText: `${sign}${pct.toFixed(2)}%`,
             dir
           };
