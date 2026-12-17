@@ -883,6 +883,48 @@ Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連
 
 <span class="sw-center-line">Wait and see.</span>`;
 
+    function buildStoryFromRows(rows) {
+      const getVal = (id, fallback) => {
+        const found = rows.find((r) => r.id === id);
+        return found && found.valText ? found.valText : fallback;
+      };
+      const nk = getVal("nk225", "57,219円");
+      const tp = getVal("topix", "3,865.20");
+      const dj = getVal("dji", "$47,714");
+      const sp = getVal("sp500", "6,893.46");
+      const nd = getVal("ndx", "23,106.43");
+      const fx = getVal("usdjpy", "161.83円");
+      const gd = getVal("gold", "$3,712.0");
+      const wt = getVal("wti", "$76.25");
+      const y10 = getVal("us10y", "4.83%");
+      const btc = getVal("btc", "¥7,204,326");
+
+      return `遠い星域の観測船が、東京とニューヨークを結ぶ広大な金融航路の最新テレメトリを受信した。米金利と為替水準を睨みながら、次の材料に向けた資金の再配分が進んでいる。日米株式の調整と押し目買いの思惑が交錯し、航路の空気は張り詰めている。
+
+日経平均は${nk}（TOPIX ${tp}）の圏内で上値の重さと押し目買いの思惑が交錯している。高値圏での利益確定売りやポジション調整の影がちらつく一方、下げ渋った局面では次の反発を狙う視線もくすぶっている。
+
+西の星系ニューヨークではNYダウが${dj}、S&P500が${sp}、ナスダックが${nd}の水準で推移し、米10年金利（${y10}）を睨みながらの神経戦が続いている。
+
+外為・コモディティ・デジタル資産の宙域にも、市場の深層心理がくっきりと映し出されている。ドル円は${fx}付近で日米金利差と政策思惑を織り込み、金（${gd}）や原油（${wt}）、ビットコイン（${btc}）もそれぞれの思惑を刻み続けている。
+
+
+<span class="sw-center-line">Economic Indicators &amp; Events</span>
+Events 01 // 【日本指標】貿易統計・機械受注・国債入札スケジュール・日銀金融政策関連ヘッドライン
+
+Events 02 // 【米国指標】米雇用統計・米CPI/PCE・米住宅指標・週間石油在庫統計（EIA）
+
+Events 03 // 【相場水準】日経平均 ${nk} / TOPIX ${tp} / NYダウ ${dj} / S&P500 ${sp} / ナスダック ${nd}
+
+Events 04 // 【為替・金利】ドル円 ${fx} / 米10年金利 ${y10} / 日米金利差と当局発言
+
+Events 05 // 【資源・暗号資産】金 ${gd} / 原油WTI ${wt} / ビットコイン ${btc}
+
+Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連スケジュールと国内外の注目決算・需給動向
+
+
+<span class="sw-center-line">Wait and see.</span>`;
+    }
+
     let crawlSpeedPxPerSec = 15;
     let crawlPaused = false;
     let crawlY = 300;
@@ -967,7 +1009,7 @@ Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連
       });
     }
 
-    /* ==================== コクピットHUD（news.php 連携＋フォールバック） ==================== */
+    /* ==================== コクピットHUD（market.json 連携＋フォールバック） ==================== */
     const FALLBACK_HUD_ROWS = [
       { id: "nk225", label: "日経平均", valText: "57,219円", chgText: "基準値", dir: "flat" },
       { id: "topix", label: "TOPIX", valText: "3,865.20", chgText: "基準値", dir: "flat" },
@@ -980,6 +1022,28 @@ Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連
       { id: "us10y", label: "米10年金利", valText: "4.83%", chgText: "基準値", dir: "flat" },
       { id: "btc", label: "ビットコイン", valText: "¥7,204,326", chgText: "基準値", dir: "flat" }
     ];
+
+    const MARKET_JSON_MAP = [
+      { key: "nikkei", id: "nk225", label: "日経平均", prefix: "", suffix: "円", digits: 0 },
+      { key: "topix", id: "topix", label: "TOPIX", prefix: "", suffix: "", digits: 2 },
+      { key: "dow", id: "dji", label: "NYダウ", prefix: "$", suffix: "", digits: 0 },
+      { key: "sp500", id: "sp500", label: "S&P500", prefix: "", suffix: "", digits: 2 },
+      { key: "nasdaq", id: "ndx", label: "ナスダック", prefix: "", suffix: "", digits: 2 },
+      { key: "usdjpy", id: "usdjpy", label: "ドル/円", prefix: "", suffix: "円", digits: 2 },
+      { key: "gold", id: "gold", label: "金(GOLD)", prefix: "$", suffix: "", digits: 1 },
+      { key: "wti", id: "wti", label: "原油(WTI)", prefix: "$", suffix: "", digits: 2 },
+      { key: "us10y", id: "us10y", label: "米10年金利", prefix: "", suffix: "%", digits: 2 },
+      { key: "btc", id: "btc", label: "ビットコイン", prefix: "¥", suffix: "", digits: 0 }
+    ];
+
+    function formatMarketPrice(price, prefix, suffix, digits) {
+      if (typeof price !== "number" || Number.isNaN(price)) return "---";
+      const numStr = price.toLocaleString("ja-JP", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+      return `${prefix}${numStr}${suffix}`;
+    }
 
     function renderCockpitHud(rows) {
       const grid = document.getElementById("cockpitGrid");
@@ -998,24 +1062,34 @@ Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連
       }).join("");
     }
 
-    async function loadServerMarketFeed(forceRefresh = false) {
+    async function loadServerMarketFeed() {
       renderCockpitHud(FALLBACK_HUD_ROWS);
       renderStarWarsCrawl(FALLBACK_STORY);
 
       try {
-        const url = forceRefresh ? "./news.php?refresh=1" : "./news.php";
-        const res = await fetch(url, { cache: "no-store" });
+        const res = await fetch(`./market.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res || !res.ok) return;
         const data = await res.json();
-        if (!data || !data.ok) return;
+        if (!data || !data.items) return;
 
-        if (Array.isArray(data.rows) && data.rows.length > 0) {
-          renderCockpitHud(data.rows);
-        }
-        if (typeof data.story === "string" && data.story.trim().length > 20) {
-          const eff = data.dotKey && data.wdEn ? { dotKey: data.dotKey, wdEn: data.wdEn } : null;
-          renderStarWarsCrawl(data.story, eff);
-        }
+        const rows = MARKET_JSON_MAP.map((cfg, idx) => {
+          const item = data.items[cfg.key];
+          if (!item || typeof item.price !== "number") return FALLBACK_HUD_ROWS[idx];
+          const pct = typeof item.pct === "number" ? item.pct : 0;
+          const diff = typeof item.diff === "number" ? item.diff : 0;
+          const dir = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+          const sign = pct > 0 ? "+" : "";
+          return {
+            id: cfg.id,
+            label: cfg.label,
+            valText: formatMarketPrice(item.price, cfg.prefix, cfg.suffix, cfg.digits),
+            chgText: `${sign}${pct.toFixed(2)}%`,
+            dir
+          };
+        });
+
+        renderCockpitHud(rows);
+        renderStarWarsCrawl(buildStoryFromRows(rows));
       } catch (_) {}
     }
 
@@ -1316,7 +1390,7 @@ Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連
     setInterval(() => {
       if (getEffectiveJstDateKey().dateKey !== lastRenderedDateKey) {
         refreshAllAstrology();
-        loadServerMarketFeed(true);
+        loadServerMarketFeed();
       }
     }, 60 * 1000);
 
@@ -1399,7 +1473,7 @@ Events 06 // 【注目イベント】日銀金融政策決定会合・FOMC関連
     try {
       resizeCanvases();
       refreshAllAstrology();
-      loadServerMarketFeed(false);
+      loadServerMarketFeed();
     } catch (_) {}
     requestAnimationFrame(animateLoop);
   </script>
